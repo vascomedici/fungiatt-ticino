@@ -202,9 +202,9 @@ function sabato() {
   }
   scelta.segreto &&= segreto;
   mostra(`${testata()}<section class="tavola"><div class="riquadro">
-    <div class="foglio">${cartina({ pioggia: s.pioggia, favonio: s.favonio })}${Object.entries(VALLI).map(([id, v]) =>
+    <div class="foglio">${cartina({ nuvole: Object.fromEntries(Object.keys(VALLI).map(id => [id, g.nuvola(p, id)])), favonio: s.favonio })}${Object.entries(VALLI).map(([id, v]) =>
       `<button type="button" class="pin ${v.paese}${p.dritte.includes(id) ? ' dritta' : ''}" data-valle="${id}" style="${posizione(id)}"><span>${v.nome}</span>${s.eventi[id] ? `<i class="segnale">${icona(s.eventi[id])}</i>` : ''}</button>`).join('')}${segreto ? `<button type="button" class="pin segreto" data-valle="segreto" style="${posizione('segreto')}"><span>${RADURA.nome}</span><i class="segnale">${icona('segreto')}</i></button>` : ''}</div>
-    <details class="legenda"${matchMedia('(max-width: 900px), (max-height: 500px)').matches ? '' : ' open'}><summary>Legenda</summary><p><span><i style="background:var(--rosso)"></i>Ticino</span><span><i style="background:var(--giallo)"></i>Grigioni italiano</span><span><i style="background:var(--verde);border-radius:2px"></i>Oltre confine</span>${p.dritte.length ? '<span>★ dritta affidabile</span>' : ''}<span>Nuvola: ha piovuto in settimana</span><span>Cerchio giallo: succede qualcosa</span></p></details></div>
+    <details class="legenda"${matchMedia('(max-width: 900px), (max-height: 500px)').matches ? '' : ' open'}><summary>Legenda</summary><p><span><i style="background:var(--rosso)"></i>Ticino</span><span><i style="background:var(--giallo)"></i>Grigioni italiano</span><span><i style="background:var(--verde);border-radius:2px"></i>Oltre confine</span>${p.dritte.length ? '<span>★ dritta affidabile</span>' : ''}<span>Nuvola: bosco umido. Grande: bagnato</span><span>Cerchio giallo: succede qualcosa</span></p></details></div>
     <div class="schede" role="group" aria-label="Prima di partire">${Object.entries({ valle: 'Valle', voci: 'Voci', zaino: 'Zaino', appunti: 'Appunti', ...(p.turno && { grotto: 'Grotto' }) }).map(([id, nome]) => `<button type="button" data-apri="${id}">${nome}</button>`).join('')}</div>
     <div class="sotto"><div class="voci"></div><div class="zaino"><h3>Nello zaino ${aiuto('zaino')}</h3>${posti()}<button type="button">Apri la bottega</button>${vantaggi()}</div>
     <div class="incarico"><h3>Commissione ${aiuto('commissione')}</h3>${statoCommissione()}</div><div class="appunti"><h3>Taccuino dei segni ${aiuto('taccuino')}</h3>${taccuinoACasa() ? taccuino() : `<p>${MEMORIA.cartina}</p>`}</div>
@@ -256,7 +256,7 @@ function bollettino() {
     const come = RADURA[umore(p)];
     radice.querySelector('.bollettino').innerHTML = declina(`<div class="valle"><p class="data">${data(p.turno, { weekday: 'long', day: 'numeric', month: 'long' })}, solo oggi</p>
       <h2 tabindex="-1" aria-live="polite">${RADURA.nome}</h2><p class="motto">${RADURA.motto}</p><p class="regola">${RADURA.regola} ${aiuto('radura')}</p><p class="dal-vivo">${come.nota}</p></div>
-      <div class="parti"><p class="in-breve">Meteo, ora e zaino qui non contano. Le regole te le spieghiamo appena arrivi.</p><button class="bottone">Vai al posto segreto</button></div>`);
+      <div class="parti"><p class="in-breve">Meteo, ora e zaino qui non contano. ${leggiRecord().regole ? 'Le regole le conosci già, e se serve le ritrovi lì.' : 'Le regole te le spieghiamo appena arrivi.'}</p><button class="bottone">Vai al posto segreto</button></div>`);
     return;
   }
   const arrivo = id => { const h = g.arrivo(p, valle, id, patentino); return `arrivi alle ${orario(h)}${g.alBuio(p, h) ? ', al buio' : ''}`; };
@@ -296,6 +296,9 @@ function postoSegreto() {
   const come = RADURA[umore(p)], r = entra(p);
   apriRadura(radice, r, {
     testo: come.nota,
+    // le istruzioni si aprono da sole solo la prima volta, poi stanno sotto «Regole»
+    spiega: !leggiRecord().regole,
+    lette: () => salvaRecord({ ...leggiRecord(), regole: true }),
     fine: () => {
       const { kg, rep } = esci(p, r), n = taccuinoACasa() ? p.uscita.gerla.filter(f => g.nonNoti(p, f)).length : 0;
       return {

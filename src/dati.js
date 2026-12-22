@@ -5391,7 +5391,7 @@ export const AIUTI = {
   },
   "pioggia": {
     "titolo": "Quanta pioggia ci vuole",
-    "testo": "I funghi si prendono il loro tempo: la pioggia della settimana scorsa conta più del doppio di quella di questa. L’ideale sono 50-95 mm in entrambe. Con meno il bosco è avaro, con più qualcosa marcisce. Il favonio asciuga: è come se avesse piovuto un terzo in meno."
+    "testo": "I funghi si prendono il loro tempo: la pioggia della settimana scorsa conta più del doppio di quella di questa. L’ideale sono 50-95 mm in entrambe. Con meno il bosco è avaro, con più qualcosa marcisce. Il favonio asciuga: è come se avesse piovuto un terzo in meno. Le nuvole sulla cartina fanno già questo conto."
   },
   "gradi": {
     "titolo": "Caldo, freddo e favonio",
@@ -5439,7 +5439,7 @@ export const AIUTI = {
   },
   "radura": {
     "titolo": "Che cosa si fa qui",
-    "testo": "È un rompicapo su una griglia di quattro caselle per quattro. Il Renzo, la Carmela e la Pierina arrivano ognuno a un porcino con un numero preciso di passi. Devi scoprire da dove partono, dove arrivano e dov’è il quarto porcino: quello è tuo. Le istruzioni, con i disegni, arrivano prima di cominciare."
+    "testo": "È un rompicapo su una griglia di quattro caselle per quattro. Il Renzo, la Carmela e la Pierina arrivano ognuno a un porcino con un numero preciso di passi. Devi scoprire da dove partono, dove arrivano e dov’è il quarto porcino: quello è tuo. Le istruzioni, con i disegni, arrivano la prima volta. Poi le ritrovi toccando «Regole», in alto."
   }
 };
 

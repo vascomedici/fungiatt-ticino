@@ -148,6 +148,15 @@ test('personaggi: una puntata alla volta, la versione dipende da come li hai tra
   p.kg = 1; g.domenica(p, 'visita', 'renzo'); assert.equal(g.tono(p, 'renzo'), 'amico', 'una visita fa fare pace');
 });
 
+test('cartina: la nuvola segue la pioggia che conta, e dice lo stesso terreno del bosco', () => {
+  const p = g.nuovaPartita('prova'), s = p.stagione.sabati[0], con = (scorsa, questa, favonio = false) => { s.favonio = favonio; s.pioggia.leventina = [scorsa, questa]; return g.nuvola(p, 'leventina'); };
+  assert.equal(con(0, 90), null); // ha piovuto solo adesso: per i funghi è presto
+  assert.equal(con(60, 0), 'piccola');
+  assert.equal(con(80, 0), 'grande');
+  assert.equal(con(80, 0, true), 'piccola'); // il favonio asciuga
+  assert.equal(con(60, 0, true), null);
+});
+
 test('commissione: premio una volta sola, malus se scade', () => {
   const { p } = conGerla(false); p.commissione = { ...COMMISSIONI[0], tipo: 'kg', quanto: 0.5, entro: 5, premio: { rep: 6, franchi: 10 }, esito: null };
   assert.equal(g.domenica(p, 'riposo').commissione, 'compiuta'); assert.equal(p.rep, 6);
@@ -287,10 +296,11 @@ test('record: nella sfida del giorno vale il primo tentativo, la serie conta i g
   assert.equal(serie(dopo.sfide, 'abc'), 0, 'la partita libera non ha serie');
   // chi ha giocato con le stagioni da otto sabati: record da capo, giorni di fila salvi, sfida di oggi da rifare
   const vecchio = { record: 2900, sfide: { '2026-12-30': 2100, '2026-12-31': 2400 } }, nuova = aggiorna(vecchio, '2026-12-31');
-  assert.deepEqual(nuova, { sabati: g.SABATI, record: null, primati: {}, chi: {}, sfide: { '2026-12-30': 2100 }, viste: [] });
+  assert.deepEqual(nuova, { sabati: g.SABATI, record: null, primati: {}, chi: {}, sfide: { '2026-12-30': 2100 }, viste: [], regole: false });
   const poi = registra(nuova, '2026-12-31', 900); assert.ok(poi.nuovo && !poi.ripetuta); assert.equal(serie(poi.dopo.sfide, '2026-12-31'), 2);
   assert.deepEqual(aggiorna(poi.dopo, '2026-12-31'), poi.dopo, 'e poi resta com’è'); assert.deepEqual(aggiorna(null, 'x'), vuoto());
   assert.deepEqual(aggiorna({ sabati: g.SABATI, record: 900, sfide: {} }, 'x'), { ...vuoto(), record: 900 }, 'chi ha giocato prima del quiz');
+  assert.ok(aggiorna({ sabati: 8, regole: true }, 'x').regole, 'le istruzioni del posto segreto non si rileggono');
 });
 
 test('record: ognuno ha il suo, in copertina va il migliore', () => {

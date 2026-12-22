@@ -246,10 +246,11 @@ export const primoPiano = id => fungo(null, [id]).replace('0 -6 100 124', INQUAD
 
 // ---- Cartina ----
 const monte = (x, y, s = 1) => metti(x, y, s, '<path d="M-22 0L0-30L22 0Z" fill="var(--m1)"/><path d="M0-30L22 0H4Z" fill="var(--m2)"/><path d="M0-30L-7-20L0-22L7-20Z" fill="#fff"/>');
-const nuvola = (x, y, mm) => metti(x, y, mm > 60 ? 1.15 : .85, `<g class="pioggia" stroke="var(--goccia)" stroke-width="3" stroke-linecap="round">${(mm > 60 ? [-16, -6, 4, 14] : [-8, 6]).map(d => `<path d="M${d} 8l-4 11"/>`).join('')}</g><path d="M-24 6Q-32-8-16-11Q-10-26 5-19Q22-23 23-8Q34 4 20 6Z" fill="var(--nuvola)"/>`);
+const nuvola = (x, y, grande) => metti(x, y, grande ? 1.15 : .85, `<g class="pioggia" stroke="var(--goccia)" stroke-width="3" stroke-linecap="round">${(grande ? [-16, -6, 4, 14] : [-8, 6]).map(d => `<path d="M${d} 8l-4 11"/>`).join('')}</g><path d="M-24 6Q-32-8-16-11Q-10-26 5-19Q22-23 23-8Q34 4 20 6Z" fill="var(--nuvola)"/>`);
 const alberello = (x, y) => pino(x, y, 17, 'var(--m3)') + pino(x + 9, y + 3, 13, 'var(--m3)');
 
-export function cartina({ pioggia, favonio }) {
+// nuvole: per ogni valle 'piccola', 'grande' o niente. Stanno sopra al segnaposto, un po' a sinistra: a destra c'è il cerchio giallo degli eventi.
+export function cartina({ nuvole, favonio }) {
   const terre = Object.values(TERRITORI).join('');
   return `<svg class="mappa" viewBox="0 0 1000 660" aria-hidden="true">
   <rect width="1000" height="660" fill="var(--italia)"/><path d="${RESTO_CH}" fill="var(--resto)"/>
@@ -259,7 +260,7 @@ export function cartina({ pioggia, favonio }) {
   ${[[196, 190], [296, 206], [130, 214], [250, 330], [340, 330], [376, 262], [456, 232], [330, 420], [352, 600], [676, 250], [930, 268], [110, 440], [470, 470], [600, 300], [380, 480], [560, 520], [640, 440], [40, 500]].map(a => alberello(...a)).join('')}
   <text x="700" y="560" class="scritta">Italia</text><text x="530" y="66" class="scritta">Svizzera interna e altri misteri</text>
   ${favonio ? '<g class="vento" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"><path d="M330 60q-40 60-20 120t-20 110"/><path d="M200 50q-34 60-14 116t-18 104"/><path d="M470 120q-34 50-16 100t-14 90"/></g>' : ''}
-  ${Object.entries(VALLI).filter(([id]) => pioggia[id][1] > 28).map(([id, v]) => { const [x, y] = proietta(...v.pos); return nuvola(x + 26, y - 34, pioggia[id][1]); }).join('')}</svg>`;
+  ${Object.entries(VALLI).filter(([id]) => nuvole[id]).map(([id, v]) => { const [x, y] = proietta(...v.pos); return nuvola(x - 12, y - 48, nuvole[id] === 'grande'); }).join('')}</svg>`;
 }
 export const posizione = id => { const [x, y] = proietta(...(VALLI[id] ?? RADURA).pos); return `left:${(x / 10).toFixed(1)}%;top:${(y / 6.6).toFixed(1)}%;--x:${(x / 1000).toFixed(3)}`; };
 export const NOMI_SCENE = Object.keys(SCENE);

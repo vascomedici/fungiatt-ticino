@@ -340,6 +340,11 @@ export const CONDIZIONI = {
   freddo: { nome: 'freddo', vale: b => b.gradi < 12 },
   caldo: { nome: 'caldo', vale: b => b.gradi > 16 },
 };
+// La nuvola sulla cartina: piccola se il terreno è umido, grande se è bagnato, nessuna se è asciutto. È lo stesso terreno che si trova nel bosco.
+export function nuvola(p, id) {
+  const b = abbondanza(p.stagione, p.turno, id);
+  return CONDIZIONI.asciutto.vale(b) ? null : CONDIZIONI.bagnato.vale(b) ? 'grande' : 'piccola';
+}
 // true: è il suo momento. false: è il momento sbagliato. null: il posto va bene sempre.
 export const affine = (p, id) => LUOGHI[id].ama ? CONDIZIONI[LUOGHI[id].ama].vale(p.uscita.bosco) : null;
 const adattezza = (p, id) => ({ true: P.affinita, false: P.fuoriPosto })[affine(p, id)] ?? 1;

@@ -3,12 +3,12 @@ import { SABATI } from './gioco.js';
 import { DOMANDE } from './dati.js';
 
 const CHIAVE = 'fungiatt';
-export const vuoto = () => ({ sabati: SABATI, record: null, primati: {}, chi: {}, sfide: {}, viste: [] });
+export const vuoto = () => ({ sabati: SABATI, record: null, primati: {}, chi: {}, sfide: {}, viste: [], regole: false }); // regole: ha già letto le istruzioni del posto segreto
 // Con un altro numero di sabati i punti non si confrontano: il record riparte e la sfida di oggi si può rifare. I giorni di fila restano.
 export function aggiorna(salvato, oggi) {
   if (!salvato || salvato.sabati === SABATI) return { ...vuoto(), ...salvato };
   const { [oggi]: _, ...sfide } = salvato.sfide ?? {};
-  return { ...vuoto(), sfide, viste: salvato.viste ?? [], chi: salvato.chi ?? {} };
+  return { ...vuoto(), sfide, viste: salvato.viste ?? [], chi: salvato.chi ?? {}, regole: salvato.regole ?? false };
 }
 
 export function leggiRecord() {

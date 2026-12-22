@@ -12,14 +12,14 @@ Quattro sabati, una gerla e nessuna vergogna. Un gioco goliardico nel browser: s
 4. **Bosco a tappe.** A ogni tappa scegli fra due sentieri o torni alla macchina. La prima è sicura, poi il rischio sale. Un guaio ti costa una parte della gerla e chiude la giornata.
 5. **Funghi da riconoscere.** Ogni fungo ha uno o due segni: baffi, cravatta, calze a righe. Alcuni segni sono cattivi, cambiano a ogni stagione e il primo freddo ne aggiunge uno. Quelli che hai scoperto li ripassi la domenica sera, poi nel bosco vai a memoria. Oppure compri il taccuino. Specie e segni sono inventati e non servono a riconoscere i funghi veri.
 6. **Personaggi con memoria.** Il Renzo, la Carmela, la Pierina e il Fausto hanno una storia in tre puntate. Come li tratti decide come continua e se ti danno una mano.
-7. **Posto segreto.** Una volta a stagione, il secondo o il terzo sabato, al posto dell’uscita c’è un rompicapo su una griglia 4×4. Il Renzo fa 3 passi, la Carmela 2 e la Pierina 1, sempre dritti e girando solo attorno agli abeti: scopri da dove partono, a quale porcino arrivano e dove sta il tuo. Ogni scheda ha una sola soluzione. Gli aiuti costano chili, e come stai con la Pierina cambia il prezzo.
+7. **Posto segreto.** Una volta a stagione, il secondo o il terzo sabato, al posto dell’uscita c’è un rompicapo su una griglia 4×4. Il Renzo fa 3 passi, la Carmela 2 e la Pierina 1, sempre dritti e girando solo attorno agli abeti: scopri da dove partono, a quale porcino arrivano e dove sta il tuo. Ogni scheda ha una sola soluzione. Gli aiuti costano chili, e come stai con la Pierina cambia il prezzo. Le istruzioni si aprono da sole solo la prima volta, poi stanno sotto «Regole».
 8. **Quiz.** Una volta a stagione, andando in valle o tornando a casa, tre personaggi ti fanno una domanda a testa sul Ticino e dintorni. La scusa cambia con la valle: la colonna al Gottardo, il postale in curva, la dogana. Una domanda su tre è tosta e vale anche reputazione. Ogni risposta giusta vale una dritta, sbagliare non costa niente. Dopo la risposta c'è il link alla fonte.
 9. **Domenica.** Controllo, risotto, grotto, vendita, sopralluogo, divano o visita: ogni scelta cambia anche il sabato dopo. Peso, orari e patentino contano ai controlli sulla strada.
 10. **Classifica del grotto.** I personaggi giocano la tua stessa stagione, chi meglio e chi peggio. Il Rezz è sempre primo.
 
 I «?» spiegano le regole che non si vedono: che cosa cambia con l’ora di partenza, quanta pioggia ci vuole, quanto si rischia ai controlli.
 
-Record, giorni di fila e domande già viste restano nel browser di chi gioca. Il record riparte da zero se cambia il numero di sabati, perché i punti non si potrebbero confrontare. Il gioco non raccoglie né invia dati.
+Record, giorni di fila, domande già viste e istruzioni già lette restano nel browser di chi gioca. Il record riparte da zero se cambia il numero di sabati, perché i punti non si potrebbero confrontare. Il gioco non raccoglie né invia dati.
 
 ## In locale
 

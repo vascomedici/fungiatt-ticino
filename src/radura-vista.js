@@ -101,9 +101,9 @@ function spiegaGuaio({ tipo, chi, altro, cosa }) {
 
 export const titoloFine = r => r.fine === 'rinuncia' ? 'Il tuo era lì' : r.aiuti ? 'Risolto, con un aiutino' : 'Risolto senza aiuti';
 
-// Apre il posto segreto dentro radice. testo: la prima riga. spiega: mostra le istruzioni prima di cominciare.
+// Apre il posto segreto dentro radice. testo: la prima riga. spiega: mostra le istruzioni prima di cominciare, e quando si chiudono chiama lette.
 // comandi: pulsanti in più. fine(r): cosa c'è alla fine sotto la griglia, { titolo, dentro, azioni }.
-export function apriRadura(radice, r, { testo = '', spiega = true, comandi = [], fine }) {
+export function apriRadura(radice, r, { testo = '', spiega = true, lette = () => {}, comandi = [], fine }) {
   document.body.dataset.ora = 'giorno';
   radice.innerHTML = `<section class="gioco-radura">
     <header class="testata"><h1>${RADURA.nome}</h1><button type="button" class="apri-regole">Regole</button></header>
@@ -191,7 +191,7 @@ export function apriRadura(radice, r, { testo = '', spiega = true, comandi = [],
   function istruzioni(n, prima) {
     const tutte = pagine(r), dove = $('.istruzioni'), ultima = n === tutte.length - 1;
     const chiudi = () => { dove.hidden = true; dove.innerHTML = ''; $('.campo').hidden = $('.pannello').hidden = $('.apri-regole').hidden = false; scrollTo(0, 0); bottoni.find(b => b.tabIndex === 0).focus({ preventScroll: true }); };
-    if (n < 0 || n >= tutte.length) return chiudi();
+    if (n < 0 || n >= tutte.length) { if (prima) lette(); return chiudi(); }
     $('.campo').hidden = $('.pannello').hidden = $('.apri-regole').hidden = true;
     const [titolo, dentro] = tutte[n], via = prima ? 'Comincia' : 'Torna al gioco';
     dove.innerHTML = declina(`<p class="pagina">Istruzioni, ${n + 1} di ${tutte.length}</p><h2 tabindex="-1">${titolo}</h2>${dentro}
@@ -202,7 +202,7 @@ export function apriRadura(radice, r, { testo = '', spiega = true, comandi = [],
     dove.querySelector('h2').focus({ preventScroll: true });
   }
   $('.apri-regole').addEventListener('click', () => istruzioni(0, false));
-  avviso = `${testo} ${domanda()}`.trim();
+  avviso = [testo, !spiega && 'Per ripassare tocca «Regole».', domanda()].filter(Boolean).join(' ');
   aggiorna();
   if (spiega) istruzioni(0, true);
 }
