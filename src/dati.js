@@ -41,7 +41,7 @@ export const PARAMETRI = {
   "puntiRep": 25,
   "dueSegni": 0.5,
   "segniCattivi": 5,
-  "segniNoti": 3,
+  "segniNoti": 2,
   "cambioSegni": 3,
   "lezione": 5,
   "cattiviOspedale": 3,
@@ -3331,7 +3331,7 @@ export const CAMBIO = {
 
 export const MEMORIA = {
   "titolo": "I segni da non dimenticare",
-  "testo": "Ha telefonato la zia Dolores: quest’anno i funghi con questi segni sono cattivi. Guardali bene adesso, perché nel bosco vai a memoria. A meno che tu non compri il taccuino.",
+  "testo": "Ha telefonato la zia Dolores: quest’anno i segni cattivi sono {segniCattivi} in tutto, ma lei se ne ricorda solo {segniNoti}. Guardali bene adesso, perché nel bosco vai a memoria. A meno che tu non compri il taccuino.",
   "cartina": "Il taccuino non ce l’hai: i segni che conosci li rivedi la domenica sera. Dall’Alfio, in bottega, ce n’è uno.",
   "bosco": "Senza taccuino vai a memoria.",
   "domenica": "Ti ricordi tutti i segni? Se hai un dubbio c’è il controllo. Se no li mangi a cena: uno cattivo è mal di pancia, da {cattiviOspedale} in su è ospedale.",

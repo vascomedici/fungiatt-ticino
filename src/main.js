@@ -134,7 +134,7 @@ const ingrandito = s => `<li class="${p.taccuino[s]}">${primoPiano(s)}<span><b a
 // Prima di partire: i segni che si sanno già dall'inizio
 function primiSegni() {
   if (!Object.keys(p.taccuino).length) return bottega();
-  affiche({ classe: 'una-colonna', ora: 'giorno', immagine: 'dubbi', titolo: MEMORIA.titolo, testo: MEMORIA.testo, extra: ripasso(''), azioni: [{ testo: 'In bottega', principale: true, vai: bottega }] });
+  affiche({ classe: 'una-colonna', ora: 'giorno', immagine: 'dubbi', titolo: MEMORIA.titolo, testo: riempi(MEMORIA.testo), extra: ripasso(''), azioni: [{ testo: 'In bottega', principale: true, vai: bottega }] });
 }
 const chipSegno = s => chip([p.taccuino[s] === 'buono', `${GIUDIZI[p.taccuino[s]][0]} ${SEGNI[s].nome}: segno ${GIUDIZI[p.taccuino[s]][1]}`]);
 const scoperti = segni => segni.length ? `<ul class="effetti">${segni.map(chipSegno).join('')}</ul>` : '';
@@ -372,12 +372,12 @@ function imprevisto(i, dopo) {
 // Il peso come lo vede il giocatore: esatto col bilancino, altrimenti a occhio
 const persi = (u, kg) => kg > 0 ? `<ul class="effetti">${chip([false, u.pesato ? `${segno(-kg)} kg` : kg < 0.3 ? 'Persi pochi etti' : `Persi circa ${num(Math.round(kg * 2) / 2)} kg`])}</ul>` : '';
 const quanto = u => u.pesato ? `${num(u.kg)} kg` : g.stima(u) ? `Circa ${num(g.stima(u))} kg` : 'Pochi etti';
-// presi: i funghi del prato che stai per mettere nella gerla
+// presi: il peso dei funghi del prato che stai per cogliere
 function pannello(presi = 0) {
   const u = { ...p.uscita, kg: p.uscita.kg + presi }, { limite } = PAESI[u.paese], kg = g.stima(u);
   return `<div class="gerla${u.pesato ? '' : ' occhio'}${g.sembraTroppo(u) ? ' troppa' : ''}">
       <div class="misura" style="--pieno:${Math.min(100, kg / limite * 66.7).toFixed(1)}%"><i></i><u></u></div>
-      <p>${u.kg ? `<b>${quanto(u)}</b> in gerla` : '<b>Gerla vuota</b>'}, limite ${limite} kg ${aiuto('peso')}</p></div>`;
+      <p>${u.kg ? `<b>${quanto(u)}</b> ${presi ? 'con questi' : 'in gerla'}` : '<b>Gerla vuota</b>'}, limite ${limite} kg ${aiuto('peso')}</p></div>`;
 }
 function terreno() {
   const u = p.uscita, { mm, gradi } = u.bosco;
@@ -407,7 +407,7 @@ function bosco({ immagine, titolo, testo, extra = '' }, saltaAvviso) {
   affiche({
     classe: 'tappa', immagine, titolo, testo, cupo: Math.min(1, u.tappe / PARAMETRI.tappeMassime),
     prato: quanti ? `<div class="prato" role="group" aria-label="Funghi trovati">${u.prato.map(carta).join('')}</div>` : '',
-    extra: `${quanti ? `<p class="istruzione">${p.turno || u.tappe > 1 ? 'Tocca quelli da lasciare lì.' : 'Sono già nella gerla. Guardali bene e tocca quelli che vuoi lasciare lì: quelli con un segno cattivo fanno male.'}${g.effetto(p, 'appunti') ? '' : ` ${MEMORIA.bosco}`} ${aiuto('taccuino')}</p>${g.effetto(p, 'appunti') ? taccuino() : ''}` : ''}${extra}<div class="peso-gerla"></div>${terreno()}<h3 class="domanda${vie.length ? ' ovvia' : ''}">${avviso ? 'Qualcosa si muove.' : u.finito ? 'Si è fatto tardi: basta così.' : u.tappe ? 'Ancora una tappa?' : 'Da dove cominci?'}</h3>`,
+    extra: `${quanti ? `<p class="istruzione">${p.turno || u.tappe > 1 ? 'Tocca quelli da non cogliere.' : 'Guardali bene prima di coglierli. Un fungo con un segno cattivo non si raccoglie: toccalo per lasciarlo lì.'}${g.effetto(p, 'appunti') ? '' : ` ${MEMORIA.bosco}`} ${aiuto('taccuino')}</p>${g.effetto(p, 'appunti') ? taccuino() : ''}` : ''}${extra}<div class="peso-gerla"></div>${terreno()}<h3 class="domanda${vie.length ? ' ovvia' : ''}">${avviso ? 'Qualcosa si muove.' : u.finito ? 'Si è fatto tardi: basta così.' : u.tappe ? 'Ancora una tappa?' : 'Da dove cominci?'}</h3>`,
     azioni: avviso ? [{ testo: 'Ferm{o|a}. Che cos’è?', principale: true, vai: poi(() => imprevisto(avviso, r => bosco(r, true))) }] : [...vie, u.tappe && { testo: 'Torna alla macchina', principale: true, vai: poi(raccolto) }].filter(Boolean),
   });
   const pesa = () => { radice.querySelector('.peso-gerla').innerHTML = pannello(presi().reduce((s, i) => s + u.prato[i].kg, 0)); };
