@@ -42,16 +42,16 @@ svg { display: block; }
 .bottone.chiaro { background: #fff6e6; color: var(--inchiostro); }
 .bottone.chiaro:hover { background: #fff; }
 
-/* Copertina */
-.copertina { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; background: var(--gr); }
-.paesaggio { position: relative; flex: 1; overflow: hidden; background: var(--sky); padding-bottom: min(42vw, 330px); }
-.copertina .scena { position: absolute; left: 50%; bottom: 0; width: max(100%, 620px); height: auto; aspect-ratio: 680 / 360; transform: translateX(-50%); overflow: visible; }
+/* Copertina: sta tutta nello schermo, note comprese. Il disegno, largo --largo, si restringe con l'altezza: i colli continuano ai lati e non resta mai un buco. */
+.copertina { --largo: max(100%, min(620px, 92svh)); --bordo: clamp(24px, 6vw, 88px); --titolo: clamp(44px, min(max(11vw, 56px), 9svh), 132px); min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; background: var(--gr); }
+.paesaggio { position: relative; flex: 1; overflow: hidden; background: var(--sky); padding-bottom: calc(var(--largo) * .25); } /* un quarto: quanto è alto il fungiatt, piuma compresa */
+.copertina .scena { position: absolute; left: 50%; bottom: 0; width: var(--largo); height: auto; aspect-ratio: 680 / 360; transform: translateX(-50%); overflow: visible; }
 .paesaggio > :not(.scena) { position: relative; }
-.copertina h1 { font-size: clamp(56px, min(11vw, 17vh), 132px); letter-spacing: -.02em; color: var(--ink); padding: clamp(28px, 6vh, 64px) 24px 0 clamp(24px, 6vw, 88px); }
-.copertina .motto { font: 600 clamp(20px, 2.4vw, 28px)/1.25 var(--titoli); color: var(--ink); padding: 8px 24px 0 clamp(24px, 6vw, 88px); }
-.copertina .inizio { display: flex; flex-wrap: wrap; gap: 12px; padding: 22px clamp(24px, 6vw, 88px); }
+.copertina h1 { font-size: var(--titolo); letter-spacing: -.02em; color: var(--ink); padding: clamp(16px, 6svh, 64px) 24px 0 var(--bordo); }
+.copertina .motto { font: 600 clamp(20px, 2.4vw, 28px)/1.25 var(--titoli); color: var(--ink); padding: 8px 24px 0 var(--bordo); }
+.copertina .inizio { display: flex; flex-wrap: wrap; gap: 12px; padding: 22px var(--bordo); }
 .avvertenza a, .nota a { color: inherit; padding-block: 14px; }
-.avvertenza { font-size: 13px; line-height: 1.45; color: #e8dcc6; padding: 4px clamp(24px, 6vw, 88px) 18px; }
+.avvertenza { position: relative; margin-top: -1px; background: var(--gr); font-size: 13px; line-height: 1.45; color: #e8dcc6; padding: 4px clamp(24px, 6vw, 88px) 18px; }
 
 /* Testata */
 .testata { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 12px clamp(16px, 3vw, 32px); border-bottom: 2px solid var(--inchiostro); }
@@ -211,7 +211,25 @@ button:disabled { cursor: not-allowed; color: var(--tenue); border-color: var(--
 .classifica span { font-weight: 600; }
 .classifica small { grid-column: 2 / -1; color: var(--tenue); font-size: 14px; }
 .classifica .tu { background: #f9d868; border-radius: 4px; border-color: transparent; }
-.primati { padding: 0 24px 0 clamp(24px, 6vw, 88px); font-weight: 600; color: var(--ink); }
+.primati { width: fit-content; margin: 0 24px 14px var(--bordo); padding: 3px 0; border-radius: 4px; background: var(--sky); font-weight: 600; color: var(--ink); }
+/* Schermo largo: il testo sta di fianco al fungiatt, non sopra */
+@media (orientation: landscape) {
+  .copertina { --largo: clamp(360px, min(135svh, (100% - var(--bordo) - 380px) / .565), 100%); --titolo: clamp(44px, min(11vw, 16svh), 132px); }
+  .paesaggio { padding-bottom: 12px; }
+  /* il fungiatt comincia dove finiscono i pulsanti, larghi circa 370px, e il porcino non esce a destra */
+  .copertina .scena { left: max(57%, min(var(--bordo) + 380px + var(--largo) * .28, 100% - var(--largo) * .285)); }
+  .primati { max-width: 340px; padding-inline: 10px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .copertina br { display: none; }
+  .copertina h1 { padding-top: 12px; }
+  .copertina .inizio { padding-block: 10px; }
+  .primati { max-width: 372px; margin-bottom: 8px; font-size: 13px; }
+  .avvertenza { padding-bottom: 12px; } /* non meno: il link sporge per farsi toccare bene */
+}
+/* Telefono basso: i due pulsanti stanno su una riga */
+@media (max-width: 480px) and (max-height: 700px) { .copertina .inizio { padding-block: 16px 14px; gap: 10px; } .copertina .inizio .bottone { flex: 1 1 auto; padding-inline: 10px; font-size: 17px; } .avvertenza { line-height: 1.38; padding-bottom: 12px; } .primati { font-size: 14px; } }
+@media (max-width: 480px) and (max-height: 600px) { .copertina { --titolo: 11.8vw; } .copertina h1 br { display: none; } }
 
 /* Bosco a tappe */
 .gerla { margin-top: 18px; }
