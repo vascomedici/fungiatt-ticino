@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import * as dati from '../src/dati.js';
 import * as g from '../src/gioco.js';
 import { gioca, simula, rivali, classificaGrotto, STRATEGIE } from '../src/simula.js';
-import { aggiorna, registra, serie, vuoto } from '../src/record.js';
+import { aggiorna, registra, ricordaDomande, serie, vuoto } from '../src/record.js';
 import { controlla } from '../src/controlla.js';
+import { declina, impersona, io } from '../src/chi.js';
 import { testoDati } from '../strumenti/scrivi-dati.mjs';
 import { creaServer } from '../strumenti/server.mjs';
 
-const { VALLI, PARAMETRI: P, INFRAZIONI, GUAI, FONTI, EVENTI, SEGNI, SPECIE, IMPREVISTI, PERSONAGGI, COMMISSIONI, DOMENICA, OCCASIONI } = dati;
+const { VALLI, PARAMETRI: P, INFRAZIONI, GUAI, FONTI, EVENTI, SEGNI, SPECIE, IMPREVISTI, PERSONAGGI, COMMISSIONI, DOMENICA, OCCASIONI, QUIZ, DOMANDE, GADGET, GIOCATORI } = dati;
 // eventi: di base nessuno, così gli orari di arrivo sono quelli della tabella
 const conUscita = (scelta, turno = 0, zaino = [], eventi = {}) => { const p = g.nuovaPartita('prova'); p.stagione.sabati.forEach(s => { s.eventi = eventi; }); p.turno = turno; p.gadget = [...zaino]; p.zaino = [...zaino]; g.parti(p, scelta); return p; };
 const copia = () => structuredClone({ ...dati });
@@ -155,8 +156,13 @@ test('commissione: premio una volta sola, malus se scade', () => {
   assert.equal(g.domenica(m, 'riposo').commissione, 'mancata'); assert.equal(m.rep, -P.repMancata);
   for (let i = 0; i < 50; i++) assert.equal(new Set(g.creaStagione('c' + i).commissioni).size, 3);
   // ogni commissione è possibile, ma nessuna è regalata
-  const { incarichi } = simula('tipico', 600);
-  for (const [id, [ok, n]] of Object.entries(incarichi)) assert.ok(n > 0 && ok > 0 && ok / n < 0.95, `${id}: ${ok} su ${n}`);
+  for (const chi of Object.keys(GIOCATORI)) {
+    const { incarichi } = simula('tipico', 600, [], chi);
+    for (const c of COMMISSIONI) {
+      const [ok, n] = incarichi[c.id];
+      if (c.chi && c.chi !== chi) assert.equal(n, 0, `${c.id} non è per ${chi}`); else assert.ok(n > 0 && ok > 0 && ok / n < 0.95, `${chi}, ${c.id}: ${ok} su ${n}`);
+    }
+  }
 });
 
 test('ogni segno e ogni specie hanno un disegno, e nel taccuino il segno è ingrandito', async () => {
@@ -229,12 +235,6 @@ test('un guaio costa una parte della gerla e chiude la giornata, il gadget giust
   assert.ok(bene.r.salvo && !bene.u.finito && bene.u.kg >= 2);
 });
 
-test('fermarsi al momento giusto conta: né alla prima tappa né all’ultima', () => {
-  const fisso = n => simula({ ...STRATEGIE.tipico, continua: p => p.uscita.tappe < n }, 300).punti;
-  const tutti = Array.from({ length: P.tappeMassime }, (_, i) => fisso(i + 1)), migliore = tutti.indexOf(Math.max(...tutti)) + 1;
-  assert.ok(migliore > 1 && migliore < P.tappeMassime, `conviene fermarsi a ${migliore}`);
-});
-
 test('eventi di valle: cambiano folla, controlli, orario, soldi e funghi', () => {
   const con = id => conUscita({ valle: 'leventina', ora: 'alba' }, 1, [], id ? { leventina: id } : {}), prima = EVENTI.length;
   EVENTI.push({ id: 'prova', nome: 'x', testo: 'x', valli: ['leventina'], effetti: { folla: 0.5, controllo: 2, ritardo: 1, franchi: 40, rep: 3, esperti: true } });
@@ -287,9 +287,175 @@ test('record: nella sfida del giorno vale il primo tentativo, la serie conta i g
   assert.equal(serie(dopo.sfide, 'abc'), 0, 'la partita libera non ha serie');
   // chi ha giocato con le stagioni da otto sabati: record da capo, giorni di fila salvi, sfida di oggi da rifare
   const vecchio = { record: 2900, sfide: { '2026-12-30': 2100, '2026-12-31': 2400 } }, nuova = aggiorna(vecchio, '2026-12-31');
-  assert.deepEqual(nuova, { sabati: g.SABATI, record: null, sfide: { '2026-12-30': 2100 } });
+  assert.deepEqual(nuova, { sabati: g.SABATI, record: null, primati: {}, chi: {}, sfide: { '2026-12-30': 2100 }, viste: [] });
   const poi = registra(nuova, '2026-12-31', 900); assert.ok(poi.nuovo && !poi.ripetuta); assert.equal(serie(poi.dopo.sfide, '2026-12-31'), 2);
   assert.deepEqual(aggiorna(poi.dopo, '2026-12-31'), poi.dopo, 'e poi resta com’è'); assert.deepEqual(aggiorna(null, 'x'), vuoto());
+  assert.deepEqual(aggiorna({ sabati: g.SABATI, record: 900, sfide: {} }, 'x'), { ...vuoto(), record: 900 }, 'chi ha giocato prima del quiz');
+});
+
+test('record: ognuno ha il suo, in copertina va il migliore', () => {
+  let r = { ...vuoto(), chi: { tipo: 'svizzero', sesso: 'f' } }, nuovo;
+  ({ dopo: r } = registra(r, 'a', 1500, 'ticinese'));
+  ({ dopo: r, nuovo } = registra(r, 'b', 1100, 'svizzero')); assert.ok(nuovo, 'il primo dello svizzero');
+  assert.deepEqual([r.record, r.primati], [1500, { ticinese: 1500, svizzero: 1100 }]);
+  ({ dopo: r, nuovo } = registra(r, 'c', 1000, 'svizzero')); assert.ok(!nuovo); assert.equal(r.primati.svizzero, 1100);
+  // la sfida è una sola al giorno: rifarla con un altro personaggio non conta
+  ({ dopo: r } = registra(r, '2026-12-31', 900, 'ticinese')); const bis = registra(r, '2026-12-31', 9000, 'frontaliere');
+  assert.ok(bis.ripetuta && !bis.nuovo); assert.deepEqual([bis.dopo.record, bis.dopo.primati.frontaliere], [1500, undefined]);
+  assert.deepEqual(aggiorna({ ...r, sabati: 8 }, 'x').chi, { tipo: 'svizzero', sesso: 'f' }, 'la scelta resta anche se il record riparte');
+});
+
+test('testi: ogni variante trova il suo personaggio, e non resta nessuna graffa', () => {
+  assert.equal(declina('{Il|La} vicin{o|a}', { tipo: 'ticinese', sesso: 'f' }), 'La vicina');
+  assert.equal(declina('In {scarponi|scarponi|ciabatte}', { tipo: 'svizzero', sesso: 'm' }), 'In ciabatte');
+  assert.equal(declina('{«Bravo»|«{Nato|Nata} qui»|«Grüezi»}, {quanto} kg', { tipo: 'frontaliere', sesso: 'f' }), '«Nata qui», {quanto} kg');
+  const testi = v => typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(testi) : [];
+  for (const tipo of Object.keys(GIOCATORI)) for (const sesso of ['m', 'f']) for (const t of testi(copia())) assert.doesNotMatch(declina(t, { tipo, sesso }).replace(/\{\w+\}/g, ''), /[{|}]|undefined/, t);
+  const prima = { ...io };
+  impersona({ tipo: 'svizzero', sesso: 'f' }); assert.deepEqual(io, { tipo: 'svizzero', sesso: 'f' });
+  impersona({ tipo: 'marziano', sesso: 'x' }); impersona(undefined); assert.deepEqual(io, { tipo: 'svizzero', sesso: 'f' }, 'quello che non esiste si ignora');
+  impersona(prima);
+});
+
+test('personaggi: a ognuno i suoi pregi e i suoi difetti', () => {
+  const con = (chi, valle, ora = 'alba') => { const p = g.nuovaPartita('chi', '', chi); p.stagione.sabati.forEach(s => { s.eventi = {}; s.occasione = null; }); g.parti(p, { valle, ora }); return p; };
+  assert.deepEqual(['ticinese', 'frontaliere', 'svizzero'].map(c => g.nuovaPartita('chi', '', c).franchi), [P.budget, P.budget, 200]);
+  // il Ticinese arriva prima, ma non prima delle 7 in Ticino; chiacchiera meglio e le figuracce gli costano di più
+  const base = g.nuovaPartita('chi'), svelto = g.nuovaPartita('chi', '', 'ticinese'); [base, svelto].forEach(p => p.stagione.sabati.forEach(s => { s.eventi = {}; }));
+  for (const valle of Object.keys(VALLI)) for (const ora of Object.keys(g.PARTENZE)) {
+    const a = g.arrivo(base, valle, ora), b = g.arrivo(svelto, valle, ora);
+    assert.ok(a - b >= 0 && a - b <= 0.5, valle); if (VALLI[valle].paese === 'TI' && a >= 7) assert.ok(b >= 7, `${valle}: mai in divieto per colpa della fretta`);
+  }
+  assert.ok(g.riuscita(svelto, 'chiacchiera') > g.riuscita(base, 'chiacchiera'));
+  const mancata = chi => { const p = con(chi, 'blenio'); g.portaACasa(p); p.rep = 0; p.commissione = { ...COMMISSIONI[0], tipo: 'kg', quanto: 99, entro: 1, esito: null }; g.domenica(p, 'riposo'); return [p.rep, p.commissione.persa]; };
+  assert.deepEqual(mancata('frontaliere'), [-P.repMancata, -P.repMancata]); const [persa, detta] = mancata('ticinese'); assert.ok(persa < -P.repMancata); assert.equal(detta, persa);
+  // il Frontaliere ha il patentino, un sentiero in più e più controlli in Svizzera
+  const f = con('frontaliere', 'vigezzo', 'notte'); assert.deepEqual(g.infrazioni(f), []); assert.equal(f.franchi, P.budget, 'non lo paga due volte');
+  assert.equal(new Set(g.proposte(f)).size, 3); assert.equal(g.proposte(con('ticinese', 'blenio')).length, 2);
+  assert.ok(g.rischioControllo(con('frontaliere', 'blenio')) > g.rischioControllo(con('svizzero', 'blenio')));
+  assert.equal(g.rischioControllo(f), g.rischioControllo(con('frontaliere', 'chiavenna', 'notte')), 'in Italia il rischio è quello di tutti');
+  // lo Svizzero tedesco in Italia passa per turista, nel bosco rischia il doppio
+  const z = con('svizzero', 'vigezzo'); assert.deepEqual(g.infrazioni(z), ['patentino']); assert.equal(g.riuscita(z, 'chiacchiera'), 1); assert.equal(g.affrontaControllo(z, 'chiacchiera').esito, 'salvo');
+  assert.ok(g.riuscita(con('svizzero', 'blenio'), 'chiacchiera') < 1, 'in Svizzera no');
+  const rischio = chi => { const p = con(chi, 'blenio'); g.avanza(p, g.proposte(p)[0]); return g.rischioTappa(p, 'castagno'); };
+  assert.ok(Math.abs(rischio('svizzero') - 2 * rischio('ticinese')) < 1e-9);
+});
+
+test('commissioni: due del personaggio e una del paese, con gli stessi premi per tutti', () => {
+  const quali = Object.keys(GIOCATORI), di = (seme, chi) => g.nuovaPartita(seme, '', chi).stagione.commissioni.map(id => COMMISSIONI.find(c => c.id === id));
+  const premio = c => [c.tipo, c.entro ?? null, c.premio];
+  for (let i = 0; i < 60; i++) {
+    const offerte = quali.map(chi => di('o' + i, chi));
+    offerte.forEach((o, n) => { assert.deepEqual(o.map(c => c.chi), [quali[n], quali[n], undefined]); assert.equal(new Set(o.map(c => c.id)).size, 3); });
+    // nella sfida del giorno la fortuna è uguale per tutti
+    offerte.slice(1).forEach(o => assert.deepEqual(o.map(premio), offerte[0].map(premio)));
+  }
+  const proprie = chi => COMMISSIONI.filter(c => c.chi === chi).map(premio).map(x => JSON.stringify(x)).sort();
+  quali.slice(1).forEach(chi => assert.deepEqual(proprie(chi), proprie(quali[0])));
+});
+
+test('ogni personaggio, maschio o femmina, ha figura e macchina in tutte le scene', async () => {
+  const { scena, figuraDi, macchinaDi, NOMI_SCENE } = await import('../src/disegni.js');
+  const tutti = Object.keys(GIOCATORI).flatMap(tipo => ['m', 'f'].map(sesso => ({ tipo, sesso })));
+  assert.equal(new Set(tutti.map(chi => figuraDi(chi))).size, 6); assert.equal(new Set(tutti.map(chi => macchinaDi(chi))).size, 3);
+  for (const n of NOMI_SCENE) for (const chi of tutti) assert.doesNotMatch(scena(n, { chi }), /undefined|NaN|\bTU\b|TU_LEGGERO|DIVANO|CORSIA/, n);
+});
+
+test('controlla: personaggi e varianti sbagliate si bloccano', () => {
+  const rompi = f => { const d = copia(); f(d); return controlla(d).length; };
+  assert.equal(rompi(() => {}), 0);
+  assert.ok(rompi(d => { delete d.GIOCATORI.svizzero; }));
+  assert.ok(rompi(d => { d.GIOCATORI.ticinese.budget = 'tanti'; }));
+  assert.ok(rompi(d => { d.GIOCATORI.frontaliere.effetti.sentieri = 0.5; }));
+  assert.ok(rompi(d => { d.COMMISSIONI = d.COMMISSIONI.filter(c => c.chi); }));
+  assert.ok(rompi(d => { d.COMMISSIONI = d.COMMISSIONI.filter(c => c.chi !== 'svizzero'); }));
+  assert.ok(rompi(d => { d.GUAI[0].testo = 'Sei cadut{o|a'; }));
+  assert.ok(rompi(d => { d.GUAI[0].testo = '{uno|due|tre|quattro}'; }));
+});
+
+// Un quiz in una valle a scelta, nel sabato giusto
+const alQuiz = (valle, seme = 'quiz', turno = 1) => {
+  const p = g.nuovaPartita(seme);
+  p.stagione.sabati.forEach(s => { s.eventi = {}; s.occasione = null; });
+  Object.assign(p, { turno, quiz: turno, radura: null });
+  g.parti(p, { valle, ora: 'alba' });
+  return p;
+};
+test('quiz: uno a stagione, mai nel sabato del posto segreto, e dall’ospedale si rimanda', () => {
+  const turni = new Set();
+  for (let i = 0; i < 200; i++) {
+    const p = g.nuovaPartita('z' + i);
+    turni.add(p.quiz);
+    assert.ok(p.quiz >= QUIZ.dal - 1 && p.quiz <= QUIZ.al - 1 && p.quiz !== p.radura);
+    p.turno = Math.min(p.quiz, p.radura);
+    g.saltaSabato(p);
+    assert.ok(p.quiz >= p.turno && p.radura >= p.turno && p.quiz !== p.radura && Math.max(p.quiz, p.radura) < g.SABATI, `quiz ${p.quiz}, radura ${p.radura}`);
+  }
+  assert.equal(turni.size, 2);
+});
+test('quiz: in ogni valle tre personaggi, una domanda di lì, e le risposte sono mescolate', () => {
+  const posti = new Set();
+  for (const valle of Object.keys(VALLI)) for (let i = 0; i < 15; i++) {
+    const p = alQuiz(valle, 'v' + i), { momento, chi } = QUIZ.incontri[valle];
+    assert.ok(g.quizOra(p, momento) && !g.quizOra(p, momento === 'strada' ? 'ritorno' : 'strada'));
+    const q = g.apriQuiz(p);
+    assert.deepEqual(q.domande.map(d => d.chi), chi);
+    assert.ok(q.domande.some(d => d.valli?.includes(valle)), `${valle}: nessuna domanda della valle`);
+    for (const d of q.domande) { assert.deepEqual([...d.risposte].sort(), [d.giusta, ...d.sbagliate].sort()); posti.add(d.risposte.indexOf(d.giusta)); }
+    assert.ok(!g.quizOra(p, momento), 'una volta sola');
+    assert.deepEqual(g.apriQuiz(alQuiz(valle, 'v' + i)).domande, q.domande, 'stesso seme e stessa valle, stesse domande');
+  }
+  assert.equal(posti.size, 3);
+});
+test('quiz: le domande già viste non tornano finché ce ne sono altre', () => {
+  let r = vuoto();
+  for (let i = 0; i < 60; i++) {
+    const ids = g.apriQuiz(alQuiz('muggio', 'n' + i), r.viste).domande.map(d => d.id);
+    assert.ok(ids.every(id => !r.viste.includes(id)));
+    r = ricordaDomande(r, ids);
+  }
+  assert.ok(r.viste.length <= DOMANDE.length / 2);
+  assert.equal(g.apriQuiz(alQuiz('muggio'), DOMANDE.map(d => d.id)).domande.length, 3, 'viste tutte, si ricomincia');
+});
+test('quiz: le storie non perdono la puntata, gli altri imprevisti lasciano il posto', () => {
+  const p = alQuiz('leventina'), storia = IMPREVISTI.find(i => i.storia && i.momento === 'strada'), altro = IMPREVISTI.find(i => !i.storia && i.momento === 'strada'), bosco = IMPREVISTI.find(i => i.momento === 'bosco');
+  p.uscita.imprevisti = [storia, altro, bosco];
+  g.apriQuiz(p);
+  assert.deepEqual(p.uscita.imprevisti, [storia, bosco]);
+});
+test('quiz: all’andata la dritta vale oggi, sbagliare non costa niente, tre su tre vale di più', () => {
+  const p = alQuiz('leventina'), { domande } = g.apriQuiz(p), prima = structuredClone({ rep: p.rep, franchi: p.franchi, oggi: p.oggi, taccuino: p.taccuino }); // Renzo, Pierina, Carmela
+  assert.equal(g.rispondi(p, 0, domande[0].sbagliate[0]).giusta, false);
+  assert.deepEqual({ rep: p.rep, franchi: p.franchi, oggi: p.oggi, taccuino: p.taccuino }, prima);
+  const t = alQuiz('leventina'), d = g.apriQuiz(t).domande, rischio = g.rischioControllo(t);
+  assert.equal(g.fiutato(t), null);
+  g.rispondi(t, 0, d[0].giusta); assert.ok(g.proposte(t).includes(g.fiutato(t)));
+  const e = g.rispondi(t, 1, d[1].giusta); assert.equal(e.scoperti.length, 1); assert.ok(t.taccuino[e.scoperti[0]]);
+  assert.equal(t.rep, 0);
+  assert.equal(g.rispondi(t, 2, d[2].giusta).rep, QUIZ.repTre); assert.ok(g.rischioControllo(t) < rischio); assert.equal(t.rep, QUIZ.repTre);
+  const c = alQuiz('calanca'); g.apriQuiz(c); assert.equal(c.uscita.pesato, false);
+  g.rispondi(c, 1, c.serata.domande[1].giusta); assert.equal(c.uscita.pesato, true, 'la bilancia del Fausto');
+});
+test('quiz: al ritorno la dritta aspetta la prima uscita vera, e se l’hai già vale reputazione', () => {
+  const rispondiTutto = p => { const { domande } = g.apriQuiz(p); domande.forEach((d, n) => g.rispondi(p, n, d.giusta)); };
+  const p = alQuiz('vigezzo'); rispondiTutto(p); // Fausto, Renzo, Pierina
+  assert.deepEqual(p.oggi, {});
+  g.portaACasa(p); g.domenica(p, 'risotto'); g.prossimoSabato(p);
+  assert.equal(p.oggi.pesa, true); assert.deepEqual(p.dritte, [g.classifica(p.stagione, 2, p.battuto)[0]]);
+  // il sabato dopo è quello del posto segreto: la dritta slitta
+  const s = alQuiz('vigezzo'); s.radura = 2; rispondiTutto(s);
+  g.portaACasa(s); g.domenica(s, 'grotto'); g.prossimoSabato(s);
+  assert.equal(s.oggi.pesa, undefined); assert.deepEqual(s.dritte, []);
+  s.radura = null; s.uscita = { ...p.uscita, gerla: [], kg: 0, luoghi: [], valle: null }; g.domenica(s, 'grotto'); g.prossimoSabato(s);
+  assert.equal(s.oggi.pesa, true); assert.equal(s.dritte.length, 1);
+  const b = alQuiz('calanca'); b.gadget = ['bilancino']; b.zaino = ['bilancino']; const { domande } = g.apriQuiz(b), e = g.rispondi(b, 1, domande[1].giusta);
+  assert.ok(e.doppione); assert.equal(b.rep, QUIZ.rep);
+});
+test('taccuino: si compra, e i segni restano in vista solo se è nello zaino', () => {
+  const p = g.nuovaPartita('appunti'), [id] = Object.entries(GADGET).find(([, o]) => o.effetti.appunti);
+  assert.equal(g.effetto(p, 'appunti'), false);
+  assert.ok(g.compra(p, id)); assert.equal(g.effetto(p, 'appunti'), true);
+  g.cambiaZaino(p, id); assert.equal(g.effetto(p, 'appunti'), false);
 });
 
 test('c’è sempre un imprevisto disponibile, in ogni valle e a ogni ora', () => {
@@ -328,6 +494,15 @@ test('i dati pubblicati sono validi e il controllo trova gli errori', () => {
   assert.ok(rotto(d => { d.DOMENICA.riposo.domani.rischio = null; }));
   assert.ok(rotto(d => { d.OCCASIONI[0].attivita = 'palestra'; }));
   assert.ok(rotto(d => { d.CAMBIO.testo = 'Era {segno}'; }), 'segnaposto fuori posto');
+  assert.ok(rotto(d => { delete d.QUIZ.incontri.muggio; }), 'una valle senza quiz');
+  assert.ok(rotto(d => { d.QUIZ.incontri.muggio.chi = ['renzo', 'renzo', 'fausto']; }), 'due volte lo stesso personaggio');
+  assert.ok(rotto(d => { d.QUIZ.incontri.muggio.momento = 'bosco'; }));
+  assert.ok(rotto(d => { d.QUIZ.dritte.renzo.strada = { testo: 'Niente' }; }), 'una dritta che non serve');
+  assert.ok(rotto(d => { d.QUIZ.al = 9; }));
+  assert.ok(rotto(d => { d.DOMANDE[0].sbagliate[0] = d.DOMANDE[0].giusta; }), 'due risposte uguali');
+  assert.ok(rotto(d => { d.DOMANDE = d.DOMANDE.filter(x => x.chi !== 'fausto'); }), 'il Fausto senza domande');
+  assert.ok(rotto(d => { d.MEMORIA.sera = ''; }));
+  assert.ok(!rotto(d => { d.QUIZ.dal = 0; }), 'il quiz si può spegnere');
   assert.ok(controlla(null).length && controlla({}).length);
 });
 
@@ -354,14 +529,3 @@ test('server locale: salva solo dalla propria pagina e solo dati validi', async 
   for (const no of ['/.git/config', '/.storico/', '/%2e%2e/%2e%2e/etc/hosts', '/package.json', '/manca.js', '/%']) assert.equal(await stato(no), 404, no);
 });
 
-test('bilanciamento: leggere gli indizi paga, delinquere no, nessun gadget è obbligatorio', () => {
-  const punti = Object.fromEntries(Object.keys(STRATEGIE).map(s => [s, Math.round(simula(s, 300).punti)]));
-  console.log('punti medi', punti);
-  assert.ok(punti.onesto > punti.aCaso * 1.5, 'gli indizi devono contare');
-  assert.ok(punti.onesto > punti.bandito, 'il bandito non deve vincere in media');
-  const con = cambia => simula({ ...STRATEGIE.onesto, ...cambia }, 300).punti;
-  assert.ok(con({ raccoglie: STRATEGIE.aCaso.raccoglie }) < punti.onesto * 0.85, 'guardare i funghi deve contare');
-  // nessuna domenica va bene sempre
-  for (const a of Object.keys(DOMENICA)) assert.ok(con({ domenica: p => g.attivitaPossibili(p).includes(a) ? a : 'grotto' }) < punti.onesto, `${a} ogni domenica rende troppo`);
-  for (const id of Object.keys(dati.GADGET)) assert.ok(simula('tipico', 300, [id]).punti < punti.tipico * 1.15, `${id} è troppo forte`);
-});

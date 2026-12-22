@@ -131,6 +131,37 @@ svg { display: block; }
 
 .bollettino .dal-vivo { margin: 12px 0; }
 
+/* Chi va a funghi: tre manifesti affiancati, sul telefono si sfogliano di lato */
+.chi-va { max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 32px) 48px; }
+.chi-va header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+.chi-va h2 { font-size: clamp(34px, 6vw, 58px); letter-spacing: -.01em; }
+.sesso { display: flex; margin: 0; padding: 0; border: 0; min-width: 0; }
+.sesso label { position: relative; cursor: pointer; }
+.sesso input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sesso span { display: block; min-height: 48px; padding: 16px 20px 0; background: #efdcb4; font: 700 18px/1.1 var(--titoli); }
+.sesso label:first-of-type span { border-radius: 4px 0 0 4px; }
+.sesso label:last-of-type span { border-radius: 0 4px 4px 0; }
+.sesso input:checked + span { background: var(--inchiostro); color: #fff6e6; }
+.sesso input:focus-visible + span { outline: 3px solid var(--rosso); outline-offset: 2px; }
+.manifesti { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; list-style: none; margin: 24px 0 0; padding: 2px; }
+.manifesto { display: flex; flex-direction: column; border: 8px solid #fff6e6; outline: 2px solid var(--inchiostro); background: #fff6e6; }
+.manifesto .quadro { aspect-ratio: 4 / 3; overflow: hidden; background: var(--sky); }
+.manifesto .fascia { flex: 1; display: flex; flex-direction: column; padding: 18px 12px 10px; }
+.manifesto h3 { font-size: clamp(26px, 2.6vw, 32px); letter-spacing: -.01em; }
+.manifesto .fascia > p { margin-top: 8px; }
+.manifesto .effetti { gap: 6px; margin: 14px 0 0; }
+.manifesto .effetti li { padding: 4px 9px; font-size: 14px; }
+.manifesto .fascia > .nota { min-height: 1.5em; margin: 12px 0; }
+.manifesto .bottone { margin-top: auto; }
+@media (max-width: 760px) {
+  .chi-va { padding: 16px 16px 20px; }
+  .manifesti { display: flex; gap: 14px; margin: 14px -16px 0; padding: 2px 16px 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .manifesto { flex: 0 0 min(82vw, 340px); scroll-snap-align: center; }
+  .manifesto .fascia { padding: 14px 8px 8px; }
+  .manifesto .effetti { margin-top: 10px; }
+  .manifesto .fascia > .nota { margin: 8px 0; }
+}
+
 /* Zaino e bottega */
 .icona { width: 100%; height: 100%; }
 .posti { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -259,6 +290,14 @@ button:disabled { cursor: not-allowed; color: var(--tenue); border-color: var(--
 .affiche .taccuino li { width: auto; flex: 1 1 56px; max-width: 78px; }
 .tappa .taccuino span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .tappa .taccuino .fungo { width: 42px; margin-bottom: 0; }
+/* I segni da imparare a memoria: grandi e con il nome */
+.ripasso { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; list-style: none; margin: 14px 0 0; padding: 0; }
+.ripasso li { position: relative; max-width: 132px; padding: 8px 6px; border-radius: 4px; background: #f3cfc4; color: #7a1f17; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.2; }
+.ripasso .buono { background: #d5e4c3; color: #234a1d; }
+.ripasso .fungo { width: 72px; margin: 0 auto 4px; }
+.quiz .fascia > h2 + p { font-size: 21px; font-weight: 600; line-height: 1.35; }
+.quiz.esito .fascia > h2 + p { font-size: 18px; font-weight: 400; }
+.quiz.esito .chiede { display: none; }
 .tavolo { display: flex; flex-wrap: wrap; gap: 4px 8px; list-style: none; margin: 14px 0 0; padding: 10px 12px; border-radius: 4px; background: #c98f52; }
 .tavolo .fungo { width: 52px; }
 
@@ -349,6 +388,11 @@ button:disabled { cursor: not-allowed; color: var(--tenue); border-color: var(--
   .affiche h2, .affiche.tappa h2 { font-size: clamp(27px, 8vw, 36px); }
   .affiche .fascia > p { margin-top: 6px; font-size: 16px; line-height: 1.4; }
   .affiche .fascia > .peso { font-size: 60px; }
+  .quiz .fascia > h2 + p { font-size: 19px; }
+  .quiz.esito .fascia > h2 + p { font-size: 16px; }
+  .ripasso { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; margin-top: 10px; }
+  .ripasso li { max-width: none; padding: 5px 3px; font-size: 13px; }
+  .ripasso .fungo { width: 54px; margin-bottom: 2px; }
   .azioni, .domanda + .azioni, .domanda ~ .azioni { position: sticky; bottom: 0; z-index: 2; gap: 8px; margin: auto -16px 0; padding: 4px 16px calc(12px + env(safe-area-inset-bottom)); background: #fff6e6; box-shadow: 0 -8px 8px #fff6e6; }
   .fascia > :not(.azioni, .domanda):nth-last-child(2), .terreno { margin-bottom: 10px; }
   .tappa .domanda:not(.ovvia) { margin: 0 0 8px; }

@@ -1,6 +1,7 @@
 // Tutte le illustrazioni: SVG a campiture piatte. I colori var(--…) cambiano con l'ora (vedi stile.css).
 import { VALLI, SPECIE, SEGNI, RADURA } from './dati.js';
 import { proietta, TERRITORI, RESTO_CH, LAGHI } from './mappa.js';
+import { io } from './chi.js';
 
 const metti = (x, y, s, dentro, specchia) => `<g transform="translate(${x} ${y}) scale(${specchia ? -s : s} ${s})">${dentro}</g>`;
 
@@ -11,20 +12,54 @@ const COPRICAPI = {
   lampada: c => `<path d="M-9-79Q-11-97 4-98Q18-96 17-79Z" fill="${c}"/><rect x="11" y="-90" width="9" height="8" rx="2" fill="#ffe59a"/>`,
   foulard: c => `<path d="M-10-64Q-15-92 4-91Q18-90 16-76Q6-86-1-78Q-2-68 2-62Z" fill="${c}"/><path d="M-9-66L-20-58L-8-60Z" fill="${c}"/>`,
   paglia: c => `<ellipse cx="4" cy="-82" rx="24" ry="4.5" fill="${c}"/><path d="M-8-83Q-7-97 4-97Q15-97 16-83Z" fill="${c}"/><path d="M-8-86H16V-83H-8Z" fill="#c23b2e"/>`,
+  coppola: c => `<path d="M-11-80Q-14-95 2-96Q18-97 19-85L30-80Q24-77 14-79L-9-78Z" fill="${c}"/><path d="M8-87L30-80Q24-77 14-79Z" fill="#3a2f27"/>`,
   capelli: c => `<path d="M-9-74Q-12-92 5-91Q17-90 15-79Q6-84 0-80Q-4-76-5-70Z" fill="${c}"/>`,
 };
-function persona({ giacca = '#c23b2e', ombra = '#8f2622', calze = '#33415f', testa = 'feltro', colore = '#2f6b4f', barba = '#fff6e6', gonna, gerla, bastone, mano = '' } = {}) {
+function persona({ giacca = '#c23b2e', ombra = '#8f2622', calze = '#33415f', testa = 'feltro', colore = '#2f6b4f', barba = '#fff6e6', gonna, gerla, bastone, mano = '', chioma, baffi, occhiali, ciabatte } = {}) {
   return `${bastone ? '<path d="M36-65L40-3" stroke="#c98f52" stroke-width="3.5" stroke-linecap="round"/>' : ''}
   ${gerla ? '<path d="M-42-60H-12V-22Q-26-16-38-22Z" fill="#c98f52"/><path d="M-41-50H-12M-40-40H-12M-39-30H-12" stroke="#7b4a22" stroke-width="2"/><path d="M-34-60Q-27-73-19-60Z" fill="#8a4f2a"/>' : ''}
-  ${gonna ? `<path d="M-15-28H17L22-6H-20Z" fill="${gonna}"/>` : `<path d="M-14-26H14L15-5H3L0-18L-4-5H-16Z" fill="${calze}"/>`}
-  <path d="M-18-6H-2V0H-20ZM2-6H16L21 0H2Z" fill="#5a3322"/>
+  ${gonna ? `<path d="M-15-28H17L22-6H-20Z" fill="${gonna}"/>` : ciabatte ? `<path d="M-14-20H-4V-14H-14ZM3-20H13V-14H3Z" fill="#eebc93"/><path d="M-14-28H14L15-17H2L0-20L-2-17H-16Z" fill="${calze}"/>` : `<path d="M-14-26H14L15-5H3L0-18L-4-5H-16Z" fill="${calze}"/>`}
+  ${ciabatte ? `<path d="M-15-15H-4V-3H-15ZM3-15H14L16-3H3Z" fill="#fff"/><path d="M-15-12H-4M3-12H14" stroke="#c23b2e" stroke-width="1.6"/><path d="M-19-3H-2V1H-19ZM1-3H20V1H1Z" fill="${ciabatte}"/><path d="M-13-6H-5L-4-2H-14ZM6-6H14L16-2H5Z" fill="${ciabatte}"/>` : '<path d="M-18-6H-2V0H-20ZM2-6H16L21 0H2Z" fill="#5a3322"/>'}
+  ${chioma ? `<path d="M-2-88Q-18-88-16-68Q-15-54-19-46Q-8-44-1-54L6-82Z" fill="${chioma}"/>` : ''}
   <path d="M-18-61Q0-71 16-59L18-21H-17Z" fill="${giacca}"/><path d="M0-66Q14-65 16-59L18-21H2Z" fill="${ombra}"/>
   <path d="M6-55L36-45L34-38L4-43Z" fill="${giacca}"/><circle cx="36" cy="-42" r="4.5" fill="#eebc93"/>
   <circle cx="4" cy="-75" r="11" fill="#eebc93"/><circle cx="9" cy="-76" r="1.4" fill="#3a2118"/>
   ${barba ? `<path d="M-6-73Q4-47 15-73Q6-67-6-73Z" fill="${barba}"/>` : '<path d="M6-69Q9-67 12-69" stroke="#8a4f2a" stroke-width="1.5" fill="none"/>'}
-  ${COPRICAPI[testa](colore)}${mano}`;
+  ${baffi ? `<path d="M3-70Q10-75 17-69Q11-66 3-70Z" fill="${baffi}"/>` : ''}${COPRICAPI[testa](colore)}${occhiali ? '<path d="M-7-78H6V-76H-7Z" fill="#26201f"/><path d="M4-80H16Q16-72 10-73Q5-73 4-80Z" fill="#26201f"/>' : ''}${mano}`;
 }
-const fungiatt = () => persona({ gerla: true, bastone: true });
+const fungiatt = () => persona({ gerla: true, bastone: true }); // il simbolo del gioco, in copertina
+
+// Chi può scegliere il giocatore: vestiti, capelli e macchina. Nomi e regole stanno in GIOCATORI, dentro dati.js.
+const VESTITI = {
+  ticinese: { giacca: '#c23b2e', ombra: '#8f2622', calze: '#3b5c8f', testa: 'capelli', colore: '#4a3022', barba: '' },
+  frontaliere: { giacca: '#d99a26', ombra: '#ab7415', calze: '#4a4038', testa: 'coppola', colore: '#6b5a4c', barba: '' },
+  svizzero: { giacca: '#2a9d8f', ombra: '#1d746a', calze: '#c8ad7f', testa: 'capelli', colore: '#e0b45c', barba: '', occhiali: true, ciabatte: '#2f4f9e' },
+};
+export const NOMI_GIOCATORI = Object.keys(VESTITI);
+const LEI = { ticinese: { chioma: '#4a3022' }, frontaliere: { chioma: '#2f211a' }, svizzero: { chioma: '#e0b45c' } }, LUI = { frontaliere: { baffi: '#3a2118' } };
+export const figuraDi = ({ tipo, sesso } = io, altro = {}) => persona({ ...VESTITI[tipo], ...(sesso === 'f' ? LEI : LUI)[tipo], gerla: true, bastone: true, ...altro });
+const ruota = (x, r, cerchio) => `<circle cx="${x}" cy="${-r + 5}" r="${r}" fill="#26201f"/><circle cx="${x}" cy="${-r + 5}" r="${(r * .55).toFixed(1)}" fill="${cerchio}"/>`;
+const MACCHINE = {
+  // berlina da rally: alettone, presa d'aria sul cofano, cerchi dorati
+  ticinese: `<path d="M-94-66H-62V-60H-68L-72-44H-80L-77-60H-94Z" fill="#1c3a75"/><path d="M-94-18Q-97-42-82-45L-54-47L-36-68Q-32-72-24-72H12Q20-72 26-67L48-46Q88-43 92-18Z" fill="#2b56a8"/><path d="M46-46L52-53H66L72-43Z" fill="#1c3a75"/><path d="M-94-22H92L90-12H-92Z" fill="#1c3a75"/><path d="M-46-47L-31-64H-10V-47ZM-4-47V-64H12L33-47Z" fill="#cfe3e6"/>${ruota(-56, 17, '#e0b04a')}${ruota(54, 17, '#e0b04a')}<path d="M80-37H91L92-28H82Z" fill="#fff6e6"/><path d="M-95-38H-88V-28H-96Z" fill="#c23b2e"/>`,
+  // utilitaria di una volta: tutta spigoli, fascione nero
+  frontaliere: `<path d="M-68-14V-46L-60-76Q-59-79-55-79H18Q22-79 24-76L40-48L68-45Q72-44 72-40V-14Z" fill="#cf2f26"/><path d="M-70-27H74V-13H-70Z" fill="#3a3330"/><path d="M-58-48L-52-72H-20V-48ZM-14-48V-72H15L29-48Z" fill="#cfe3e6"/><path d="M-17-76V-28M32-46V-28" stroke="#94201a" stroke-width="2"/>${ruota(-42, 14, '#d9d4c8')}${ruota(46, 14, '#d9d4c8')}<path d="M64-41H73V-31H64Z" fill="#fff6e6"/><path d="M-70-42H-65V-31H-70Z" fill="#8f2622"/><path d="M-54-82H16V-79H-54Z" fill="#3a3330"/>`,
+  // il macchinone: fuoristrada squadrato, ruota di scorta dietro, portapacchi, presa d'aria alta e paraurti
+  svizzero: `<path d="M-127-90Q-127-94-122-94H-111V-46H-122Q-127-46-127-50Z" fill="#26201f"/><path d="M-112-24V-128Q-112-134-106-134H34Q40-134 42-129L58-86H110Q117-86 117-79V-24Z" fill="#59636e"/><path d="M-114-40H120V-20H-114Z" fill="#363e46"/><path d="M-102-88V-124H-60V-88ZM-52-88V-124H-10V-88ZM-2-88V-124H32L45-88Z" fill="#cfe3e6"/><path d="M-112-80H116" stroke="#e8e6df" stroke-width="3"/><path d="M-100-144H34M-94-144V-134M-32-144V-134M28-144V-134" stroke="#26201f" stroke-width="4"/><path d="M62-84V-128H70" stroke="#26201f" stroke-width="6" fill="none"/><path d="M118-76H126V-26" stroke="#26201f" stroke-width="5" fill="none"/>${ruota(-68, 27, '#e8e6df')}${ruota(72, 27, '#e8e6df')}<path d="M105-74H117V-57H105Z" fill="#fff6e6"/><path d="M-112-74H-104V-54H-112Z" fill="#c23b2e"/>`,
+};
+export const macchinaDi = ({ tipo } = io) => MACCHINE[tipo];
+// La macchina da sola, ritagliata: il macchinone ha bisogno di un foglio più grande
+export const macchinaSola = ({ tipo } = io) => `<svg viewBox="${tipo === 'svizzero' ? '-131 -148 262 168' : '-110 -104 220 124'}" class="${tipo}" aria-hidden="true">${MACCHINE[tipo]}</svg>`;
+// Le scene si preparano una volta sola: al posto del giocatore e della sua macchina c'è un segnaposto
+const TU = '<!--tu-->', TUA = '<!--auto-->', TU_LEGGERO = '<!--tu-leggero-->', DIVANO = '<!--divano-->', CORSIA = '<!--corsia-->';
+const conTe = (disegno, chi) => {
+  const lei = chi.sesso === 'f', v = VESTITI[chi.tipo], capelli = lei ? LEI[chi.tipo].chioma : v.testa === 'capelli' ? v.colore : LUI[chi.tipo].baffi;
+  return disegno.replaceAll(TU, figuraDi(chi)).replace(TU_LEGGERO, figuraDi(chi, { gerla: false, bastone: false })).replaceAll(TUA, macchinaDi(chi))
+    // steso sul divano, coi piedi di fuori
+    .replace(DIVANO, `<path d="M-52-40Q-54-54-39-52Q-30-51-29-42Q-38-49-46-44Q-48-38-${lei ? '44-26L-54-26' : '50-34'}Z" fill="${capelli}"/><path d="M-30-40Q0-52 40-36L58-34V-24H-30Z" fill="${v.giacca}"/><path d="M56-38H68V-24H56Z" fill="${v.ciabatte ? '#fff' : '#5a3322'}"/>`)
+    // a letto in ospedale
+    .replace(CORSIA, `<path d="M168 ${lei ? '236' : '208'}Q164 176 196 178Q228 176 224 ${lei ? '236L214 236' : '208'}Q222 192 196 194Q176 192 ${lei ? '178 236' : '168 208'}Z" fill="${capelli}"/><path d="M187 222Q196 216 205 222" stroke="#3a2118" stroke-width="2.5" fill="none"/>`);
+};
 
 export const porcino = (cappello = '#a4552b', scuro = '#74351c', luce = '#e39a5c', punti = '') =>
   `<path d="M-26-78Q-38-22-42-2Q0 12 44-2Q36-24 26-78Z" fill="#f4e4c4"/><path d="M2-76H26Q36-24 44-2Q24 6 4 6Q14-34 2-76Z" fill="#d3b58c"/>
@@ -58,25 +93,27 @@ const bosco = `<g data-p="4"><path d="M-900 190L-300 150L0 190L160 130L330 190L5
 <g data-p="22"><path d="M-14 330Q4 180-6-20H42Q36 180 60 330ZM668 330Q650 200 656-20H700V330Z" fill="var(--gr)"/><path d="M30 120Q70 100 96 60L100 68Q78 116 38 140Z" fill="var(--gr)"/></g>`;
 
 // ---- Una scena per affiche ----
-const F = (x = 190, s = 1.45) => metti(x, 322, s, fungiatt());
+const F = (x = 190, s = 1.45) => metti(x, 322, s, TU);
 const funghetti = (x, n = 3) => Array.from({ length: n }, (_, i) => metti(x + i * 34 - (i % 2) * 6, 326 + (i % 2) * 6, .2 + (i % 3) * .06, porcino())).join('');
 const guardia = (c, s, b) => persona({ giacca: c, ombra: s, calze: '#2c2c40', testa: 'berretto', colore: b, barba: '', mano: bilancia });
 const SCENE = {
-  home: [valle, metti(200, 324, 1.25, raggio + fungiatt()) + metti(452, 332, .98, porcino())],
+  copertina: [valle, metti(200, 324, 1.25, raggio + fungiatt()) + metti(452, 332, .98, porcino())],
+  manifesto: [valle, metti(420, 328, 1.25, TUA) + metti(192, 332, 1.75, TU)],
+  home: [valle, metti(200, 324, 1.25, raggio + TU) + metti(452, 332, .98, porcino())],
   frontaliere: [bosco, F(150, 1.3) + metti(430, 324, 1.5, raggio + persona({ giacca: '#2f5fa8', ombra: '#1f4379', testa: 'lampada', colore: '#f2b632', barba: '#3a2118', gerla: true }))],
   zurighese: [valle, F(150, 1.3) + metti(470, 322, 1.6, persona({ giacca: '#4aa3c7', ombra: '#2f7d9e', calze: '#b8a07a', testa: 'capelli', colore: '#e0b45c', barba: '', mano: '<path d="M24-60L52-66V-32L24-26Z" fill="#fff6e6"/><path d="M30-56L44-40M46-60L34-36" stroke="#c23b2e" stroke-width="2"/><path d="M-34-66H-14V-30H-34Z" fill="#c23b2e"/>' }), true)],
   cinghiale: [bosco, F(140, 1.3) + funghetti(500, 4) + metti(410, 324, 1.7, cinghiale)],
   cacciatore: [bosco, F(160, 1.2) + metti(480, 322, 1.6, persona({ giacca: '#5d6b3a', ombra: '#424d28', calze: '#4a3a2a', testa: 'feltro', colore: '#4a3a2a', barba: '#7b4a22', mano: '<path d="M-26-30L22-104" stroke="#3a2118" stroke-width="5" stroke-linecap="round"/>' }), true)],
-  fosso: [bosco, F(150, 1.3) + `<path d="M300 318Q440 380 620 312V400H300Z" fill="var(--m3)"/><g transform="rotate(-16 460 320)">${metti(460, 326, 1.35, auto())}</g>`],
+  fosso: [bosco, F(150, 1.3) + `<path d="M300 318Q440 380 620 312V400H300Z" fill="var(--m3)"/><g transform="rotate(-16 460 320)">${metti(460, 326, 1.35, TUA)}</g>`],
   vicino: [valle, metti(520, 312, .95, auto('#fff6e6', '#c9c2b4'), true) + F(160, 1.35) + metti(400, 324, 1.35, persona({ giacca: '#7b5aa6', ombra: '#5a3f7d', calze: '#2c2c40', testa: 'capelli', colore: '#5b4038', barba: '' }))],
   temporale: [bosco, '<path d="M-60 0H760V74Q640 112 540 84Q430 124 330 88Q210 126 120 86Q30 110-60 78Z" fill="#33415f"/><path d="M452 84L410 178H440L408 268L492 156H458L486 84Z" fill="#f2b632"/><g class="pioggia" stroke="#cfe3e6" stroke-width="2.5" stroke-linecap="round">' + Array.from({ length: 26 }, (_, i) => `<path d="M${(i * 71) % 690} ${100 + (i * 47) % 180}l-8 24"/>`).join('') + '</g>' + F(230, 1.45)],
   capre: [valle, F(130, 1.3) + metti(330, 326, 1.2, capra) + metti(440, 318, 1, capra) + metti(560, 330, 1.45, capra, true)],
   sbarra: [bosco, F(150, 1.4) + '<rect x="300" y="206" width="14" height="118" fill="#f3e6cf"/><g transform="rotate(-3 307 232)"><rect x="296" y="222" width="350" height="16" fill="#fff6e6"/><path d="M330 222h34l-10 16h-34zM400 222h34l-10 16h-34zM470 222h34l-10 16h-34zM540 222h34l-10 16h-34zM610 222h34l-10 16h-34z" fill="#c23b2e"/></g><circle cx="470" cy="172" r="32" fill="#fff6e6" stroke="#c23b2e" stroke-width="9"/>'],
   pierina: [valle, F(150, 1.3) + metti(470, 324, 1.35, persona({ giacca: '#3f7a8c', ombra: '#2b5866', gonna: '#33415f', testa: 'foulard', colore: '#c23b2e', barba: '', mano: `<path d="M22-40H52L48-6H26Z" fill="#f08a24"/>${metti(30, -36, .1, porcino())}${metti(42, -36, .13, porcino())}` }))],
   influencer: [bosco, F(140, 1.3) + metti(490, 322, 1.5, persona({ giacca: '#f3e6cf', ombra: '#d3b58c', calze: '#d9c7a3', testa: 'paglia', colore: '#e8c878', barba: '', mano: '<path d="M36-44L62-66" stroke="#26201f" stroke-width="3"/><rect x="56" y="-80" width="11" height="20" rx="2" fill="#26201f"/>' }), true)],
-  ribaltone: [valle, metti(200, 316, 1.05, auto('#c23b2e', '#8f2622')) + F(330, 1.2) + metti(530, 322, 1.5, persona({ giacca: '#6d7a5a', ombra: '#4f5a40', calze: '#5a4a3a', testa: 'berretto', colore: '#5a4a3a', barba: '#d9d4c8', bastone: true }), true)],
-  dogana: [valle, '<path d="M420 324V196H610V324Z" fill="#f3e6cf"/><path d="M402 198L515 160L628 198Z" fill="#a8452f"/><rect x="446" y="226" width="56" height="44" fill="var(--m3)"/><rect x="540" y="236" width="42" height="88" fill="#7b4a22"/>' + metti(210, 324, 1.3, auto('#c23b2e', '#8f2622')) + metti(390, 324, 1.35, persona({ giacca: '#5a6f8c', ombra: '#40516b', calze: '#40516b', testa: 'berretto', colore: '#40516b', barba: '' }), true)],
-  bilux: [bosco, metti(150, 322, 1.2, auto('#c23b2e', '#8f2622')) + metti(520, 322, 1.35, '<path d="M88-36L330-92V-2L88-24Z" fill="#fff0b8" opacity=".75"/>' + auto('#4aa3c7', '#2f7d9e') + '<circle cx="86" cy="-31" r="8" fill="#fffbe6"/>', true) + '<g stroke="#f2b632" stroke-width="6" stroke-linecap="round"><path d="M392 232L372 212M414 220V192M436 232L456 212"/></g>'],
+  ribaltone: [valle, metti(200, 316, 1.05, TUA) + F(330, 1.2) + metti(530, 322, 1.5, persona({ giacca: '#6d7a5a', ombra: '#4f5a40', calze: '#5a4a3a', testa: 'berretto', colore: '#5a4a3a', barba: '#d9d4c8', bastone: true }), true)],
+  dogana: [valle, '<path d="M420 324V196H610V324Z" fill="#f3e6cf"/><path d="M402 198L515 160L628 198Z" fill="#a8452f"/><rect x="446" y="226" width="56" height="44" fill="var(--m3)"/><rect x="540" y="236" width="42" height="88" fill="#7b4a22"/>' + metti(210, 324, 1.3, TUA) + metti(390, 324, 1.35, persona({ giacca: '#5a6f8c', ombra: '#40516b', calze: '#40516b', testa: 'berretto', colore: '#40516b', barba: '' }), true)],
+  bilux: [bosco, metti(150, 322, 1.2, TUA) + metti(520, 322, 1.35, '<path d="M88-36L330-92V-2L88-24Z" fill="#fff0b8" opacity=".75"/>' + auto('#4aa3c7', '#2f7d9e') + '<circle cx="86" cy="-31" r="8" fill="#fffbe6"/>', true) + '<g stroke="#f2b632" stroke-width="6" stroke-linecap="round"><path d="M392 232L372 212M414 220V192M436 232L456 212"/></g>'],
   rolladen: [valle, '<path d="M360 96H640V324H360Z" fill="#f0c9a0"/><path d="M500 96H640V324H500Z" fill="#e3b385"/><path d="M340 100L500 40L660 100Z" fill="#a8452f"/><rect x="560" y="236" width="50" height="88" fill="#7b4a22"/><rect x="396" y="124" width="112" height="96" fill="#26201f"/><circle cx="436" cy="203" r="8" fill="#fff6e6"/><circle cx="464" cy="203" r="8" fill="#fff6e6"/><circle cx="433" cy="204" r="3.5" fill="#26201f"/><circle cx="461" cy="204" r="3.5" fill="#26201f"/><path d="M392 120H512V190H392Z" fill="#4f8a7b"/><path d="M392 134H512M392 148H512M392 162H512M392 176H512" stroke="#2b5f55" stroke-width="3"/><path d="M388 220H516V230H388Z" fill="#fff6e6"/><g fill="#c23b2e"><circle cx="404" cy="216" r="7"/><circle cx="420" cy="214" r="7"/><circle cx="492" cy="215" r="7"/></g>' + F(170, 1.4)],
   mercato: [valle, metti(420, 326, 1.9, tavolo(metti(-58, -52, .22, porcino()) + metti(-26, -52, .28, porcino()) + metti(8, -52, .2, porcino()) + '<path d="M36-52V-78H78V-52Z" fill="#fff6e6"/><path d="M44-70H70M44-62H62" stroke="#c23b2e" stroke-width="3"/>')) + metti(570, 322, 1.5, persona({ giacca: '#fff6e6', ombra: '#d9d4c8', calze: '#33415f', testa: 'capelli', colore: '#3a2118', barba: '#3a2118' }), true) + F(130, 1.3)],
   riale: [bosco, '<path d="M300 250Q380 280 330 304T430 360H620Q500 320 520 296T400 250Z" fill="#5fa6ad"/><path d="M352 262Q420 284 392 304M430 318Q470 334 520 346M420 290Q450 296 470 306" stroke="#cfe3e6" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#6d7a86"><ellipse cx="318" cy="318" rx="26" ry="13"/><ellipse cx="560" cy="326" rx="32" ry="15"/><ellipse cx="468" cy="282" rx="16" ry="8"/></g>' + F(150, 1.3)],
@@ -88,7 +125,7 @@ const SCENE = {
   carmela: [bosco, F(150, 1.3) + metti(470, 324, 1.5, persona({ giacca: '#8a5a8f', ombra: '#66406b', gonna: '#33415f', testa: 'foulard', colore: '#f2b632', barba: '', mano: '<path d="M12-82H34V-72H12Z" fill="#26201f"/><path d="M32-85H39V-69H32Z" fill="#26201f"/>' }), true)],
   duello: [bosco, F(150, 1.35) + metti(330, 332, .8, porcino()) + metti(520, 324, 1.4, persona({ giacca: '#7b5aa6', ombra: '#5a3f7d', calze: '#2c2c40', testa: 'capelli', colore: '#5b4038', barba: '' }), true)],
   mappa: [valle, F(150, 1.3) + metti(470, 324, 1.5, persona({ giacca: '#7b5aa6', ombra: '#5a3f7d', calze: '#2c2c40', testa: 'capelli', colore: '#5b4038', barba: '', mano: '<path d="M20-66L64-72V-30L20-24Z" fill="#fff6e6"/><path d="M28-54L40-44M40-54L28-44M48-60L56-52M56-60L48-52" stroke="#c23b2e" stroke-width="3"/>' }), true)],
-  riposo: [valle, metti(340, 330, 1.7, '<path d="M-70-46Q-70-62-54-62H54Q70-62 70-46V-10H-70Z" fill="#2f6b4f"/><path d="M-78-40H-58V-4H-78ZM58-40H78V-4H58Z" fill="#234f3a"/><path d="M-58-28H58V-8H-58Z" fill="#3d8263"/><path d="M-70-4H-62V2H-70ZM62-4H70V2H62Z" fill="#5a3322"/><circle cx="-40" cy="-40" r="11" fill="#eebc93"/><path d="M-49-36Q-38-14-30-36Q-38-30-49-36Z" fill="#fff6e6"/><path d="M-30-40Q0-52 40-36L58-34V-24H-30Z" fill="#c23b2e"/><path d="M56-38H68V-24H56Z" fill="#5a3322"/>') + '<g fill="var(--ink)" font-family="Josefin Sans, sans-serif" font-weight="700"><text x="290" y="200" font-size="34">z</text><text x="318" y="172" font-size="44">z</text></g>'],
+  riposo: [valle, metti(340, 330, 1.7, '<path d="M-70-46Q-70-62-54-62H54Q70-62 70-46V-10H-70Z" fill="#2f6b4f"/><path d="M-78-40H-58V-4H-78ZM58-40H78V-4H58Z" fill="#234f3a"/><path d="M-58-28H58V-8H-58Z" fill="#3d8263"/><path d="M-70-4H-62V2H-70ZM62-4H70V2H62Z" fill="#5a3322"/><circle cx="-40" cy="-40" r="11" fill="#eebc93"/>' + DIVANO) + '<g fill="var(--ink)" font-family="Josefin Sans, sans-serif" font-weight="700"><text x="290" y="200" font-size="34">z</text><text x="318" y="172" font-size="44">z</text></g>'],
   visita: [valle, '<path d="M400 140H620V324H400Z" fill="#f3e6cf"/><path d="M380 144L510 74L640 144Z" fill="#a8452f"/><rect x="480" y="226" width="58" height="98" fill="#7b4a22"/><rect x="424" y="178" width="42" height="40" fill="#cfe3e6"/><rect x="556" y="178" width="42" height="40" fill="#cfe3e6"/>' + F(220, 1.35) + metti(330, 330, .3, porcino())],
   controlloCH: [bosco, F(150, 1.3) + metti(470, 322, 1.75, guardia('#4f6b45', '#374d30', '#374d30'), true)],
   controlloIT: [valle, F(130, 1.25) + metti(420, 322, 1.6, guardia('#33415f', '#232e47', '#232e47'), true) + metti(560, 322, 1.6, persona({ giacca: '#33415f', ombra: '#232e47', calze: '#232e47', testa: 'berretto', colore: '#232e47', barba: '#3a2118' }), true)],
@@ -97,14 +134,30 @@ const SCENE = {
   niente: [bosco, F(250, 1.5) + metti(470, 330, .16, porcino())],
   controllo: [valle, metti(300, 322, 1.6, persona({ giacca: '#fff6e6', ombra: '#d9d4c8', testa: 'capelli', colore: '#8c8478', barba: '' })) + metti(430, 326, 1.4, tavolo(metti(-56, -52, .3, porcino()) + metti(-8, -52, .34, dubbio()) + metti(46, -52, .26, porcino()))) + F(130, 1.25)],
   risotto: [valle, metti(340, 330, 2, tavolo('<path d="M-46-60H46Q34-50 0-50Q-34-50-46-60Z" fill="#fff6e6"/><path d="M-36-60Q0-84 36-60Z" fill="#f2c94c"/>' + metti(-10, -62, .1, porcino()) + metti(10, -62, .11, dubbio()))) + '<g class="nebbia" stroke="#fff" stroke-width="6" fill="none" opacity=".6" stroke-linecap="round"><path d="M320 150q-14-18 0-36t0-36M360 150q-14-18 0-36t0-36"/></g>'],
-  grotto: [valle, '<path d="M40 150H640V164H40Z" fill="#7b4a22"/><path d="M60 160V324H72V160ZM608 160V324H620V160Z" fill="#7b4a22"/><g fill="var(--m2)">' + Array.from({ length: 13 }, (_, i) => `<circle cx="${50 + i * 48}" cy="${146 + (i % 3) * 7}" r="26"/>`).join('') + '</g><g fill="#6b3a6e">' + [150, 290, 470, 560].map(x => `<circle cx="${x}" cy="184" r="6"/><circle cx="${x + 9}" cy="184" r="6"/><circle cx="${x + 4}" cy="193" r="6"/><circle cx="${x + 4}" cy="202" r="5"/>`).join('') + '</g>' + metti(200, 322, 1.4, persona()) + metti(500, 322, 1.4, persona({ giacca: '#3f7a8c', ombra: '#2b5866', testa: 'capelli', colore: '#d9d4c8', barba: '#d9d4c8' }), true) + metti(350, 326, 1.35, tavolo(metti(-34, -52, 1, boccalino) + metti(10, -52, 1, boccalino) + metti(48, -52, 1, boccalino)))],
-  sopralluogo: [valle, metti(290, 322, 1.7, persona({ bastone: false, mano: '<path d="M12-82H34V-72H12Z" fill="#26201f"/><path d="M32-85H39V-69H32Z" fill="#26201f"/>' }))],
-  ospedale: [valle, '<rect x="-20" y="0" width="720" height="380" fill="#cfe3e6"/><rect x="430" y="50" width="150" height="110" fill="var(--sky)"/><path d="M430 160L480 100L520 140L550 112L580 160Z" fill="var(--m2)"/><path d="M505 50V160M430 105H580" stroke="#fff6e6" stroke-width="6"/><path d="M110 320V180H122V250H560V320H548V290H122V320Z" fill="#8c9ba6"/><path d="M122 236H556V270H122Z" fill="#fff6e6"/><path d="M230 236Q380 180 552 230V262H230Z" fill="#c23b2e"/><path d="M126 206H214Q222 240 206 240H126Z" fill="#fff"/><circle cx="196" cy="208" r="26" fill="#b9d08a"/><path d="M172 206Q196 262 220 206Q200 216 172 206Z" fill="#fff6e6"/><path d="M186 196l8 8m0-8l-8 8M202 196l8 8m0-8l-8 8" stroke="#3a2118" stroke-width="2.5"/>' + metti(330, 200, .3, dubbio())],
-  finale: [valle, metti(330, 330, 1.05, porcino()) + metti(170, 324, 1.4, fungiatt()) + metti(470, 332, .6, porcino()) + metti(560, 330, .8, capra, true)],
+  grotto: [valle, '<path d="M40 150H640V164H40Z" fill="#7b4a22"/><path d="M60 160V324H72V160ZM608 160V324H620V160Z" fill="#7b4a22"/><g fill="var(--m2)">' + Array.from({ length: 13 }, (_, i) => `<circle cx="${50 + i * 48}" cy="${146 + (i % 3) * 7}" r="26"/>`).join('') + '</g><g fill="#6b3a6e">' + [150, 290, 470, 560].map(x => `<circle cx="${x}" cy="184" r="6"/><circle cx="${x + 9}" cy="184" r="6"/><circle cx="${x + 4}" cy="193" r="6"/><circle cx="${x + 4}" cy="202" r="5"/>`).join('') + '</g>' + metti(200, 322, 1.4, TU_LEGGERO) + metti(500, 322, 1.4, persona({ giacca: '#3f7a8c', ombra: '#2b5866', testa: 'capelli', colore: '#d9d4c8', barba: '#d9d4c8' }), true) + metti(350, 326, 1.35, tavolo(metti(-34, -52, 1, boccalino) + metti(10, -52, 1, boccalino) + metti(48, -52, 1, boccalino)))],
+  sopralluogo: [valle, metti(290, 322, 1.7, TU_LEGGERO + '<path d="M12-82H34V-72H12Z" fill="#26201f"/><path d="M32-85H39V-69H32Z" fill="#26201f"/>')],
+  ospedale: [valle, '<rect x="-20" y="0" width="720" height="380" fill="#cfe3e6"/><rect x="430" y="50" width="150" height="110" fill="var(--sky)"/><path d="M430 160L480 100L520 140L550 112L580 160Z" fill="var(--m2)"/><path d="M505 50V160M430 105H580" stroke="#fff6e6" stroke-width="6"/><path d="M110 320V180H122V250H560V320H548V290H122V320Z" fill="#8c9ba6"/><path d="M122 236H556V270H122Z" fill="#fff6e6"/><path d="M230 236Q380 180 552 230V262H230Z" fill="#c23b2e"/><path d="M126 206H214Q222 240 206 240H126Z" fill="#fff"/><circle cx="196" cy="208" r="26" fill="#b9d08a"/>' + CORSIA + '<path d="M186 196l8 8m0-8l-8 8M202 196l8 8m0-8l-8 8" stroke="#3a2118" stroke-width="2.5"/>' + metti(330, 200, .3, dubbio())],
+  finale: [valle, metti(330, 330, 1.05, porcino()) + metti(170, 324, 1.4, TU) + metti(470, 332, .6, porcino()) + metti(560, 330, .8, capra, true)],
 };
+// Chi fa le domande del quiz, a grandezza di chi ti sta davanti
+const GENTE = {
+  renzo: persona({ giacca: '#7b5aa6', ombra: '#5a3f7d', calze: '#2c2c40', testa: 'capelli', colore: '#5b4038', barba: '' }),
+  carmela: persona({ giacca: '#8a5a8f', ombra: '#66406b', gonna: '#33415f', testa: 'foulard', colore: '#f2b632', barba: '', mano: '<path d="M26-52H48V-24H26Z" fill="#c23b2e"/><path d="M30-46H44M30-40H44M30-34H40" stroke="#fff6e6" stroke-width="2"/>' }),
+  pierina: persona({ giacca: '#3f7a8c', ombra: '#2b5866', gonna: '#33415f', testa: 'foulard', colore: '#c23b2e', barba: '', mano: `<path d="M22-40H52L48-6H26Z" fill="#f08a24"/>${metti(30, -36, .1, porcino())}${metti(42, -36, .13, porcino())}` }),
+  fausto: guardia('#4f6b45', '#374d30', '#374d30'),
+};
+const domanda = '<path d="M-54-46Q-54-62-38-62H38Q54-62 54-46V-14Q54 2 38 2H34L62 26L10 2H-38Q-54 2-54-14Z" fill="#fff6e6"/><path d="M-13-38Q-12-50 1-50Q15-50 15-38Q15-30 7-26Q1-23 1-17" stroke="#c23b2e" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="1" cy="-7" r="4.6" fill="#c23b2e"/>';
+for (const [chi, figura] of Object.entries(GENTE)) SCENE['chiede_' + chi] = [valle, F(200, 1.3) + metti(462, 324, 1.65, figura, true) + `<g class="chiede">${metti(338, 172, 1, domanda)}</g>`];
+Object.assign(SCENE, {
+  colonna: [valle, '<path d="M-900 330H1600V460H-900Z" fill="#4c5761"/><path d="M-60 352H740" stroke="#fff6e6" stroke-width="4" stroke-dasharray="34 26"/>' + metti(60, 334, 1, auto('#3a7f9c', '#2b5f75')) + metti(270, 334, 1, TUA) + metti(500, 334, 1.05, auto('#7b5aa6', '#5a3f7d')) + metti(712, 334, 1, auto('#f2b632', '#c98a1c')) + metti(394, 326, 1.15, GENTE.renzo, true)],
+  postale: [bosco, '<path d="M-900 332H1600V460H-900Z" fill="#6d7a86"/>' + metti(150, 334, .95, TUA) + '<path d="M286 178Q286 160 304 160H640Q656 160 656 178V312H286Z" fill="#f2b632"/><path d="M286 276H656V312H286Z" fill="#c98a1c"/><path d="M286 184H318V252H286ZM332 184H396V240H332ZM408 184H472V240H408ZM484 184H548V240H484ZM560 184H624V240H560Z" fill="#cfe3e6"/><path d="M286 262H656" stroke="#c23b2e" stroke-width="7"/><g fill="#eebc93"><circle cx="364" cy="222" r="12"/><circle cx="440" cy="222" r="12"/><circle cx="516" cy="222" r="12"/></g><path d="M350 222Q346 204 364 205Q382 204 378 222Q364 210 350 222Z" fill="#f2b632"/><path d="M426 222Q422 204 440 205Q458 204 454 222Q440 210 426 222Z" fill="#c23b2e"/><path d="M502 220Q500 204 516 205Q532 204 530 220Q516 212 502 220Z" fill="#5b4038"/><g fill="#26201f"><circle cx="350" cy="314" r="24"/><circle cx="586" cy="314" r="24"/></g><g fill="#d3b58c"><circle cx="350" cy="314" r="9"/><circle cx="586" cy="314" r="9"/></g><circle cx="292" cy="290" r="8" fill="#fff6e6"/>'],
+  assemblea: [valle, '<rect x="-900" y="-20" width="2500" height="420" fill="#e4cfb0"/><path d="M-900 300H1600V460H-900Z" fill="#a87238"/><path d="M250 60H430V150H250Z" fill="var(--sky)"/><path d="M250 150L300 100L340 130L380 90L430 150Z" fill="var(--m2)"/><path d="M340 60V150M250 105H430" stroke="#fff6e6" stroke-width="7"/><path d="M250 60H430V150H250Z" fill="none" stroke="#7b4a22" stroke-width="7"/>' + F(206, 1.35) + metti(322, 326, 1.25, GENTE.carmela, true) + metti(478, 326, 1.35, persona({ giacca: '#33415f', ombra: '#232e47', testa: 'capelli', colore: '#d9d4c8', barba: '#d9d4c8' }), true) + metti(446, 332, .95, tavolo('<path d="M-40-58H-6V-52H-40Z" fill="#fff6e6"/><path d="M20-66Q20-78 34-78Q48-78 48-66L52-54H16Z" fill="#d9a441"/>'))],
+  radio: [valle, metti(222, 328, 1, TUA) + metti(424, 328, 1.25, '<rect x="-70" y="-92" width="140" height="92" rx="12" fill="#7b4a22"/><rect x="-60" y="-82" width="120" height="72" rx="6" fill="#f3e6cf"/><circle cx="-28" cy="-46" r="25" fill="#33231f"/><circle cx="-28" cy="-46" r="11" fill="#d9a441"/><rect x="8" y="-72" width="42" height="18" fill="#cfe3e6"/><path d="M34-72V-54" stroke="#c23b2e" stroke-width="3"/><circle cx="18" cy="-30" r="8" fill="#c23b2e"/><circle cx="40" cy="-30" r="8" fill="#c23b2e"/><path d="M50-92L74-136" stroke="#33231f" stroke-width="4" stroke-linecap="round"/>') + '<g stroke="#fff6e6" stroke-width="6" fill="none" stroke-linecap="round"><path d="M322 250q-13 20 0 40M304 238q-21 32 0 64"/></g>'],
+});
 
 // ---- Gadget: icone in un riquadro 100x100 ----
 const G = {
+  taccuino: '<path d="M24 8H78V92H24Z" fill="#33415f"/><path d="M30 12H74V88H30Z" fill="#fff6e6"/><path d="M36 26H68M36 38H68M36 50H68M36 62H56" stroke="#d3b58c" stroke-width="2.5"/><path d="M38 22L46 30M46 22L38 30" stroke="#b8342a" stroke-width="4" stroke-linecap="round"/><path d="M38 45L42 50L49 40" stroke="#2f6b4f" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#8b98a5"><rect x="18" y="16" width="12" height="5" rx="2.5"/><rect x="18" y="32" width="12" height="5" rx="2.5"/><rect x="18" y="48" width="12" height="5" rx="2.5"/><rect x="18" y="64" width="12" height="5" rx="2.5"/><rect x="18" y="80" width="12" height="5" rx="2.5"/></g><path d="M56 90L86 44L94 50L64 94L55 97Z" fill="#f2b632"/><path d="M86 44L90 38L98 44L94 50Z" fill="#b8342a"/>',
   libro: '<path d="M18 22Q34 14 50 24Q66 14 82 22V78Q66 70 50 80Q34 70 18 78Z" fill="#fff6e6"/><path d="M50 24Q66 14 82 22V78Q66 70 50 80Z" fill="#e3d2ae"/><path d="M14 26H18V78Q34 70 50 80Q66 70 82 78V26H86V84Q66 76 50 86Q34 76 14 84Z" fill="#b8342a"/><path d="M58 40H76M58 48H76M58 56H70" stroke="#7b4a22" stroke-width="2.5"/>' + metti(34, 62, .19, porcino()) + '<circle cx="70" cy="66" r="5" fill="#f2b632" opacity=".7"/>',
   app: '<rect x="30" y="10" width="42" height="80" rx="7" fill="#26201f"/><rect x="34" y="18" width="34" height="62" rx="2" fill="#cfe3e6"/>' + metti(51, 60, .18, porcino()) + '<path d="M38 28V22H44M58 22H64V28M38 60V66H44M58 66H64V60" stroke="#b8342a" stroke-width="3" fill="none"/><rect x="38" y="70" width="26" height="6" rx="3" fill="#2f6b4f"/>',
   bilancino: '<path d="M48 14H52V80H48Z" fill="#7b4a22"/><path d="M30 80H70V87H30Z" fill="#7b4a22"/><path d="M16 26L84 20V25L16 31Z" fill="#33415f"/><path d="M20 30L10 56H30ZM80 24L70 50H90Z" fill="none" stroke="#33415f" stroke-width="2"/><path d="M8 56H32Q30 66 20 66Q10 66 8 56ZM68 50H92Q90 60 80 60Q70 60 68 50Z" fill="#f2b632"/>' + metti(20, 56, .11, porcino()),
@@ -135,11 +188,11 @@ const G = {
 G.segreto = '<path d="M10 24L36 14L64 24L90 14V76L64 86L36 76L10 86Z" fill="#fff6e6"/><path d="M36 14L64 24V86L36 76Z" fill="#e3d2ae"/><path d="M20 70Q30 52 44 60T62 46" stroke="#7b4a22" stroke-width="4" stroke-dasharray="7 6" fill="none"/><path d="M64 30L82 48M82 30L64 48" stroke="#b8342a" stroke-width="8" stroke-linecap="round"/>';
 export const icona = id => `<svg class="icona" viewBox="0 0 100 100" aria-hidden="true">${G[id] ?? G.altro}</svg>`;
 
-// cupo: da 0 a 1, quanto si copre il cielo.
-export function scena(nome, { cupo = 0 } = {}) {
+// cupo: da 0 a 1, quanto si copre il cielo. chi: il personaggio da disegnare, di solito quello che gioca.
+export function scena(nome, { cupo = 0, chi = io } = {}) {
   const [sfondo, primo] = SCENE[nome];
   const nubi = cupo ? `<path d="M-900-600H1600V74Q640 ${70 + cupo * 60} 540 ${50 + cupo * 50}Q430 ${80 + cupo * 60} 330 ${54 + cupo * 50}Q210 ${84 + cupo * 60} 120 ${52 + cupo * 50}Q30 ${76 + cupo * 60}-60 60T-900 74Z" fill="#33415f" opacity="${(0.25 + cupo * 0.6).toFixed(2)}"/>` : '';
-  return `<svg class="scena" viewBox="0 0 680 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${PUNTINI}${cielo}${nubi}${sfondo}${terreno}<g data-p="24">${primo}</g></svg>`;
+  return `<svg class="scena" viewBox="0 0 680 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${PUNTINI}${cielo}${nubi}${sfondo}${terreno}<g data-p="24">${conTe(primo, chi)}</g></svg>`;
 }
 
 // ---- Funghi da riconoscere, riquadro 100x120 ----
@@ -200,4 +253,4 @@ export function cartina({ pioggia, favonio }) {
 export const posizione = id => { const [x, y] = proietta(...(VALLI[id] ?? RADURA).pos); return `left:${(x / 10).toFixed(1)}%;top:${(y / 6.6).toFixed(1)}%;--x:${(x / 1000).toFixed(3)}`; };
 export const NOMI_SCENE = Object.keys(SCENE);
 // Per il posto segreto
-export { persona, guardia, auto };
+export { persona, guardia };

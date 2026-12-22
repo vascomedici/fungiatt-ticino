@@ -2,15 +2,17 @@
 import { QUOTE, EFFETTI, EFFETTI_EVENTO, CONDIZIONI, MOMENTI, PARTENZE, SABATI, MESI, TRAGUARDI, adatto } from './gioco.js';
 import { RADURE } from './radura.js';
 import { STRATEGIE } from './simula.js';
-import { NOMI_SCENE, NOMI_FORME, SEGNI_DISEGNATI } from './disegni.js';
+import { NOMI_SCENE, NOMI_FORME, SEGNI_DISEGNATI, NOMI_GIOCATORI } from './disegni.js';
 
-export const SEZIONI = ['PARAMETRI', 'GADGET', 'SPECIE', 'SEGNI', 'IMPREVISTI', 'PERSONAGGI', 'EVENTI', 'FONTI', 'LUOGHI', 'GUAI', 'SORPRESE', 'RITROVI', 'CONTROLLO', 'MOSSE', 'INFRAZIONI', 'COMMISSIONI', 'DOMENICA', 'OCCASIONI', 'INTOSSICAZIONI', 'CAMBIO', 'RADURA', 'AIUTI', 'RIVALI', 'VALLI', 'PAESI', 'LUNE', 'TITOLI'];
+export const SEZIONI = ['PARAMETRI', 'GIOCATORI', 'GADGET', 'SPECIE', 'SEGNI', 'IMPREVISTI', 'PERSONAGGI', 'EVENTI', 'FONTI', 'LUOGHI', 'GUAI', 'SORPRESE', 'RITROVI', 'CONTROLLO', 'MOSSE', 'INFRAZIONI', 'COMMISSIONI', 'DOMENICA', 'OCCASIONI', 'INTOSSICAZIONI', 'CAMBIO', 'MEMORIA', 'RADURA', 'QUIZ', 'DOMANDE', 'AIUTI', 'RIVALI', 'VALLI', 'PAESI', 'LUNE', 'TITOLI'];
 export { QUOTE };
 
 // Segnaposto ammessi solo in una sezione, oltre ai nomi dei parametri
 const SEGNAPOSTO = { valle: 'FONTI', quanto: 'COMMISSIONI', segno: 'INTOSSICAZIONI' };
 // I «?» che il gioco mostra
 export const SPIEGATI = ['punti', 'ora', 'pioggia', 'gradi', 'posteggio', 'controlli', 'voci', 'zaino', 'taccuino', 'commissione', 'grotto', 'tappa', 'peso', 'domenica', 'radura'];
+// Il quiz può capitare andando in valle o tornando a casa
+export const MOMENTI_QUIZ = ['strada', 'ritorno'];
 const ATTIVITA = ['controllo', 'risotto', 'grotto', 'vendi', 'sopralluogo', 'riposo', 'visita'];
 
 const numero = x => typeof x === 'number' && Number.isFinite(x), pieno = x => typeof x === 'string' && x.trim() !== '';
@@ -24,6 +26,9 @@ export function controlla(d) {
     if (typeof x === 'string') {
       serve(pieno(x), `${dove}: c’è un testo vuoto.`);
       serve(!/[<>]/.test(x), `${dove}: nei testi non si possono usare < e >.`);
+      let resto = x;
+      for (let prima; prima !== resto;) { prima = resto; resto = resto.replace(/\{(?:\w+|[^{}|]*(?:\|[^{}|]*){1,2})\}/g, ''); }
+      serve(!/[{}|]/.test(resto), `${dove}: le varianti si scrivono {lui|lei} oppure {ticinese|frontaliere|svizzero}.`);
       for (const [, k] of x.matchAll(/\{(\w+)\}/g)) serve(k in d.PARAMETRI || (SEGNAPOSTO[k] && dove.startsWith('Dati › ' + SEGNAPOSTO[k])), `${dove}: {${k}} non è un parametro.`);
     } else if (typeof x === 'number') serve(numero(x), `${dove}: numero non valido.`);
     else if (x && typeof x === 'object') Object.entries(x).forEach(([k, v]) => visita(v, `${dove} › ${v?.titolo ?? v?.nome ?? (/^\d+$/.test(k) ? +k + 1 : k)}`));
@@ -42,6 +47,13 @@ export function controlla(d) {
       serve(tipo === 'si' ? v === true : tipo === 'per' ? numero(v) && v > 0 && v <= 10 : tipo === 'prob' ? numero(v) && v >= 0 && v <= 1 : tipo === 'piu' && numero(v) && Math.abs(v) <= 1, `${nome}: effetto «${EFFETTI[k]?.nome ?? k}» fuori scala.`);
     }
   };
+  serve(Object.keys(d.GIOCATORI).join() === NOMI_GIOCATORI.join(), 'Chi gioca: i personaggi devono essere quelli disegnati, nello stesso ordine.');
+  for (const o of Object.values(d.GIOCATORI)) {
+    serve(['nome', 'testo', 'parti'].every(k => pieno(o[k])), 'Chi gioca: servono nome, descrizione e scritta sul bottone.');
+    serve(o.budget === undefined || (Number.isInteger(o.budget) && o.budget >= 0), `${o.nome}: i franchi iniziali devono essere un numero intero.`);
+    serve(Number.isInteger(o.effetti?.sentieri ?? 0) && (o.effetti?.sentieri ?? 0) >= 0, `${o.nome}: i sentieri in più devono essere un numero intero.`);
+    effettiValidi(o.effetti, o.nome);
+  }
   for (const [id, o] of Object.entries(d.GADGET)) {
     serve(/^[a-z][a-z0-9]*$/.test(id), `Gadget ${id}: codice non valido.`);
     serve(pieno(o.nome) && pieno(o.testo), `Gadget ${id}: servono nome e descrizione.`);
@@ -77,7 +89,8 @@ export function controlla(d) {
   const unici = (lista, nome) => serve(Array.isArray(lista) && lista.length > 0 && new Set(lista.map(x => x.id)).size === lista.length, `${nome}: serve almeno una voce e i codici devono essere diversi.`);
   const premioValido = x => x && typeof x === 'object' && Object.values(x).every(numero);
   if (unici(d.COMMISSIONI, 'Commissioni')) {
-    serve(d.COMMISSIONI.length >= 3, 'Commissioni: ne servono almeno tre, perché il giocatore sceglie fra tre.');
+    serve(d.COMMISSIONI.every(c => c.chi === undefined || c.chi in d.GIOCATORI) && d.COMMISSIONI.some(c => !c.chi), 'Commissioni: ne serve almeno una che possa capitare a tutti.');
+    for (const [id, o] of Object.entries(d.GIOCATORI)) serve(d.COMMISSIONI.filter(c => c.chi === id).length >= 2, `Commissioni: ne servono almeno due proprie per ${o.nome}.`);
     for (const c of d.COMMISSIONI) serve(pieno(c.nome) && pieno(c.testo) && pieno(c.grazie) && c.tipo in TRAGUARDI && c.quanto > 0 && (c.tipo === 'specie' ? c.quale in d.SPECIE : c.quale === undefined) && (c.entro === undefined || (Number.isInteger(c.entro) && c.entro >= 1 && c.entro <= SABATI)) && premioValido(c.premio), `${c.nome}: controlla richiesta, scadenza (da 1 a ${SABATI} sabati) e premio.`);
   }
   if (unici(d.OCCASIONI, 'Occasioni della domenica')) for (const o of d.OCCASIONI) { serve(o.attivita in d.DOMENICA && premioValido(o.premio), `${o.nome}: controlla attività e premio.`); effettiValidi(o.effetti, o.nome); }
@@ -90,6 +103,24 @@ export function controlla(d) {
   serve(q.kgFungo > 0 && q.kgFungo <= 5 && q.pesoSegnati > 0 && q.pesoSegnati <= 5 && numero(q.repRenzo) && Array.isArray(q.pos) && q.pos.length === 2 && ['nome', 'motto', 'regola'].every(k => pieno(q[k])), 'Posto segreto: controlla nome, testi, peso e reputazione.');
   for (const t of ['amico', 'neutro', 'nemico']) serve(['titolo', 'testo', 'nota', 'finale'].every(k => pieno(q[t]?.[k])), 'Posto segreto: servono titolo, testo, nota e finale per ogni umore della Pierina.');
   serve(['renzo', 'guardia', 'pierina'].every(k => pieno(q.battute?.[k])), 'Posto segreto: servono tre battute.');
+  serve(['titolo', 'testo', 'cartina', 'bosco', 'domenica', 'sera'].every(k => pieno(d.MEMORIA[k])), 'Taccuino: servono tutti i testi.');
+  const z = d.QUIZ;
+  serve(Number.isInteger(z.dal) && Number.isInteger(z.al) && z.dal >= 0 && z.dal <= z.al && z.al <= SABATI && z.dal <= SABATI, `Quiz: i sabati devono essere numeri interi fra 0 e ${SABATI}, il primo non dopo il secondo.`);
+  serve(numero(z.rep) && numero(z.repTre) && pieno(z.doppione) && pieno(z.finita), 'Quiz: controlla la reputazione e i testi al posto della dritta.');
+  for (const [chi, c] of Object.entries(d.PERSONAGGI)) for (const m of MOMENTI_QUIZ) {
+    const x = z.dritte?.[chi]?.[m];
+    if (serve(pieno(x?.testo) && (x.segno || x.dritta || Object.keys(x.effetti ?? {}).length > 0), `Quiz, ${c.nome}: serve una dritta con il suo testo, all’andata e al ritorno.`)) effettiValidi(x.effetti, `Quiz, ${c.nome}`);
+    serve(!x?.dritta || m === 'ritorno', `Quiz, ${c.nome}: la valle da provare si può dire solo al ritorno.`);
+  }
+  for (const [id, v] of Object.entries(d.VALLI)) {
+    const x = z.incontri?.[id];
+    serve(x && MOMENTI_QUIZ.includes(x.momento) && NOMI_SCENE.includes(x.scena) && ['titolo', 'testo', 'bene', 'male'].every(k => pieno(x[k])), `Quiz, ${v.nome}: servono momento, scena, titolo, racconto e i due finali.`);
+    serve(Array.isArray(x?.chi) && x.chi.length === 3 && new Set(x.chi).size === 3 && x.chi.every(c => c in d.PERSONAGGI) && Array.isArray(x.passaggi) && x.passaggi.length === 3 && x.passaggi.every(pieno), `Quiz, ${v.nome}: servono tre personaggi diversi, ognuno con la sua frase.`);
+  }
+  if (unici(d.DOMANDE, 'Domande')) {
+    for (const x of d.DOMANDE) serve(x.chi in d.PERSONAGGI && ['testo', 'giusta', 'spiegazione', 'fonte'].every(k => pieno(x[k])) && Array.isArray(x.sbagliate) && x.sbagliate.length === 2 && new Set([x.giusta, ...x.sbagliate]).size === 3 && x.sbagliate.every(pieno) && (x.valli === undefined || (Array.isArray(x.valli) && x.valli.every(v => v in d.VALLI))), `Domanda «${x.testo}»: servono chi la fa, tre risposte diverse, spiegazione e fonte.`);
+    for (const [chi, c] of Object.entries(d.PERSONAGGI)) serve(d.DOMANDE.some(x => x.chi === chi), `${c.nome}: serve almeno una domanda.`);
+  }
   for (const k of SPIEGATI) serve(pieno(d.AIUTI[k]?.titolo) && pieno(d.AIUTI[k]?.testo), `Spiegazione «${k}»: servono titolo e testo.`);
   if (unici(d.EVENTI, 'Eventi')) for (const e of d.EVENTI) {
     serve(Array.isArray(e.valli) && e.valli.length > 0 && e.valli.every(v => v in d.VALLI), `${e.nome}: scegli almeno una valle.`);

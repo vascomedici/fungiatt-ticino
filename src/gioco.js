@@ -1,4 +1,4 @@
-import { PARAMETRI as P, VALLI, PAESI, GADGET, SPECIE, SEGNI, IMPREVISTI, PERSONAGGI, EVENTI, FONTI, LUOGHI, GUAI, SORPRESE, RITROVI, INFRAZIONI, COMMISSIONI, DOMENICA, OCCASIONI, LUNE, TITOLI, RADURA } from './dati.js';
+import { PARAMETRI as P, GIOCATORI, VALLI, PAESI, GADGET, SPECIE, SEGNI, IMPREVISTI, PERSONAGGI, EVENTI, FONTI, LUOGHI, GUAI, SORPRESE, RITROVI, INFRAZIONI, COMMISSIONI, DOMENICA, OCCASIONI, LUNE, TITOLI, RADURA, QUIZ, DOMANDE } from './dati.js';
 
 export const SABATI = 4;
 const giorno = t => new Date(2027, 8, 11 + 7 * t); // da metà settembre
@@ -16,21 +16,28 @@ export const EFFETTI = {
   resa: { nome: 'Raccolto, moltiplicatore', tipo: 'per', dice: v => [v > 1, `Raccolto ${piuMeno(v - 1)}`] },
   controllo: { nome: 'Rischio di controllo, moltiplicatore', tipo: 'per', dice: v => [v < 1, `Controlli ${piuMeno(v - 1)}`] },
   fortuna: { nome: 'Peso dell’esito migliore, moltiplicatore', tipo: 'per', dice: v => [v > 1, `Fortuna ×${v} in risposte e sorprese`] },
-  rischio: { nome: 'Guai nel bosco, moltiplicatore', tipo: 'per', dice: v => [v < 1, `Guai nel bosco ${piuMeno(v - 1)}`] },
-  fiuto: { nome: 'Indica il sentiero più ricco', tipo: 'si', dice: () => [true, 'Fiuta il sentiero più ricco'] },
+  rischio: { nome: 'Guai nel bosco, moltiplicatore', tipo: 'per', dice: v => [v < 1, v === 2 ? 'Il doppio dei guai nel bosco' : `Guai nel bosco ${piuMeno(v - 1)}`] },
+  fiuto: { nome: 'Indica il sentiero più ricco', tipo: 'si', dice: () => [true, 'Indica il sentiero più ricco'] },
   nascondi: { nome: 'Nascondere i funghi, punti in più', tipo: 'piu', dice: v => [v > 0, `Nascondere i funghi ${piuMeno(v)}`] },
   chiacchiera: { nome: 'Attaccare bottone, punti in più', tipo: 'piu', dice: v => [v > 0, `Attaccare bottone ${piuMeno(v)}`] },
   identifica: { nome: 'Funghi riconosciuti senza errori', tipo: 'prob', dice: v => [true, `Riconosce ${cento(v)} funghi su 100`] },
   riconosce: { nome: 'Pareri giusti sui funghi', tipo: 'prob', dice: v => [v > 0.5, `Ci azzecca ${cento(v)} volte su 100`] },
   pesa: { nome: 'Peso esatto', tipo: 'si', dice: () => [true, 'Peso esatto della gerla'] },
   luce: { nome: 'Vedi anche al buio', tipo: 'si', dice: () => [true, 'Al buio raccogli come di giorno'] },
+  appunti: { nome: 'Segni conosciuti sempre in vista', tipo: 'si', dice: () => [true, 'Vedi sempre i segni che conosci'] },
   umidita: { nome: 'Umidità del bosco', tipo: 'si', dice: () => [true, 'Vedi l’umidità di ogni bosco'] },
+  figuracce: { nome: 'Reputazione persa, moltiplicatore', tipo: 'per', dice: v => [v < 1, `Le figuracce costano ${piuMeno(v - 1)}`] },
+  anticipo: { nome: 'Ore di anticipo sulla strada', tipo: 'piu', dice: v => [v > 0, v === 0.5 ? 'Arriva mezz’ora prima' : `Arriva ${Math.round(v * 60)} minuti prima`] },
+  patentino: { nome: 'Patentino già in tasca', tipo: 'si', dice: () => [true, 'Ha già il patentino per l’Italia'] },
+  controlliCH: { nome: 'Rischio di controllo in Svizzera, moltiplicatore', tipo: 'per', dice: v => [v < 1, `Controlli in Svizzera ${piuMeno(v - 1)}`] },
+  sentieri: { nome: 'Sentieri in più tra cui scegliere', tipo: 'piu', dice: v => [v > 0, v === 1 ? 'Un sentiero in più tra cui scegliere' : `${v} sentieri in più tra cui scegliere`] },
+  turista: { nome: 'In Italia passa sempre per turista', tipo: 'si', dice: () => [true, 'In Italia passa sempre per turista'] },
 };
 // Chi ti è amico ti aiuta, chi ce l'ha con te si fa sentire
 export const tono = (p, chi) => p.storie[chi].legame > 0 ? 'amico' : 'nemico';
 export const conEffetto = (p, chiave) => p.zaino.find(id => GADGET[id].effetti[chiave] !== undefined);
 export function effetto(p, chiave) {
-  const fonti = [...p.zaino.map(id => GADGET[id].effetti), ...Object.keys(p.storie).filter(chi => p.storie[chi].legame).map(chi => PERSONAGGI[chi][tono(p, chi)].effetti ?? {}), p.oggi];
+  const fonti = [GIOCATORI[p.giocatore]?.effetti ?? {}, ...p.zaino.map(id => GADGET[id].effetti), ...Object.keys(p.storie).filter(chi => p.storie[chi].legame).map(chi => PERSONAGGI[chi][tono(p, chi)].effetti ?? {}), p.oggi];
   const valori = fonti.map(e => e[chiave]).filter(v => v !== undefined);
   return {
     per: () => valori.reduce((a, b) => a * b, 1),
@@ -38,6 +45,16 @@ export function effetto(p, chiave) {
     prob: () => Math.max(0, ...valori),
     si: () => valori.some(Boolean),
   }[EFFETTI[chiave].tipo]();
+}
+
+// Aggiunge effetti a quelli che ci sono già: i moltiplicatori si moltiplicano, il resto si sostituisce
+const somma = (dove, effetti = {}) => { for (const [k, v] of Object.entries(effetti)) dove[k] = EFFETTI[k].tipo === 'per' ? v * (dove[k] ?? 1) : v; return dove; };
+
+// Cambia la reputazione e dice di quanto. A chi è conosciuto da tutti le figuracce costano di più: il mezzo punto si arrotonda a suo favore.
+function reputa(p, rep = 0) {
+  const vero = rep < 0 ? -Math.ceil(-rep * effetto(p, 'figuracce') - 0.5) : rep;
+  p.rep += vero;
+  return vero;
 }
 
 // Generatore con seme (mulberry32): stesso seme, stessa stagione per tutti
@@ -100,6 +117,9 @@ export function creaStagione(seme) {
   sabati.forEach(s => { if (!occasioni.length) occasioni = [...OCCASIONI]; s.occasione = estrai(occasioni).id; });
   // Il sabato del posto segreto, uno a stagione. Si estrae per ultimo, così il resto della stagione non cambia.
   stagione.radura = RADURA.dal ? RADURA.dal - 1 + Math.floor(caso() * (RADURA.al - RADURA.dal + 1)) : null;
+  // Il quiz capita in un altro sabato. Ha un generatore suo, così il resto della stagione non cambia.
+  const liberi = QUIZ.dal ? Array.from({ length: QUIZ.al - QUIZ.dal + 1 }, (_, i) => QUIZ.dal - 1 + i).filter(t => t !== stagione.radura) : [];
+  stagione.quiz = liberi[Math.floor(creaCaso(seme + '/quando')() * liberi.length)] ?? null;
   return stagione;
 }
 
@@ -116,14 +136,17 @@ export const classifica = (stagione, turno, battuto) =>
   Object.keys(VALLI).sort((a, b) => abbondanza(stagione, turno, b, battuto).kg - abbondanza(stagione, turno, a, battuto).kg);
 
 // chi: i rivali giocano la stessa stagione, ma con la loro fortuna
-// storie: a che punto sei con ogni personaggio. oggi: gli effetti della domenica prima. taccuino: i segni che conosci.
-export function nuovaPartita(seme, chi = '') {
+// storie: a che punto sei con ogni personaggio. oggi: gli effetti della settimana prima, dritte: le valli consigliate, promesse: le dritte per la prossima uscita.
+// taccuino: i segni che hai scoperto. Il giocatore li vede sempre solo se il taccuino ce l'ha nello zaino.
+// giocatore: uno di GIOCATORI. La stagione è la stessa per tutti, cambiano le commissioni, i franchi e gli effetti.
+export function nuovaPartita(seme, chi = '', giocatore = null) {
   const stagione = creaStagione(seme);
+  if (giocatore) stagione.commissioni = commissioniPer(seme, giocatore);
   return {
-    seme, stagione, caso: creaCaso(seme + '/partita' + chi),
-    turno: 0, kg: 0, franchi: P.budget, rep: 0, gadget: [], zaino: [], storie: {}, oggi: {},
+    seme, stagione, giocatore, caso: creaCaso(seme + '/partita' + chi),
+    turno: 0, kg: 0, franchi: GIOCATORI[giocatore]?.budget ?? P.budget, rep: 0, gadget: [], zaino: [], storie: {}, oggi: {},
     taccuino: Object.fromEntries(stagione.segni.cattivi.slice(0, P.segniNoti).map(s => [s, 'cattivo'])), commissione: null,
-    battuto: {}, dritte: [], visti: [], radura: stagione.radura, convalescenza: false, verbali: 0, diario: [], uscita: null,
+    battuto: {}, dritte: [], visti: [], promesse: { effetti: {}, dritta: false }, radura: stagione.radura, quiz: stagione.quiz, serata: null, convalescenza: false, verbali: 0, diario: [], uscita: null,
   };
 }
 
@@ -141,6 +164,16 @@ export const TRAGUARDI = {
   franchi: { nome: 'Franchi da parte', unita: 'franchi', conta: p => Math.max(0, p.franchi) },
   rep: { nome: 'Reputazione', unita: 'punti', conta: p => Math.max(0, p.rep) },
 };
+// Due commissioni sono proprie del personaggio, la terza la può ricevere chiunque. Se si può, chiedono tre cose diverse.
+// L'estrazione è la stessa per tutti e va per tipo: nella sfida del giorno cambia la storia, non la difficoltà.
+export function commissioniPer(seme, giocatore) {
+  const caso = creaCaso(`${seme}/commissioni`), prese = [], perTipo = [...COMMISSIONI].sort((a, b) => a.tipo < b.tipo ? -1 : a.tipo > b.tipo ? 1 : 0);
+  for (const chi of [giocatore, giocatore, undefined]) {
+    const libere = perTipo.filter(c => c.chi === chi && !prese.includes(c)), diverse = libere.filter(c => !prese.some(x => x.tipo === c.tipo)), fra = diverse.length ? diverse : libere;
+    prese.push(fra[Math.floor(caso() * fra.length)]);
+  }
+  return prese.map(c => c.id);
+}
 export const accetta = (p, id) => { p.commissione = { ...COMMISSIONI.find(c => c.id === id), esito: null }; };
 export const avanzamento = p => TRAGUARDI[p.commissione.tipo].conta(p, p.commissione);
 // Si controlla a fine settimana: compiuta, mancata o ancora aperta
@@ -149,11 +182,11 @@ function verificaCommissione(p) {
   if (!c || c.esito) return null;
   if (avanzamento(p) >= c.quanto) {
     c.esito = 'compiuta';
-    p.rep += c.premio.rep ?? 0;
+    reputa(p, c.premio.rep);
     p.franchi += c.premio.franchi ?? 0;
   } else if (p.diario.length >= (c.entro ?? SABATI)) {
     c.esito = 'mancata';
-    p.rep -= P.repMancata;
+    c.persa = reputa(p, -P.repMancata);
   }
   return c.esito;
 }
@@ -185,7 +218,12 @@ export const EFFETTI_EVENTO = {
 export const eventoIn = (p, valle) => EVENTI.find(e => e.id === p.stagione.sabati[p.turno].eventi[valle]);
 const daEvento = (e, chiave) => e?.effetti[chiave] ?? EFFETTI_EVENTO[chiave].neutro;
 
-export const arrivo = (p, id, ora, patentino) => PARTENZE[ora] + VALLI[id].viaggio + (patentino ? P.orePatentino : 0) + daEvento(eventoIn(p, id), 'ritardo');
+export function arrivo(p, id, ora, patentino) {
+  const { paese, viaggio } = VALLI[id], alle = PARTENZE[ora] + viaggio + (patentino && !effetto(p, 'patentino') ? P.orePatentino : 0) + daEvento(eventoIn(p, id), 'ritardo');
+  // Chi va forte arriva prima, ma non prima che sia permesso e ci si veda: in quel caso aspetta in macchina
+  const presto = alle - effetto(p, 'anticipo'), soglia = paese === 'TI' ? 7 : P.luceDalle;
+  return alle >= soglia ? Math.max(soglia, presto) : presto;
+}
 export const alBuio = (p, ore) => ore < P.luceDalle && !effetto(p, 'luce');
 
 // Quanta parte del bosco si sono già presi gli altri, da 0 a 1: dipende da quanta gente ci va e da quando arrivi
@@ -196,8 +234,9 @@ export function conseguenze(p, id, ora, patentino) {
   return { alle, buio: alBuio(p, alle), vietato: VALLI[id].paese === 'TI' && alle < 7, presi: concorrenza(p, id, alle) };
 }
 
-export function parti(p, { valle, ora, patentino = false }) {
-  const { paese } = VALLI[valle], alle = arrivo(p, valle, ora, patentino), evento = eventoIn(p, valle);
+export function parti(p, { valle, ora, patentino: chiesto = false }) {
+  const { paese } = VALLI[valle], suo = paese === 'IT' && effetto(p, 'patentino'), patentino = chiesto || suo;
+  const alle = arrivo(p, valle, ora, patentino), evento = eventoIn(p, valle);
   const buio = alBuio(p, alle);
   p.uscita = {
     valle, ora, paese, patentino, buio, evento, arrivo: alle,
@@ -213,8 +252,8 @@ export function parti(p, { valle, ora, patentino = false }) {
   const altro = p.caso() < P.secondo && secondoImprevisto(p, u.imprevisti[0]);
   if (altro) u.imprevisti.push(altro);
   u.dopoTappa = 1 + Math.floor(p.caso() * 2);
-  if (patentino) p.franchi -= P.costoPatentino;
-  p.rep += daEvento(evento, 'rep');
+  if (patentino && !suo) p.franchi -= P.costoPatentino;
+  reputa(p, daEvento(evento, 'rep'));
   p.franchi += daEvento(evento, 'franchi');
   p.battuto[valle] = p.turno;
   p.dritte = [];
@@ -275,8 +314,8 @@ export const disponibile = (p, scelta) => !scelta.serve || p.zaino.includes(scel
 
 export function scegli(p, scelta) {
   let r = p.caso();
-  const i = probabilita(scelta, effetto(p, 'fortuna')).findIndex(x => (r -= x) < 0), esito = scelta.esiti.at(i);
-  p.rep += esito.rep ?? 0;
+  const i = probabilita(scelta, effetto(p, 'fortuna')).findIndex(x => (r -= x) < 0), scritto = scelta.esiti.at(i), rep = reputa(p, scritto.rep);
+  const esito = rep === (scritto.rep ?? 0) ? scritto : { ...scritto, rep };
   p.franchi += esito.franchi ?? 0;
   p.uscita.resa *= esito.resa ?? 1;
   if (esito.gerla !== undefined) alleggerisci(p.uscita, p.uscita.kg * esito.gerla);
@@ -287,7 +326,7 @@ export function scegli(p, scelta) {
 }
 
 // ---- Il bosco a tappe ----
-// A ogni tappa si sceglie fra due sentieri, oppure si torna. La prima è sicura, poi il rischio cresce.
+// A ogni tappa si sceglie fra due sentieri (la Panda ne trova uno in più), oppure si torna. La prima è sicura, poi il rischio cresce.
 export const CONDIZIONI = {
   asciutto: { nome: 'terreno asciutto', vale: b => b.mm < 35 },
   bagnato: { nome: 'terreno bagnato', vale: b => b.mm >= 50 },
@@ -302,7 +341,7 @@ export function proposte(p) {
   const u = p.uscita;
   if (!u.proposte) {
     const liberi = Object.keys(LUOGHI).filter(id => !u.luoghi.includes(id));
-    u.proposte = [0, 1].map(() => liberi.splice(Math.floor(p.caso() * liberi.length), 1)[0]).filter(Boolean);
+    u.proposte = Array.from({ length: 2 + effetto(p, 'sentieri') }, () => liberi.splice(Math.floor(p.caso() * liberi.length), 1)[0]).filter(Boolean);
   }
   return u.proposte;
 }
@@ -342,7 +381,7 @@ export function avanza(p, id) {
   if (p.caso() < P.sorpresa * effetto(p, 'fortuna')) {
     r.sorpresa = pesca(p, SORPRESE);
     u.kg = decimo(u.kg + (r.sorpresa.kg ?? 0));
-    p.rep += r.sorpresa.rep ?? 0;
+    reputa(p, r.sorpresa.rep);
     p.franchi += r.sorpresa.franchi ?? 0;
   }
   if (u.tappe >= P.tappeMassime) u.finito = true;
@@ -426,10 +465,10 @@ export function rischioControllo(p) {
   const n = infrazioni(p).length;
   // più resti in giro, più è facile incontrarli
   const giro = P.controlloTappa * Math.max(0, p.uscita.tappe - 2);
-  return traZeroEUno((n ? P.controlloInfrazione + P.controlloExtra * (n - 1) : P.controlloInRegola) * effetto(p, 'controllo') * daEvento(p.uscita.evento, 'controllo') + giro);
+  return traZeroEUno((n ? P.controlloInfrazione + P.controlloExtra * (n - 1) : P.controlloInRegola) * effetto(p, 'controllo') * (p.uscita.paese === 'IT' ? 1 : effetto(p, 'controlliCH')) * daEvento(p.uscita.evento, 'controllo') + giro);
 }
 export const arrivaControllo = p => p.caso() < rischioControllo(p);
-export const riuscita = (p, mossa) => mossa === 'dichiara' ? 0 : traZeroEUno(P[mossa] + effetto(p, mossa));
+export const riuscita = (p, mossa) => mossa === 'dichiara' ? 0 : mossa === 'chiacchiera' && p.uscita?.paese === 'IT' && effetto(p, 'turista') ? 1 : traZeroEUno(P[mossa] + effetto(p, mossa));
 
 // mossa: 'dichiara' | 'nascondi' | 'chiacchiera'
 export function affrontaControllo(p, mossa) {
@@ -443,9 +482,8 @@ export function affrontaControllo(p, mossa) {
   const molt = { dichiara: 1, chiacchiera: P.multaChiacchiera, nascondi: P.multaNascondi }[mossa];
   const recidivo = p.verbali > 0;
   const multa = Math.round(colpe.reduce((s, c) => s + INFRAZIONI[c].multa, 0) * molt * (1 + P.recidiva * p.verbali++) / 10) * 10;
-  const rep = { dichiara: 0, chiacchiera: -2, nascondi: -5 }[mossa];
+  const rep = reputa(p, { dichiara: 0, chiacchiera: -2, nascondi: -5 }[mossa]);
   p.franchi -= multa;
-  p.rep += rep;
   u.sequestro = true;
   if (mossa === 'nascondi' || colpe.some(c => INFRAZIONI[c].tutto)) alleggerisci(u, 0); else alleggerisci(u, Math.min(u.kg, PAESI[u.paese].limite));
   return { esito: 'multa', franchi: -multa, rep, recidivo };
@@ -508,9 +546,10 @@ export function domenica(p, attivita, chi) {
     f.rep += o.premio.rep ?? 0;
     f.franchi += o.premio.franchi ?? 0;
     for (let i = 0; i < (o.premio.segni ?? 0); i++) lezione();
-    for (const [k, v] of Object.entries(o.effetti ?? {})) p.oggi[k] = EFFETTI[k].tipo === 'per' ? v * (p.oggi[k] ?? 1) : v;
+    somma(p.oggi, o.effetti);
   }
-  p.rep += f.rep - f.danno;
+  reputa(p, f.rep);
+  f.danno = -reputa(p, -f.danno);
   p.franchi += f.franchi;
   f.kg = decimo(p.kg - prima + tolti);
   const specie = {};
@@ -528,16 +567,66 @@ export function prossimoSabato(p) {
   // col primo freddo i segni buoni sono da riscoprire
   p.cambio = !prima && primoFreddo(p) && p.turno < SABATI;
   if (p.cambio) p.taccuino = Object.fromEntries(Object.entries(p.taccuino).filter(([, x]) => x === 'cattivo'));
+  // le dritte promesse aspettano la prima uscita vera: in ospedale e al posto segreto non servirebbero
+  if (p.turno < SABATI && !p.convalescenza && p.radura !== p.turno) {
+    somma(p.oggi, p.promesse.effetti);
+    if (p.promesse.dritta) p.dritte = [...new Set([...p.dritte, classifica(p.stagione, p.turno, p.battuto)[0]])].sort();
+    p.promesse = { effetti: {}, dritta: false };
+  }
   return p.turno < SABATI;
 }
 export function saltaSabato(p) {
   p.convalescenza = false;
   // dall'ospedale al posto segreto non ci si va: ti aspetta il sabato dopo
   if (p.radura === p.turno) p.radura++;
+  if (p.quiz === p.turno) p.quiz++;
+  if (p.quiz !== null && p.quiz === p.radura) p.quiz++;
   p.oggi = {};
   p.diario.push({ salta: true, kg: 0 });
   verificaCommissione(p);
   return prossimoSabato(p);
+}
+
+// ---- Il quiz ----
+// Una volta a stagione, all'andata o al ritorno: tre domande in fila. Dove, perché e da chi dipende dalla valle scelta.
+// Ogni risposta giusta vale la dritta di chi l'ha fatta: all'andata per oggi, al ritorno per la prossima uscita. Sbagliare non costa niente.
+export const quizOra = (p, momento) => p.quiz === p.turno && !!p.uscita.valle && QUIZ.incontri[p.uscita.valle].momento === momento;
+const mescola = (lista, caso) => lista.map(x => [caso(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+
+// viste: le domande già capitate nelle partite prima. Si evitano finché ce ne sono altre.
+export function apriQuiz(p, viste = []) {
+  const { valle } = p.uscita, incontro = QUIZ.incontri[valle], caso = creaCaso(p.seme + '/quiz');
+  let diQui = false; // una domanda, se si può, è della valle in cui sei
+  const domande = incontro.chi.map(chi => {
+    const sue = DOMANDE.filter(d => d.chi === chi), nuove = sue.filter(d => !viste.includes(d.id)), lista = nuove.length ? nuove : sue;
+    const locali = diQui ? [] : lista.filter(d => d.valli?.includes(valle)), fra = locali.length ? locali : lista;
+    diQui ||= locali.length > 0;
+    const d = fra[Math.floor(caso() * fra.length)];
+    return { ...d, risposte: mescola([d.giusta, ...d.sbagliate], caso) };
+  });
+  // prende il posto dell'imprevisto che sarebbe capitato adesso, ma le storie vanno avanti lo stesso
+  p.uscita.imprevisti = p.uscita.imprevisti.filter(i => i.momento !== incontro.momento || i.storia);
+  p.quiz = null;
+  return p.serata = { valle, momento: incontro.momento, domande, giuste: 0 };
+}
+export function rispondi(p, n, risposta) {
+  const { domande, momento } = p.serata, { chi, giusta } = domande[n], esito = { giusta: risposta === giusta, rep: 0, scoperti: [], effetti: {}, dritta: false };
+  if (!esito.giusta) return esito;
+  p.serata.giuste++;
+  if (p.serata.giuste === domande.length) esito.rep += QUIZ.repTre;
+  const dono = QUIZ.dritte[chi][momento], oggi = momento === 'strada';
+  if (dono.segno) { const s = insegna(p); if (s) esito.scoperti.push(s); }
+  if (oggi || p.turno + 1 < SABATI) {
+    if (dono.dritta) p.promesse.dritta = esito.dritta = true;
+    // quello che hai già nello zaino non serve due volte
+    esito.effetti = Object.fromEntries(Object.entries(dono.effetti ?? {}).filter(([k]) => !(oggi && EFFETTI[k].tipo === 'si' && effetto(p, k))));
+    somma(oggi ? p.oggi : p.promesse.effetti, esito.effetti);
+    if (oggi && esito.effetti.pesa) p.uscita.pesato = true;
+  }
+  esito.doppione = !esito.scoperti.length && !esito.dritta && !Object.keys(esito.effetti).length;
+  if (esito.doppione) esito.rep += QUIZ.rep;
+  p.rep += esito.rep;
+  return esito;
 }
 
 export const punti = p => Math.round(p.kg * P.puntiKg + p.rep * P.puntiRep + p.franchi);

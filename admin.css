@@ -49,6 +49,8 @@
 [data-fai].forte { background: var(--inchiostro) !important; color: #fff6e6; }
 [data-fai].togli { border-color: #d9b3a6 !important; color: #8f2622; }
 [data-fai].togli[data-sicuro] { background: #b8342a; border-color: #b8342a !important; color: #fff6e6; }
+.chi-gioca { max-width: 280px; margin-bottom: 18px; }
+.griglia .anteprima { height: 200px; }
 .comandi { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .due { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start; }
 .elenco { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }

@@ -1,6 +1,7 @@
 // I «?» accanto alle cose da spiegare. I testi stanno in AIUTI, dentro dati.js. Sul telefono non esiste il passaggio del mouse, quindi si aprono con un tocco.
 import { AIUTI } from './dati.js';
 import { riempi } from './formati.js';
+import { declina } from './chi.js';
 
 export const aiuto = id => `<button type="button" class="aiuto" data-aiuto="${id}" aria-label="${AIUTI[id].titolo}" aria-expanded="false">?</button>`;
 // Quello che dipende dalla partita in corso si aggiunge sotto al testo: { ora: () => html }
@@ -17,7 +18,7 @@ export function chiudi(torna) {
 function apri(b) {
   const { titolo, testo } = AIUTI[b.dataset.aiuto];
   if (!foglietto) { foglietto = document.createElement('aside'); foglietto.className = 'spiega'; foglietto.tabIndex = -1; document.body.append(foglietto); }
-  foglietto.innerHTML = `<h3>${titolo}</h3><p>${riempi(testo)}</p>${dettagli[b.dataset.aiuto]?.() ?? ''}`;
+  foglietto.innerHTML = declina(`<h3>${titolo}</h3><p>${riempi(testo)}</p>${dettagli[b.dataset.aiuto]?.() ?? ''}`);
   foglietto.hidden = false;
   // sotto al «?», oppure sopra se non ci sta; sempre dentro lo schermo
   const q = b.getBoundingClientRect(), { offsetWidth: w, offsetHeight: h } = foglietto, tra = (x, max) => Math.max(8, Math.min(x, max - 8));

@@ -40,10 +40,10 @@ export const PARAMETRI = {
   "puntiKg": 100,
   "puntiRep": 25,
   "dueSegni": 0.5,
-  "segniCattivi": 4,
-  "segniNoti": 2,
+  "segniCattivi": 5,
+  "segniNoti": 3,
   "cambioSegni": 3,
-  "lezione": 4,
+  "lezione": 5,
   "cattiviOspedale": 3,
   "repPancia": 2,
   "repOspedale": 5,
@@ -56,7 +56,48 @@ export const PARAMETRI = {
   "repMancata": 2
 };
 
+export const GIOCATORI = {
+  "ticinese": {
+    "nome": "{Il|La} Ticinese",
+    "testo": "Conosce tutti da Airolo a Chiasso. Purtroppo è vero anche il contrario.",
+    "parti": "Sali sull’Impreza",
+    "effetti": {
+      "anticipo": 0.5,
+      "chiacchiera": 0.2,
+      "figuracce": 1.5
+    }
+  },
+  "frontaliere": {
+    "nome": "{Il Frontaliere|La Frontaliera}",
+    "testo": "Durante la settimana affitta una camera sopra il Renzo. Il sabato dovrebbe rientrare, ma spuntano i porcini.",
+    "parti": "Sali sulla Panda",
+    "effetti": {
+      "patentino": true,
+      "sentieri": 1,
+      "controlliCH": 1.4
+    }
+  },
+  "svizzero": {
+    "nome": "{Lo Svizzero tedesco|La Svizzera tedesca}",
+    "testo": "Ha un appartamento di vacanza sopra il Renzo e un cestino mai usato. Nel bosco ci va in ciabatte: era segnato come sentiero facile.",
+    "parti": "Sali sul macchinone",
+    "budget": 200,
+    "effetti": {
+      "turista": true,
+      "rischio": 2
+    }
+  }
+};
+
 export const GADGET = {
+  "taccuino": {
+    "nome": "Taccuino dei segni",
+    "prezzo": 20,
+    "testo": "Copertina cerata e matita legata con lo spago. Si ricorda lui quali segni fanno male, tu pensa alla gerla.",
+    "effetti": {
+      "appunti": true
+    }
+  },
   "libro": {
     "nome": "Libro sui funghi",
     "prezzo": 15,
@@ -337,7 +378,7 @@ export const IMPREVISTI = [
   {
     "id": "frontaliere",
     "titolo": "Il frontaliere delle 4:30",
-    "testo": "Furgone targato Varese, lampada da minatore in fronte. È in piedi dalle due e ha già la gerla mezza piena. Lunedì, comunque, sarà al lavoro prima di te.",
+    "testo": "Furgone targato Varese, lampada da minatore in fronte. È in piedi dalle due e ha già la gerla mezza piena. {Lunedì, comunque, sarà al lavoro prima di te.|È il tuo collega, quello che dice sempre «io i funghi non li cerco».|Lunedì, comunque, sarà al lavoro prima di te.}",
     "scena": "frontaliere",
     "momento": "strada",
     "quando": {
@@ -371,7 +412,7 @@ export const IMPREVISTI = [
         ]
       },
       {
-        "testo": "Digli che qui è casa tua",
+        "testo": "Digli che qui {è casa tua|ci sei prima tu|hai l’appartamento}",
         "esiti": [
           {
             "testo": "«Anche i porcini fanno i pendolari», risponde. E si porta via gli ultimi.",
@@ -440,10 +481,10 @@ export const IMPREVISTI = [
         ]
       },
       {
-        "testo": "Rispondi solo in dialetto",
+        "testo": "Rispondi solo in dialetto{|| di Zurigo}",
         "esiti": [
           {
-            "testo": "Trova tutto «mega authentisch» e ti filma per un quarto d’ora.",
+            "testo": "{Trova tutto «mega authentisch» e ti filma per un quarto d’ora.|Trova tutto «mega authentisch» e ti filma per un quarto d’ora.|Abitate a due fermate di tram. Un quarto d’ora di fotografie del gatto.}",
             "resa": 0.9,
             "rep": 2
           }
@@ -470,7 +511,7 @@ export const IMPREVISTI = [
           },
           {
             "p": 4,
-            "testo": "Non si è spaventato lui. Ti sei spaventato tu.",
+            "testo": "Non si è spaventato lui. Ti sei spaventat{o|a} tu.",
             "resa": 0.6,
             "rep": -1
           }
@@ -521,7 +562,7 @@ export const IMPREVISTI = [
   {
     "id": "cacciatore",
     "titolo": "Il cacciatore",
-    "testo": "È stagione di caccia, sei vestito di marrone e ti muovi a quattro zampe nel sottobosco. Non è la tua idea migliore.",
+    "testo": "È stagione di caccia, {sei vestit{o|a} di marrone e ti muovi|sei vestit{o|a} di marrone e ti muovi|hai le calze bianche e ti muovi} a quattro zampe nel sottobosco. Non è la tua idea migliore.",
     "scena": "cacciatore",
     "momento": "bosco",
     "quando": {
@@ -570,7 +611,7 @@ export const IMPREVISTI = [
         "testo": "Cambia versante",
         "esiti": [
           {
-            "testo": "Vivo e vegeto, su un versante dove non cresce niente.",
+            "testo": "Viv{o|a} e veget{o|a}, su un versante dove non cresce niente.",
             "resa": 0.7
           }
         ]
@@ -650,7 +691,7 @@ export const IMPREVISTI = [
   {
     "id": "vicino",
     "titolo": "Il Renzo del piano di sotto",
-    "testo": "Da tre tornanti hai dietro la stessa Subaru bianca. È il tuo vicino. Dice che sta facendo jogging. In training e stivali.",
+    "testo": "{Da tre tornanti hai dietro un’auto come la tua, ma bianca.|Da tre tornanti hai dietro la stessa Subaru bianca.|Da tre tornanti hai dietro la stessa Subaru bianca.} È il tuo vicino. Dice che sta facendo jogging. In training e stivali.",
     "scena": "vicino",
     "momento": "strada",
     "quando": {},
@@ -795,7 +836,7 @@ export const IMPREVISTI = [
         "testo": "Salutala con la mano",
         "esiti": [
           {
-            "testo": "Il rolladen risponde: su, giù, su. Da oggi sei uno a posto.",
+            "testo": "Il rolladen risponde: su, giù, su. Da oggi sei un{o|a} a posto.",
             "resa": 0.95,
             "rep": 3,
             "legame": 1
@@ -825,7 +866,7 @@ export const IMPREVISTI = [
         "testo": "Nascondi la gerla e fischietta",
         "esiti": [
           {
-            "testo": "È convinta che vai a messa. Di sabato, con gli scarponi.",
+            "testo": "È convinta che vai a messa. Di sabato, {con gli scarponi|con gli scarponi|in ciabatte}.",
             "resa": 1.2,
             "legame": -1
           },
@@ -894,7 +935,7 @@ export const IMPREVISTI = [
             "resa": 1.4
           },
           {
-            "testo": "Scarponi pieni, natel annegato, dignità dispersa.",
+            "testo": "{Scarponi pieni, natel annegato|Scarponi pieni, natel annegato|Una ciabatta alla deriva, calze grigie}, dignità dispersa.",
             "franchi": -80,
             "resa": 0.8
           }
@@ -906,7 +947,7 @@ export const IMPREVISTI = [
         "esiti": [
           {
             "p": 8,
-            "testo": "Bosco deserto e tu asciutto. La nonna, come sempre, aveva ragione.",
+            "testo": "Bosco deserto e tu asciutt{o|a}. La nonna, come sempre, aveva ragione.",
             "resa": 1.4,
             "rep": 1
           },
@@ -922,7 +963,7 @@ export const IMPREVISTI = [
   {
     "id": "capre",
     "titolo": "Le capre della Rosina",
-    "testo": "Dodici capre, la tua gerla incustodita e il tempo di allacciarti uno scarpone.",
+    "testo": "Dodici capre, la tua gerla incustodita e il tempo di {allacciarti uno scarpone|allacciarti uno scarpone|ritrovare una ciabatta}.",
     "scena": "capre",
     "momento": "bosco",
     "quando": {},
@@ -1013,7 +1054,7 @@ export const IMPREVISTI = [
         "testo": "Prova la gabola: «Conosco il presidente»",
         "esiti": [
           {
-            "testo": "Sei davvero suo cugino. In valle lo sono tutti.",
+            "testo": "{Siete davvero cugini. In valle lo sono tutti.|Gli hai aggiustato la caldaia la sera di Natale. Ti alza la sbarra e saluta la Panda.|Quello della Confederazione. L’hai detto con tanta sicurezza che ti alzano la sbarra.}",
             "resa": 1.15,
             "rep": 1
           },
@@ -1047,7 +1088,7 @@ export const IMPREVISTI = [
   {
     "id": "pierina",
     "titolo": "La Pierina, 87 anni",
-    "testo": "Ciabatte, borsa della spesa e il doppio dei tuoi porcini. Sale senza fiatone e senza guardarti.",
+    "testo": "Ciabatte{|| come le tue}, borsa della spesa e il doppio dei tuoi porcini. Sale senza fiatone e senza guardarti.",
     "scena": "pierina",
     "momento": "bosco",
     "quando": {
@@ -1125,7 +1166,7 @@ export const IMPREVISTI = [
         "testo": "Fai la comparsa nel video",
         "esiti": [
           {
-            "testo": "Sei «il nonno autentico». Al grotto non si parla d’altro.",
+            "testo": "Sei {«il nonno autentico»|«la nonna autentica»}. Al grotto non si parla d’altro.",
             "rep": 4,
             "resa": 0.8
           }
@@ -1156,7 +1197,7 @@ export const IMPREVISTI = [
             "rep": 1
           },
           {
-            "testo": "Il video dell’«orso» fa il giro del Cantone. Hai anche gli stivali spaiati.",
+            "testo": "Il video dell’«orso» fa il giro del Cantone. Hai anche {gli stivali spaiati|gli stivali spaiati|le calze di spugna}.",
             "rep": -2,
             "resa": 0.9
           }
@@ -1184,8 +1225,8 @@ export const IMPREVISTI = [
   },
   {
     "id": "ribaltone",
-    "titolo": "Stavolta il frontaliere sei tu",
-    "testo": "Targa ticinese, scarponi da trecento franchi. Il pensionato del posto ti squadra: «Anche di qua venite, adesso?»",
+    "titolo": "{Stavolta {il frontaliere|la frontaliera} sei tu|Per una volta giochi in casa|Il lago è dall’altra parte}",
+    "testo": "{Targa ticinese, scarponi da trecento franchi. Il pensionato del posto ti squadra: «Anche di qua venite, adesso?»|Targa giusta, coppola giusta. Il pensionato del posto ti squadra lo stesso: «Lavori di là e i funghi li prendi di qua?»|Macchinone, ciabatte, calze bianche. Il pensionato del posto ti squadra: «Il lago è di là. Il campeggio pure».}",
     "scena": "ribaltone",
     "momento": "strada",
     "quando": {
@@ -1199,7 +1240,7 @@ export const IMPREVISTI = [
         "testo": "Scusati e offri il caffè",
         "esiti": [
           {
-            "testo": "«Al bar, però». Paghi quattro caffè meno di uno a Lugano. Ti indica un faggeto.",
+            "testo": "«Al bar, però». Paghi quattro caffè meno di uno a {Lugano|Lugano|Zurigo}. Ti indica un faggeto.",
             "franchi": -5,
             "rep": 2,
             "resa": 1.15
@@ -1207,14 +1248,14 @@ export const IMPREVISTI = [
         ]
       },
       {
-        "testo": "«Ma io qui ci faccio la spesa!»",
+        "testo": "«Ma io qui {ci faccio la spesa|ci sono nat{o|a}|ci vengo da vent’anni}!»",
         "esiti": [
           {
             "testo": "Argomento inattaccabile. Ti lascia passare.",
             "resa": 1.1
           },
           {
-            "testo": "«Allora vai al supermercato». Il paese intero annuisce.",
+            "testo": "{«Allora vai al supermercato». Il paese intero annuisce.|«Allora lo sai, che oggi tocca a noi». Il paese intero annuisce.|«Allora lo sai, dov’è il lago». Il paese intero annuisce.}",
             "rep": -2,
             "resa": 0.7
           }
@@ -1224,7 +1265,7 @@ export const IMPREVISTI = [
         "testo": "Rispondi in svizzero tedesco",
         "esiti": [
           {
-            "testo": "Ti scambia per un turista e ti vende un salame.",
+            "testo": "{Ti scambia per un turista e ti vende un salame.|Si vede che lavori in Svizzera. Ti vende un salame lo stesso.|Finalmente un turista vero. Ti vende un salame, col fiocco.}",
             "franchi": -25,
             "rep": 2,
             "resa": 0.95
@@ -1236,7 +1277,7 @@ export const IMPREVISTI = [
         "serve": "nocino",
         "esiti": [
           {
-            "testo": "Al secondo bicchierino sei «uno dei nostri». Al terzo ti accompagna lui.",
+            "testo": "Al secondo bicchierino sei «un{o|a} dei nostri». Al terzo ti accompagna lui.",
             "resa": 1.35,
             "rep": 3
           }
@@ -1589,7 +1630,7 @@ export const IMPREVISTI = [
             "rep": -1
           },
           {
-            "testo": "Ti fa leggere. Sei descritto benissimo, soprattutto le orecchie.",
+            "testo": "Ti fa leggere. Sei descritt{o|a} benissimo, soprattutto le orecchie.",
             "legame": 1,
             "rep": 1
           }
@@ -1795,7 +1836,7 @@ export const IMPREVISTI = [
         "esiti": [
           {
             "p": 6,
-            "testo": "Portano a casa tua. Nella buca delle lettere c’è l’ultimo: «Bravo».",
+            "testo": "Portano a casa tua. Nella buca delle lettere c’è l’ultimo: «Brav{o|a}».",
             "legame": -1,
             "resa": 0.7
           },
@@ -2631,10 +2672,10 @@ export const GUAI = [
     "titolo": "Scivolone",
     "scena": "niente",
     "perdi": 0.75,
-    "testo": "Foglie bagnate, volo di due metri. La gerla arriva in fondo prima di te."
+    "testo": "Foglie bagnate{||, ciabatte lisce}, volo di due metri. La gerla arriva in fondo prima di te."
   },
   {
-    "titolo": "Ti sei perso",
+    "titolo": "Ti sei pers{o|a}",
     "scena": "niente",
     "perdi": 0.5,
     "testo": "È la terza volta che passi dallo stesso sasso. Molli un po’ di peso e segui il rumore dell’autostrada.",
@@ -2723,11 +2764,11 @@ export const RITROVI = {
     "Il coltello non fa in tempo a chiudersi.",
     "Sodi, profumati e in posa come per una foto.",
     "Erano lì dal mattino. Si vede che aspettavano te.",
-    "Fai finta di allacciarti uno scarpone, per abitudine."
+    "Fai finta di {allacciarti uno scarpone|allacciarti uno scarpone|tirarti su le calze}, per abitudine."
   ],
   "tanti": [
     "Ti inginocchi. Un po’ per raccogliere, un po’ per rispetto.",
-    "Una fungaia intera. Abbassi la voce, anche se sei solo.",
+    "Una fungaia intera. Abbassi la voce, anche se sei sol{o|a}.",
     "Non sai da che parte cominciare. Cominci da tutte.",
     "Così tanti che per un attimo pensi a uno scherzo del Renzo.",
     "Ti togli il cappello. Ti serve anche quello.",
@@ -2738,17 +2779,17 @@ export const RITROVI = {
 export const CONTROLLO = {
   "CH": {
     "titolo": "Il controllore",
-    "testo": "Sbuca da dietro un larice con la bilancia già in mano. «Bella giornata. Vediamo la gerla?»",
-    "terza": "Attacca bottone in dialetto",
-    "terzaBene": "Scoprite di avere fatto il militare insieme. «Per stavolta non ho visto niente».",
-    "terzaMale": "«Bel dialetto. Anche il verbale lo scrivo in dialetto?»"
+    "testo": "Sbuca da dietro un larice con la bilancia già in mano. «{Bella giornata. Vediamo la gerla?|Ho visto la targa. Cioè, la gerla. Vediamo?|Bella giornata. Vediamo la gerla?}»",
+    "terza": "Attacca bottone in dialetto{|| di Zurigo}",
+    "terzaBene": "{Scoprite di avere fatto {il militare|le elementari} insieme.|Anche sua moglie è di Luino, stessa via.|Ha fatto il militare a Thun e si commuove.} «Per stavolta non ho visto niente».",
+    "terzaMale": "«Bel dialetto. {Anche il verbale lo scrivo in dialetto?»|La targa, però, parla italiano».|Il verbale glielo faccio bilingue».}"
   },
   "IT": {
     "titolo": "I forestali",
     "testo": "Due divise, un fuoristrada e una domanda sola: «Buongiorno. Il patentino?»",
-    "terza": "Fingiti un turista di Zurigo",
-    "terzaBene": "«Grüezi, Pilz, schön!». Si guardano, sospirano e ti indicano la strada per il lago.",
-    "terzaMale": "Uno dei due ha lavorato vent’anni a Winterthur. Il verbale è in tedesco."
+    "terza": "{Fingiti {un|una} turista di Zurigo|Fingiti {un|una} turista di Zurigo|Fai {il|la} turista di Zurigo}",
+    "terzaBene": "{«Grüezi, Pilz, schön!». Si guardano, sospirano e ti indicano la strada per il lago.|«Grüezi, Pilz, schön!», con la coppola in testa. Apprezzano il coraggio e ti lasciano andare.|Guardano le ciabatte, poi le calze. Ti danno un dépliant e ti indicano la strada per il lago.}",
+    "terzaMale": "{Uno dei due ha lavorato vent’anni a Winterthur. Il verbale è in tedesco.|«Ma Lei non è {il figlio|la figlia} della Pinuccia?» Il verbale lo mandano direttamente alla mamma.|Uno dei due ha lavorato vent’anni a Winterthur. Il verbale è in tedesco.}"
   }
 };
 
@@ -2802,6 +2843,7 @@ export const INFRAZIONI = {
 export const COMMISSIONI = [
   {
     "id": "grotto",
+    "chi": "ticinese",
     "nome": "Il menu del grotto",
     "testo": "Al grotto hanno scritto «funghi freschi» sul menu prima di averli. Ne servono {quanto} kg entro fine settembre.",
     "tipo": "kg",
@@ -2814,17 +2856,251 @@ export const COMMISSIONI = [
     "grazie": "Il cuoco ti abbraccia con il mestolo ancora in mano."
   },
   {
+    "id": "corso",
+    "chi": "ticinese",
+    "nome": "Il corso serale",
+    "testo": "Al corso serale manca il docente, e hanno fatto il tuo nome. Si comincia a metà settembre: per allora devi conoscere {quanto} segni cattivi.",
+    "tipo": "segni",
+    "quanto": 5,
+    "entro": 2,
+    "premio": {
+      "rep": 6,
+      "franchi": 30
+    },
+    "grazie": "Dodici iscritti e un applauso. Uno era il Renzo, coi baffi finti."
+  },
+  {
     "id": "zia",
+    "chi": "ticinese",
     "nome": "Le chanterelles della zia",
     "testo": "La zia Dolores vuole {quanto} Chanterelles della zia. Solo quelle. Gli altri funghi, dice, sono invidiosi.",
     "tipo": "specie",
     "quale": "zia",
-    "quanto": 3,
+    "quanto": 2,
     "premio": {
       "rep": 6,
       "franchi": 50
     },
     "grazie": "La zia le conta due volte. Poi ti dà la mancia, come quando avevi otto anni."
+  },
+  {
+    "id": "foto",
+    "chi": "ticinese",
+    "nome": "La foto sul giornale",
+    "testo": "Il giornale cerca una gerla da prima pagina: {quanto} kg in un solo sabato. Buoni, perché poi li mangia la redazione.",
+    "tipo": "gerla",
+    "quanto": 2.4,
+    "premio": {
+      "rep": 7
+    },
+    "grazie": "Prima pagina, sotto al traffico sull’A2. Meglio di così non si può."
+  },
+  {
+    "id": "turismo",
+    "chi": "ticinese",
+    "nome": "Il dépliant",
+    "testo": "L’ente turistico vuole un dépliant «autentico». Vai a funghi in {quanto} valli diverse e racconta com’è andata, senza le parolacce.",
+    "tipo": "valli",
+    "quanto": 3,
+    "premio": {
+      "rep": 4,
+      "franchi": 60
+    },
+    "grazie": "In copertina c’è uno stambecco. Di te si vede un gomito."
+  },
+  {
+    "id": "garage",
+    "chi": "ticinese",
+    "nome": "Le gomme invernali",
+    "testo": "Il garagista ti tiene le gomme invernali in ostaggio. Metti da parte {quanto} franchi e te le ridà.",
+    "tipo": "franchi",
+    "quanto": 180,
+    "premio": {
+      "rep": 7
+    },
+    "grazie": "Te le monta anche, gratis. In settembre, ma il pensiero conta."
+  },
+  {
+    "id": "suocera",
+    "chi": "frontaliere",
+    "nome": "Il pranzo a Luino",
+    "testo": "A Luino saranno in quattordici e la suocera ha già comprato il riso. Servono {quanto} kg entro fine settembre.",
+    "tipo": "kg",
+    "quanto": 3,
+    "entro": 3,
+    "premio": {
+      "rep": 5,
+      "franchi": 60
+    },
+    "grazie": "La suocera dice che si poteva fare di più. Lo dice con la bocca piena."
+  },
+  {
+    "id": "nipote",
+    "chi": "frontaliere",
+    "nome": "La ricerca della nipote",
+    "testo": "Tua nipote ha una ricerca sui funghi cattivi e la maestra non perdona. Entro metà settembre devi conoscere {quanto} segni.",
+    "tipo": "segni",
+    "quanto": 5,
+    "entro": 2,
+    "premio": {
+      "rep": 6,
+      "franchi": 30
+    },
+    "grazie": "Dieci e lode. La maestra ha chiesto se fai anche ripetizioni."
+  },
+  {
+    "id": "capo",
+    "chi": "frontaliere",
+    "nome": "La cena del capo",
+    "testo": "Il capo vuole {quanto} Porcini del Lüis per la cena aziendale. Ha detto «se riesci», ma non era una domanda.",
+    "tipo": "specie",
+    "quale": "luis",
+    "quanto": 2,
+    "premio": {
+      "rep": 6,
+      "franchi": 50
+    },
+    "grazie": "Lunedì il capo ti tiene aperta la porta dell’ascensore. In ditta non si era mai visto."
+  },
+  {
+    "id": "bar",
+    "chi": "frontaliere",
+    "nome": "La scommessa al bar",
+    "testo": "Al bar di Ponte Tresa dicono che di là i porcini si comprano. Ci vogliono {quanto} kg in un solo sabato, da appoggiare sul bancone.",
+    "tipo": "gerla",
+    "quanto": 2.4,
+    "premio": {
+      "rep": 7
+    },
+    "grazie": "Silenzio. Poi qualcuno, piano, ha chiesto l’indirizzo."
+  },
+  {
+    "id": "macchinetta",
+    "chi": "frontaliere",
+    "nome": "La macchinetta del caffè",
+    "testo": "Al lavoro, ogni lunedì, vogliono una storia nuova. Vai a funghi in {quanto} valli diverse, così non ti ripeti.",
+    "tipo": "valli",
+    "quanto": 3,
+    "premio": {
+      "rep": 4,
+      "franchi": 60
+    },
+    "grazie": "Alla macchinetta c’è la coda. Il caffè non lo prende nessuno."
+  },
+  {
+    "id": "collaudo",
+    "chi": "frontaliere",
+    "nome": "Il collaudo della Panda",
+    "testo": "La Panda ha il collaudo e il meccanico l’ha guardata sospirando. Metti da parte {quanto} franchi.",
+    "tipo": "franchi",
+    "quanto": 180,
+    "premio": {
+      "rep": 7
+    },
+    "grazie": "Passata. Il collaudatore ha chiesto se la vendi."
+  },
+  {
+    "id": "fondue",
+    "chi": "svizzero",
+    "nome": "La fondue con gli amici",
+    "testo": "Arrivano dodici amici da Zurigo e hai promesso la fondue ai funghi. Servono {quanto} kg entro fine settembre.",
+    "tipo": "kg",
+    "quanto": 3,
+    "entro": 3,
+    "premio": {
+      "rep": 5,
+      "franchi": 60
+    },
+    "grazie": "Dieci minuti di silenzio. Poi qualcuno ha perso il pane nella fondue."
+  },
+  {
+    "id": "italiano",
+    "chi": "svizzero",
+    "nome": "Il corso d’italiano",
+    "testo": "Compito per metà settembre: presentare alla classe {quanto} segni cattivi, con la pronuncia giusta.",
+    "tipo": "segni",
+    "quanto": 5,
+    "entro": 2,
+    "premio": {
+      "rep": 6,
+      "franchi": 30
+    },
+    "grazie": "Nota cinque e mezzo. «Chanterelles» lo dicevi già benissimo."
+  },
+  {
+    "id": "dentista",
+    "chi": "svizzero",
+    "nome": "Il dentista di Winterthur",
+    "testo": "Il tuo dentista ha sentito parlare degli Ovoli del Monsignore. Ne vuole {quanto}, e hai appuntamento in novembre.",
+    "tipo": "specie",
+    "quale": "monsignore",
+    "quanto": 2,
+    "premio": {
+      "rep": 6,
+      "franchi": 50
+    },
+    "grazie": "Ti ha tolto il tartaro e messo la musica che piace a te."
+  },
+  {
+    "id": "vicina",
+    "chi": "svizzero",
+    "nome": "La signora Bünzli",
+    "testo": "La signora Bünzli, tua vicina a Zurigo, non crede ai tuoi racconti. Vuole vedere {quanto} kg in un solo sabato, con la foto.",
+    "tipo": "gerla",
+    "quanto": 2.4,
+    "premio": {
+      "rep": 7
+    },
+    "grazie": "Adesso ti crede. Purtroppo vuole venire anche lei."
+  },
+  {
+    "id": "rapporto",
+    "chi": "svizzero",
+    "nome": "Il rapporto per la sezione",
+    "testo": "La sezione escursionisti di Winterthur vuole un rapporto scritto su {quanto} valli diverse. Con gli orari.",
+    "tipo": "valli",
+    "quanto": 3,
+    "premio": {
+      "rep": 4,
+      "franchi": 60
+    },
+    "grazie": "Diciotto pagine e tre allegati. A pagina dodici c’è una foto delle tue calze."
+  },
+  {
+    "id": "spese",
+    "chi": "svizzero",
+    "nome": "Le spese condominiali",
+    "testo": "L’amministratore dell’appartamento di vacanza aspetta le spese, e aspetta in corridoio. Metti da parte {quanto} franchi.",
+    "tipo": "franchi",
+    "quanto": 280,
+    "premio": {
+      "rep": 7
+    },
+    "grazie": "Ricevuta in tre copie. L’amministratore adesso ti dà del tu."
+  },
+  {
+    "id": "museo",
+    "nome": "Il plastico del museo",
+    "testo": "Il museo etnografico rifà il plastico del bosco e nessuno si ricorda com’è. Esplora {quanto} posti diversi.",
+    "tipo": "luoghi",
+    "quanto": 6,
+    "premio": {
+      "rep": 5,
+      "franchi": 40
+    },
+    "grazie": "Nel plastico ci sei anche tu, alt{o|a} due centimetri e già di spalle."
+  },
+  {
+    "id": "parroco",
+    "nome": "La promessa al parroco",
+    "testo": "Hai promesso al parroco {quanto} sabati senza verbali, incidenti e ospedali. Lui ha scommesso contro.",
+    "tipo": "puliti",
+    "quanto": 3,
+    "premio": {
+      "rep": 4,
+      "franchi": 50
+    },
+    "grazie": "Il parroco paga la scommessa in monetine. Vengono dalla cassetta, ma non lo dice."
   },
   {
     "id": "monsignore",
@@ -2850,77 +3126,6 @@ export const COMMISSIONI = [
       "franchi": 70
     },
     "grazie": "Applausi, fanfara e un Lüis molto arrabbiato in terza fila."
-  },
-  {
-    "id": "turismo",
-    "nome": "Il dépliant",
-    "testo": "L’ente turistico vuole un dépliant «autentico». Vai a funghi in {quanto} valli diverse e racconta com’è andata, senza le parolacce.",
-    "tipo": "valli",
-    "quanto": 3,
-    "premio": {
-      "rep": 4,
-      "franchi": 60
-    },
-    "grazie": "In copertina c’è uno stambecco. Di te si vede un gomito."
-  },
-  {
-    "id": "museo",
-    "nome": "Il plastico del museo",
-    "testo": "Il museo etnografico rifà il plastico del bosco e nessuno si ricorda com’è. Esplora {quanto} posti diversi.",
-    "tipo": "luoghi",
-    "quanto": 6,
-    "premio": {
-      "rep": 5,
-      "franchi": 40
-    },
-    "grazie": "Nel plastico ci sei anche tu, alto due centimetri e già di spalle."
-  },
-  {
-    "id": "corso",
-    "nome": "Il corso serale",
-    "testo": "Al corso serale manca il docente, e hanno fatto il tuo nome. Si comincia a metà settembre: per allora devi conoscere {quanto} segni cattivi.",
-    "tipo": "segni",
-    "quanto": 4,
-    "entro": 2,
-    "premio": {
-      "rep": 6,
-      "franchi": 30
-    },
-    "grazie": "Dodici iscritti e un applauso. Uno era il Renzo, coi baffi finti."
-  },
-  {
-    "id": "foto",
-    "nome": "La foto sul giornale",
-    "testo": "Il giornale cerca una gerla da prima pagina: {quanto} kg in un solo sabato. Buoni, perché poi li mangia la redazione.",
-    "tipo": "gerla",
-    "quanto": 2.4,
-    "premio": {
-      "rep": 7
-    },
-    "grazie": "Prima pagina, sotto al traffico sull’A2. Meglio di così non si può."
-  },
-  {
-    "id": "parroco",
-    "nome": "La promessa al parroco",
-    "testo": "Hai promesso al parroco {quanto} sabati senza verbali, incidenti e ospedali. Lui ha scommesso contro.",
-    "tipo": "puliti",
-    "quanto": 3,
-    "premio": {
-      "rep": 4,
-      "franchi": 50
-    },
-    "grazie": "Il parroco paga la scommessa in monetine. Vengono dalla cassetta, ma non lo dice."
-  },
-  {
-    "id": "garage",
-    "nome": "Le gomme invernali",
-    "testo": "Il garagista ti tiene le gomme invernali in ostaggio. Metti da parte {quanto} franchi e te le ridà.",
-    "tipo": "franchi",
-    "quanto": 180,
-    "premio": {
-      "rep": 7
-    },
-    "grazie": "Te le monta anche, gratis. In settembre, ma il pensiero conta."
   }
 ];
 
@@ -3124,6 +3329,15 @@ export const CAMBIO = {
   "testo": "Con il primo freddo il bosco cambia umore: un segno che era buono è diventato cattivo. Nessuno sa quale. Quelli cattivi restano cattivi, gli altri sono tutti da riscoprire."
 };
 
+export const MEMORIA = {
+  "titolo": "I segni da non dimenticare",
+  "testo": "Ha telefonato la zia Dolores: quest’anno i funghi con questi segni sono cattivi. Guardali bene adesso, perché nel bosco vai a memoria. A meno che tu non compri il taccuino.",
+  "cartina": "Il taccuino non ce l’hai: i segni che conosci li rivedi la domenica sera. Dall’Alfio, in bottega, ce n’è uno.",
+  "bosco": "Senza taccuino vai a memoria.",
+  "domenica": "Ti ricordi tutti i segni? Se hai un dubbio c’è il controllo. Se no li mangi a cena: uno cattivo è mal di pancia, da {cattiviOspedale} in su è ospedale.",
+  "sera": "Guardali bene: nel bosco non li avrai sotto gli occhi."
+};
+
 export const RADURA = {
   "nome": "Il posto segreto",
   "motto": "Lo conoscono in due: la Pierina e, da oggi, tu.",
@@ -3170,6 +3384,1053 @@ export const RADURA = {
   }
 };
 
+export const QUIZ = {
+  "dal": 2,
+  "al": 3,
+  "rep": 1,
+  "repTre": 3,
+  "doppione": "Questa dritta l’avevi già: in cambio, in paese parla bene di te.",
+  "finita": "La stagione finisce qui, la dritta non serve più. In cambio, in paese parla bene di te.",
+  "dritte": {
+    "renzo": {
+      "strada": {
+        "testo": "«Oggi vai dove ti dico io, una volta tanto».",
+        "effetti": {
+          "fiuto": true
+        }
+      },
+      "ritorno": {
+        "testo": "«La prossima volta so io dove. Non l’hai saputo da me».",
+        "dritta": true
+      }
+    },
+    "carmela": {
+      "strada": {
+        "testo": "«La guardia è già passata, direzione opposta. L’ho segnata».",
+        "effetti": {
+          "controllo": 0.5
+        }
+      },
+      "ritorno": {
+        "testo": "«La guardia, la prossima volta, ha il pranzo dai suoceri. Fino alle quattro».",
+        "effetti": {
+          "controllo": 0.5
+        }
+      }
+    },
+    "pierina": {
+      "strada": {
+        "testo": "«Questo segno guardalo bene, che poi non te lo ridico».",
+        "segno": true
+      },
+      "ritorno": {
+        "testo": "«Per la prossima volta: guarda bene questo segno».",
+        "segno": true
+      }
+    },
+    "fausto": {
+      "strada": {
+        "testo": "Ti presta la sua bilancia. «Solo per oggi. E pulita».",
+        "effetti": {
+          "pesa": true
+        }
+      },
+      "ritorno": {
+        "testo": "Ti promette la sua bilancia. «Solo per la prossima uscita. E pulita».",
+        "effetti": {
+          "pesa": true
+        }
+      }
+    }
+  },
+  "incontri": {
+    "leventina": {
+      "momento": "strada",
+      "scena": "colonna",
+      "titolo": "Tutto fermo",
+      "testo": "Colonna al Gottardo, motori spenti. Davanti hai il Renzo, dietro la Carmela, di fianco il torpedone con la Pierina. La radio dice tre quarti d’ora. Il Renzo tira giù il finestrino: «Facciamo un quiz, così passa».",
+      "chi": [
+        "renzo",
+        "pierina",
+        "carmela"
+      ],
+      "passaggi": [
+        "Comincia il Renzo, dal finestrino",
+        "La Pierina bussa sul vetro del torpedone",
+        "La Carmela arriva a piedi, tra le macchine"
+      ],
+      "bene": "La colonna riparte proprio adesso. Dietro suonano tutti: per una volta sono applausi.",
+      "male": "La colonna riparte. Il Renzo tira su il finestrino senza salutare."
+    },
+    "onsernone": {
+      "momento": "strada",
+      "scena": "postale",
+      "titolo": "Chi va indietro?",
+      "testo": "Curva cieca, strada larga un postale e mezzo. Il postale è lui, il mezzo sei tu. Nessuno dei due vuole fare retromarcia, e l’autista propone di far decidere ai passeggeri: tre domande.",
+      "chi": [
+        "carmela",
+        "pierina",
+        "renzo"
+      ],
+      "passaggi": [
+        "In prima fila c’è la Carmela",
+        "Vicino alla porta c’è la Pierina",
+        "In fondo, su due sedili, c’è il Renzo"
+      ],
+      "bene": "Il postale fa duecento metri di retromarcia. In Onsernone se ne parlerà fino a Natale.",
+      "male": "Duecento metri di retromarcia, con undici persone che ti dicono come si fa."
+    },
+    "calanca": {
+      "momento": "strada",
+      "scena": "assemblea",
+      "titolo": "Manca il numero legale",
+      "testo": "In Calanca l’assemblea comunale va avanti da ieri sera e manca una persona per il numero legale. Ti tirano dentro con la gerla in spalla. Prima però vogliono {essere sicuri che sei di queste parti|sapere quanto conosci queste parti|sapere quanto conosci queste parti}.",
+      "chi": [
+        "carmela",
+        "fausto",
+        "pierina"
+      ],
+      "passaggi": [
+        "La Carmela è solo ospite, ma alza la mano",
+        "Il Fausto legge dal regolamento",
+        "Dall’ultima fila si alza la Pierina"
+      ],
+      "bene": "Approvato all’unanimità. Non sai che cosa, ma adesso è colpa anche tua.",
+      "male": "Ti mettono a verbale come «pubblico». L’assemblea continua."
+    },
+    "malcantone": {
+      "momento": "strada",
+      "scena": "vicino",
+      "titolo": "L’ultimo posteggio",
+      "testo": "È rimasto un posteggio solo, e in mezzo c’è il Renzo. «È occupato, arriva mio cognato». Il cognato non esiste. Per averlo ci vogliono tre risposte.",
+      "chi": [
+        "renzo",
+        "fausto",
+        "carmela"
+      ],
+      "passaggi": [
+        "Il Renzo non si sposta di un passo",
+        "Il Fausto, che passava a controllare il disco",
+        "La Carmela, dalla finestra di fronte"
+      ],
+      "bene": "Il Renzo si sposta. Ti guida anche nella manovra, senza che nessuno gliel’abbia chiesto.",
+      "male": "Posteggi a un chilometro, in salita, con due ruote nel fosso. Il posto resta al cognato che non esiste."
+    },
+    "cavargna": {
+      "momento": "strada",
+      "scena": "grotto",
+      "titolo": "La parola d’ordine",
+      "testo": "Al bar di Cavargna il sentiero buono lo conoscono in quattro, e non lo dicono. Al tavolo in fondo c’è la Pierina, che da queste parti chiamano Capitano. «Chi è dei nostri risponde a tre domande».",
+      "chi": [
+        "pierina",
+        "renzo",
+        "carmela"
+      ],
+      "passaggi": [
+        "Comincia il Capitano",
+        "Il Renzo, sottovoce, guardando la porta",
+        "La Carmela, che è qui «solo per il caffè»"
+      ],
+      "bene": "Ti fanno un cenno con la testa. Qui vale come un contratto.",
+      "male": "Ti offrono il caffè e ti indicano la strada provinciale, quella dei turisti."
+    },
+    "bregaglia": {
+      "momento": "strada",
+      "scena": "visita",
+      "titolo": "Ti scambiano per la guida",
+      "testo": "A Soglio un gruppo in gita vede la gerla{ e gli scarponi| e la coppola|, le ciabatte e la sicurezza con cui le porti,} e non ha dubbi: la guida sei tu. Sono in trentadue, hanno pagato e vogliono sapere le cose. In mezzo c’è gente che conosci.",
+      "chi": [
+        "pierina",
+        "carmela",
+        "renzo"
+      ],
+      "passaggi": [
+        "La Pierina, che sa già la risposta",
+        "La Carmela, che prende appunti",
+        "Il Renzo, in fondo, col berretto del gruppo"
+      ],
+      "bene": "Applausi e tre inviti a pranzo. La guida vera ti chiede il numero di natel.",
+      "male": "Il gruppo passa alla guida vera. Ha nove anni e una bandierina."
+    },
+    "vallemaggia": {
+      "momento": "ritorno",
+      "scena": "grotto",
+      "titolo": "La tavola dei patrizi",
+      "testo": "Al grotto è libera una tavola sola, di granito, ed è quella dei patrizi. Chi viene da fuori si siede solo se risponde a tre domande. L’ultima volta è successo nel 1971.",
+      "chi": [
+        "fausto",
+        "carmela",
+        "pierina"
+      ],
+      "passaggi": [
+        "Comincia il Fausto, con le carte in mano",
+        "La Carmela, che il posto se l’è già preso",
+        "La Pierina, che è seduta lì dal 1971"
+      ],
+      "bene": "Ti fanno posto e ti passano il boccalino. Domani in valle lo sanno tutti.",
+      "male": "Mangi in piedi, vicino alla fontana, con un certo stile."
+    },
+    "blenio": {
+      "momento": "ritorno",
+      "scena": "mercato",
+      "titolo": "La tombola di Olivone",
+      "testo": "Ti fermi a Olivone per un caffè e finisci in mezzo alla tombola. Esce il tuo numero, ma da quest’anno il prosciutto va meritato: tre domande, davanti a tutto il paese.",
+      "chi": [
+        "pierina",
+        "fausto",
+        "renzo"
+      ],
+      "passaggi": [
+        "La Pierina tiene il sacchetto dei numeri",
+        "Il Fausto controlla che sia tutto in regola",
+        "Il Renzo, che quel prosciutto lo voleva"
+      ],
+      "bene": "Il prosciutto è tuo. Lo tagliano lì, per tutti, com’è giusto.",
+      "male": "Il prosciutto torna in palio. A te va il calendario della cassa malati."
+    },
+    "muggio": {
+      "momento": "ritorno",
+      "scena": "mercato",
+      "titolo": "Il formaggino buono",
+      "testo": "Ti fermi a comprare un formaggino. La signora guarda {gli scarponi|la targa|le calze}, poi te. «Quello dei turisti è qui davanti. Quello buono è in cantina, ma lo diamo solo a chi è di casa». E chiama i testimoni.",
+      "chi": [
+        "pierina",
+        "fausto",
+        "carmela"
+      ],
+      "passaggi": [
+        "La Pierina, seduta vicino alla stufa",
+        "Il Fausto, con la bilancia già in mano",
+        "La Carmela, appena entrata per caso"
+      ],
+      "bene": "Dalla cantina sale un formaggino che si sente prima di vederlo.",
+      "male": "Ti fanno assaggiare quello dei turisti. Ha anche il nastrino."
+    },
+    "poschiavo": {
+      "momento": "ritorno",
+      "scena": "radio",
+      "titolo": "In diretta alla radio",
+      "testo": "Mancano tre ore a casa e la radio prende un canale solo, quello del quiz. Suona il natel, accosti. {Il|La} concorrente di oggi sei tu: ti ha iscritt{o|a} la Carmela. Le domande le mandano gli ascoltatori.",
+      "chi": [
+        "carmela",
+        "renzo",
+        "pierina"
+      ],
+      "passaggi": [
+        "In linea c’è la Carmela, da casa",
+        "In linea un ascoltatore anonimo: è il Renzo",
+        "In linea la Pierina, a tutto volume"
+      ],
+      "bene": "Vinci un ombrello della radio e la stima di mezza Svizzera italiana.",
+      "male": "Ti salutano con il jingle. Ti hanno sentito fino in Engadina."
+    },
+    "vigezzo": {
+      "momento": "ritorno",
+      "scena": "dogana",
+      "titolo": "La carta d’identità è a casa",
+      "testo": "Alla dogana di Camedo scopri che la carta d’identità è nell’altra giacca. {«Allora mi dimostri che abita in Ticino»|«Allora mi dimostri che in Ticino ci lavora davvero»|«Appartamento di vacanza, dice? Allora mi dimostri che conosce il Ticino»}, dice la guardia. Per fortuna in colonna c’è gente che ti conosce. Purtroppo ha voglia di divertirsi.",
+      "chi": [
+        "fausto",
+        "renzo",
+        "pierina"
+      ],
+      "passaggi": [
+        "Il Fausto, in prestito alla dogana",
+        "Il Renzo scende apposta dalla macchina",
+        "La Pierina, dal sedile dietro del Renzo"
+      ],
+      "bene": "«Passi pure. E mi saluti la zia». Nessuno aveva parlato di una zia.",
+      "male": "Ti lasciano passare lo stesso, ma come turista."
+    },
+    "chiavenna": {
+      "momento": "ritorno",
+      "scena": "grotto",
+      "titolo": "Il menu giusto",
+      "testo": "Al crotto ci sono due menu: uno per chi è di casa e uno per gli Zurighesi, con altri prezzi. L’oste ti guarda le {scarpe|scarpe|ciabatte} e {non si fida|non si fida|ha già deciso}. Alla tavola accanto, guarda caso, c’è mezzo paese che si offre di interrogarti.",
+      "chi": [
+        "carmela",
+        "pierina",
+        "renzo"
+      ],
+      "passaggi": [
+        "La Carmela, che ha già finito il suo piatto",
+        "La Pierina, che il menu lo sa a memoria",
+        "Il Renzo, con la bocca piena"
+      ],
+      "bene": "Arriva il menu di casa. L’oste toglie dal tavolo il cartellino «Reserviert».",
+      "male": "Ti portano il menu di Zurigo. Ordini un bicchier d’acqua e fai finta di niente."
+    }
+  }
+};
+
+export const DOMANDE = [
+  {
+    "id": "base",
+    "chi": "renzo",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "Quanto è lunga la galleria di base del San Gottardo?",
+    "giusta": "57 km",
+    "sbagliate": [
+      "17 km",
+      "35 km"
+    ],
+    "spiegazione": "È aperta dal 2016 ed è la galleria ferroviaria più lunga del mondo. Quella dell’autostrada è di 17 km: sembra più lunga solo quando sei in coda.",
+    "fonte": "https://www.ticino.ch/it/commons/details/Galleria-di-base-del-San-Gottardo/1219.html"
+  },
+  {
+    "id": "strada",
+    "chi": "renzo",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "In che anno ha aperto la galleria autostradale del San Gottardo?",
+    "giusta": "1980",
+    "sbagliate": [
+      "1964",
+      "1992"
+    ],
+    "spiegazione": "Il 5 settembre 1980. La prima coda non è stata messa a verbale.",
+    "fonte": "https://en.wikipedia.org/wiki/Gotthard_Road_Tunnel"
+  },
+  {
+    "id": "arena",
+    "chi": "renzo",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "Chi ha disegnato la Gottardo Arena, la pista dell’Ambrì?",
+    "giusta": "Mario Botta",
+    "sbagliate": [
+      "Renzo Piano",
+      "Peter Zumthor"
+    ],
+    "spiegazione": "Si gioca lì dal settembre 2021. Prima c’era la Valascia, a due passi, dove il freddo era compreso nel biglietto.",
+    "fonte": "https://en.wikipedia.org/wiki/Nuova_Valascia"
+  },
+  {
+    "id": "montanara",
+    "chi": "renzo",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "Che cosa cantano i tifosi dell’Ambrì quando vincono in casa?",
+    "giusta": "«La Montanara»",
+    "sbagliate": [
+      "«Quel mazzolin di fiori»",
+      "Il Salmo svizzero"
+    ],
+    "spiegazione": "È un canto di montagna, ed è diventato un rito. A Lugano dicono di non conoscerlo.",
+    "fonte": "https://en.wikipedia.org/wiki/HC_Ambr%C3%AC-Piotta"
+  },
+  {
+    "id": "bond",
+    "chi": "renzo",
+    "testo": "Quale film di James Bond comincia con un salto dalla diga della Verzasca?",
+    "giusta": "«GoldenEye»",
+    "sbagliate": [
+      "«Goldfinger»",
+      "«Skyfall»"
+    ],
+    "spiegazione": "È del 1995, e il salto è di 220 metri. Per andare a funghi non serve.",
+    "fonte": "https://en.wikipedia.org/wiki/Contra_Dam"
+  },
+  {
+    "id": "clay",
+    "chi": "renzo",
+    "testo": "Quale pilota ticinese correva in Formula 1 con la Ferrari negli anni Settanta?",
+    "giusta": "Clay Regazzoni",
+    "sbagliate": [
+      "Jo Siffert",
+      "Marc Surer"
+    ],
+    "spiegazione": "Nato a Lugano nel 1939, ha corso sei stagioni con la Ferrari. Siffert era friburghese, Surer di Basilea Campagna.",
+    "fonte": "https://hls-dhs-dss.ch/it/articles/049100/"
+  },
+  {
+    "id": "ritom",
+    "chi": "renzo",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "La funicolare del Ritom, sopra Piotta, è fra le più ripide del mondo. Quanto pende?",
+    "giusta": "87,8%",
+    "sbagliate": [
+      "45%",
+      "120%"
+    ],
+    "spiegazione": "Da Piotta a Piora sono quasi 800 metri di dislivello. In discesa si guarda il panorama, o le scarpe.",
+    "fonte": "https://en.wikipedia.org/wiki/Ritom_funicular"
+  },
+  {
+    "id": "tremola",
+    "chi": "renzo",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "Come si chiama la vecchia strada a tornanti sul lato sud del San Gottardo?",
+    "giusta": "La Tremola",
+    "sbagliate": [
+      "La Biaschina",
+      "La Novena"
+    ],
+    "spiegazione": "Ventiquattro tornanti di pietra, ognuno con il suo nome. Chi sta dietro a un camper gliene trova altri.",
+    "fonte": "https://www.ticino.ch/it/commons/details/La-Strada-della-Tremola/137877.html"
+  },
+  {
+    "id": "tilo",
+    "chi": "renzo",
+    "testo": "Da dove viene il nome TILO, quello dei treni regionali?",
+    "giusta": "Da Ticino e Lombardia",
+    "sbagliate": [
+      "Dal primo macchinista",
+      "Dal tiglio della stazione"
+    ],
+    "spiegazione": "Vuol dire Treni Regionali Ticino Lombardia. Nel nome non c’è posto per la parola «ritardo».",
+    "fonte": "https://en.wikipedia.org/wiki/Treni_Regionali_Ticino_Lombardia"
+  },
+  {
+    "id": "ceneri",
+    "chi": "renzo",
+    "testo": "In che anno ha aperto la galleria di base del Monte Ceneri?",
+    "giusta": "2020",
+    "sbagliate": [
+      "2008",
+      "2016"
+    ],
+    "spiegazione": "È lunga 15,4 km. Da allora Lugano e Bellinzona sono vicinissime, e nessuna delle due è contenta.",
+    "fonte": "https://en.wikipedia.org/wiki/Ceneri_Base_Tunnel"
+  },
+  {
+    "id": "brusio",
+    "chi": "renzo",
+    "valli": [
+      "poschiavo"
+    ],
+    "testo": "Come fa il trenino del Bernina a perdere quota a Brusio, in Valposchiavo?",
+    "giusta": "Gira in tondo su un viadotto",
+    "sbagliate": [
+      "Scende con un ascensore",
+      "Va a marcia indietro"
+    ],
+    "spiegazione": "Il viadotto è a spirale: il treno fa un giro completo e passa sotto a sé stesso. In automobile si chiama «mi sono perso».",
+    "fonte": "https://en.wikipedia.org/wiki/Brusio_spiral_viaduct"
+  },
+  {
+    "id": "centovallina",
+    "chi": "renzo",
+    "valli": [
+      "onsernone",
+      "vigezzo"
+    ],
+    "testo": "Quali città collega la Centovallina, il trenino che attraversa la Val Vigezzo?",
+    "giusta": "Locarno e Domodossola",
+    "sbagliate": [
+      "Lugano e Ponte Tresa",
+      "Bellinzona e Luino"
+    ],
+    "spiegazione": "Di qua si chiama Centovallina, di là Vigezzina. Il ponte è lo stesso, e fa lo stesso effetto.",
+    "fonte": "https://it.wikipedia.org/wiki/Ferrovia_Domodossola-Locarno"
+  },
+  {
+    "id": "grigioni",
+    "chi": "carmela",
+    "valli": [
+      "calanca",
+      "bregaglia",
+      "poschiavo"
+    ],
+    "testo": "Quante lingue ufficiali ha il Canton Grigioni?",
+    "giusta": "Tre",
+    "sbagliate": [
+      "Due",
+      "Quattro"
+    ],
+    "spiegazione": "Tedesco, romancio e italiano. È l’unico cantone trilingue, e la Carmela ascolta in tutte e tre.",
+    "fonte": "https://en.wikipedia.org/wiki/Grisons"
+  },
+  {
+    "id": "moesano",
+    "chi": "carmela",
+    "valli": [
+      "calanca"
+    ],
+    "testo": "La Mesolcina e la Calanca, insieme, come si chiamano?",
+    "giusta": "Moesano",
+    "sbagliate": [
+      "Sopraceneri",
+      "Engadina"
+    ],
+    "spiegazione": "Dal fiume Moesa. Sono Grigioni, ma l’acqua scende a Bellinzona e i pettegolezzi pure.",
+    "fonte": "https://it.wikipedia.org/wiki/Moesano"
+  },
+  {
+    "id": "ramina",
+    "chi": "carmela",
+    "valli": [
+      "muggio",
+      "cavargna"
+    ],
+    "testo": "Che cos’è la ramina, per chi abita vicino al confine?",
+    "giusta": "La rete della frontiera",
+    "sbagliate": [
+      "La paga della guardia",
+      "Una grappa fatta in casa"
+    ],
+    "spiegazione": "L’hanno tirata su gli italiani a fine Ottocento, con tanto di campanelli contro i contrabbandieri. I buchi li hanno fatti tutti gli altri.",
+    "fonte": "https://www.rsi.ch/news/oltre-la-news/Tra-i-buchi-nella-ramina-12015393.html"
+  },
+  {
+    "id": "crotto",
+    "chi": "carmela",
+    "valli": [
+      "chiavenna"
+    ],
+    "testo": "In Valchiavenna si mangia al crotto. Che cos’è, in origine?",
+    "giusta": "Una cantina naturale nella roccia",
+    "sbagliate": [
+      "Un forno per il pane",
+      "Una stalla sull’alpe"
+    ],
+    "spiegazione": "Dalle fessure esce aria sempre fresca, buona per vino e formaggi. In Ticino il parente stretto è il grotto.",
+    "fonte": "https://it.wikipedia.org/wiki/Crotto"
+  },
+  {
+    "id": "natel",
+    "chi": "carmela",
+    "testo": "Da dove viene la parola «natel»?",
+    "giusta": "Dal tedesco «Nationales Autotelefon»",
+    "sbagliate": [
+      "Dal cognome dell’inventore",
+      "Da «Natale», quando lo regalavano"
+    ],
+    "spiegazione": "In origine era il telefono da automobile. Poi è diventato quello che suona a messa.",
+    "fonte": "https://de.wikipedia.org/wiki/Natel"
+  },
+  {
+    "id": "azione",
+    "chi": "carmela",
+    "testo": "Al supermercato il caffè è «in azione». Che cosa vuol dire?",
+    "giusta": "Che è in offerta",
+    "sbagliate": [
+      "Che è già macinato",
+      "Che è finito"
+    ],
+    "spiegazione": "Viene dal tedesco «Aktion». Con le azioni si riempiono gli armadi, e anche il quaderno.",
+    "fonte": "https://it.wikipedia.org/wiki/Italiano_svizzero"
+  },
+  {
+    "id": "comandare",
+    "chi": "carmela",
+    "testo": "Al bar, in Ticino, un caffè si può «comandare». Cioè?",
+    "giusta": "Ordinarlo",
+    "sbagliate": [
+      "Offrirlo",
+      "Mandarlo indietro"
+    ],
+    "spiegazione": "Viene dal francese «commander». Il cameriere non si offende.",
+    "fonte": "https://it.wikipedia.org/wiki/Italiano_svizzero"
+  },
+  {
+    "id": "classatore",
+    "chi": "carmela",
+    "testo": "Che cos’è un classatore?",
+    "giusta": "Un raccoglitore per documenti",
+    "sbagliate": [
+      "Un mobile per le scarpe",
+      "Chi fa le classi a scuola"
+    ],
+    "spiegazione": "La Carmela ne ha undici, in ordine alfabetico. Il tuo è sotto la F di funghi.",
+    "fonte": "https://it.wikipedia.org/wiki/Italiano_svizzero"
+  },
+  {
+    "id": "dipendenza",
+    "chi": "carmela",
+    "testo": "«A dipendenza della meteo» vuol dire…",
+    "giusta": "A seconda della meteo",
+    "sbagliate": [
+      "Per colpa della meteo",
+      "Malgrado la meteo"
+    ],
+    "spiegazione": "In Italia fa sorridere. Qui ci si organizza la vita.",
+    "fonte": "https://www.rsi.ch/cultura/%E2%80%9CA-dipendenza-della-meteo-prender%C3%B2-la-posta-o-andr%C3%B2-a-piedi%E2%80%9D--3554050.html"
+  },
+  {
+    "id": "rabadan",
+    "chi": "carmela",
+    "testo": "In quale città si festeggia il Rabadan?",
+    "giusta": "Bellinzona",
+    "sbagliate": [
+      "Locarno",
+      "Chiasso"
+    ],
+    "spiegazione": "Il giovedì il sindaco consegna le chiavi della città al re. A riaverle, di solito, ci mette fino a martedì.",
+    "fonte": "https://www.ticino.ch/it/events/details/Rabadan---Carnevale-di-Bellinzona/11276.html"
+  },
+  {
+    "id": "nebiopoli",
+    "chi": "carmela",
+    "valli": [
+      "muggio"
+    ],
+    "testo": "Al carnevale di Chiasso, il Nebiopoli, non comanda un re. Chi comanda?",
+    "giusta": "Un Primo Ministro",
+    "sbagliate": [
+      "Una regina",
+      "Il capo della dogana"
+    ],
+    "spiegazione": "È una repubblica, l’unica fra tanti re. Dura qualche giorno e poi torna il sindaco.",
+    "fonte": "https://www.ticino.ch/it/events/details/Carnevale-Nebiopoli/12020.html"
+  },
+  {
+    "id": "walser",
+    "chi": "carmela",
+    "valli": [
+      "vallemaggia"
+    ],
+    "testo": "In quale villaggio ticinese si parla ancora un dialetto walser?",
+    "giusta": "Bosco Gurin",
+    "sbagliate": [
+      "Sonogno",
+      "Indemini"
+    ],
+    "spiegazione": "I Walser arrivarono dal Vallese nel Duecento. Il dialetto si chiama Ggurijnartitsch, con due G e senza sconti.",
+    "fonte": "https://en.wikipedia.org/wiki/Bosco/Gurin"
+  },
+  {
+    "id": "piazza",
+    "chi": "carmela",
+    "testo": "In quale piazza si guardano i film all’aperto al festival di Locarno?",
+    "giusta": "Piazza Grande",
+    "sbagliate": [
+      "Piazza della Riforma",
+      "Piazza del Sole"
+    ],
+    "spiegazione": "Ottomila posti sotto le stelle. O sotto la pioggia, a dipendenza.",
+    "fonte": "https://en.wikipedia.org/wiki/Locarno_Film_Festival"
+  },
+  {
+    "id": "capitale",
+    "chi": "pierina",
+    "testo": "Prima che Bellinzona restasse capitale, come si faceva?",
+    "giusta": "Si cambiava città ogni sei anni",
+    "sbagliate": [
+      "Comandava sempre Lugano",
+      "Si tirava a sorte"
+    ],
+    "spiegazione": "Bellinzona, Locarno e Lugano, a turno. Il popolo ha detto basta nel 1878, e dal 1881 il governo non trasloca più.",
+    "fonte": "https://hls-dhs-dss.ch/it/articles/002031/"
+  },
+  {
+    "id": "cantone",
+    "chi": "pierina",
+    "testo": "In che anno il Ticino è diventato un cantone svizzero?",
+    "giusta": "1803",
+    "sbagliate": [
+      "1291",
+      "1848"
+    ],
+    "spiegazione": "Con l’Atto di mediazione, voluto da Napoleone. La Pierina dice che se lo ricorda, ma non è vero.",
+    "fonte": "https://en.wikipedia.org/wiki/Subdivisions_of_the_canton_of_Ticino"
+  },
+  {
+    "id": "bona",
+    "chi": "pierina",
+    "valli": [
+      "onsernone"
+    ],
+    "testo": "Di che cosa è fatta la farina bóna della Valle Onsernone?",
+    "giusta": "Mais tostato",
+    "sbagliate": [
+      "Castagne secche",
+      "Grano saraceno"
+    ],
+    "spiegazione": "Si tosta e poi si macina finissima. Una volta si mangiava nel latte, oggi anche nel gelato.",
+    "fonte": "https://www.fondazioneslowfood.com/it/presidi-slow-food/farina-bona/"
+  },
+  {
+    "id": "nocino",
+    "chi": "pierina",
+    "testo": "In quale notte si prepara il nocino, che i vecchi chiamano ratafià?",
+    "giusta": "La notte di San Giovanni",
+    "sbagliate": [
+      "La notte di San Silvestro",
+      "La notte di San Martino"
+    ],
+    "spiegazione": "Fra il 23 e il 24 giugno, quando le noci sono ancora verdi. In autunno è pronto, e si offre alla guardia.",
+    "fonte": "https://www.rsi.ch/food/extra/Il-nocino-15420199.html"
+  },
+  {
+    "id": "zincarlin",
+    "chi": "pierina",
+    "valli": [
+      "muggio"
+    ],
+    "testo": "Da quale valle viene lo zincarlin, il formaggio con il pepe?",
+    "giusta": "Dalla Valle di Muggio",
+    "sbagliate": [
+      "Dalla Val Bedretto",
+      "Dalla Valle Verzasca"
+    ],
+    "spiegazione": "Ha la forma di una tazza rovesciata e il carattere di chi lo fa.",
+    "fonte": "https://www.fondazioneslowfood.com/it/presidi-slow-food/zincarlin-della-valle-di-muggio/"
+  },
+  {
+    "id": "processioni",
+    "chi": "pierina",
+    "valli": [
+      "muggio"
+    ],
+    "testo": "In quale città le processioni della Settimana Santa sono patrimonio dell’UNESCO?",
+    "giusta": "Mendrisio",
+    "sbagliate": [
+      "Lugano",
+      "Biasca"
+    ],
+    "spiegazione": "Si fanno il giovedì e il venerdì sera, con le vie illuminate dai trasparenti. Nella lista dell’UNESCO dal 2019.",
+    "fonte": "https://www.ticino.ch/it/commons/details/Processioni-della-Settimana-Santa-di-Mendrisio/37413.html"
+  },
+  {
+    "id": "franscini",
+    "chi": "pierina",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "Stefano Franscini, di Bodio, fu fra i primi consiglieri federali. Di che cosa è chiamato padre?",
+    "giusta": "Della statistica svizzera",
+    "sbagliate": [
+      "Del franco svizzero",
+      "Della polenta uncia"
+    ],
+    "spiegazione": "Contava tutto e tutti. Oggi conterebbe le auto ferme al San Gottardo.",
+    "fonte": "https://en.wikipedia.org/wiki/Stefano_Franscini"
+  },
+  {
+    "id": "borromini",
+    "chi": "pierina",
+    "testo": "In quale paese sul lago è nato Francesco Borromini, il grande architetto di Roma?",
+    "giusta": "Bissone",
+    "sbagliate": [
+      "Morcote",
+      "Gandria"
+    ],
+    "spiegazione": "Nel 1599. A Roma lavorava con le curve: chi è cresciuto qui sulla strada del lago capisce perché.",
+    "fonte": "https://hls-dhs-dss.ch/it/articles/009083/"
+  },
+  {
+    "id": "merlot",
+    "chi": "pierina",
+    "testo": "Quale uva copre circa l’80% dei vigneti ticinesi?",
+    "giusta": "Il Merlot",
+    "sbagliate": [
+      "La Bondola",
+      "Lo Chasselas"
+    ],
+    "spiegazione": "È arrivato nel 1906 da Bordeaux, dopo che la fillossera si era bevuta quasi tutto il resto.",
+    "fonte": "https://www.ticino.ch/it/commons/details/Merlot-del-Ticino-ed-altri-vitigni/2599.html"
+  },
+  {
+    "id": "pane",
+    "chi": "pierina",
+    "testo": "Da che cosa si parte per fare la torta di pane?",
+    "giusta": "Dal pane raffermo nel latte",
+    "sbagliate": [
+      "Dalla pasta di pane fresca",
+      "Dal pane grattugiato nella birra"
+    ],
+    "spiegazione": "Ogni famiglia ha la ricetta migliore del Ticino. Dirlo ad alta voce è pericoloso.",
+    "fonte": "https://www.rsi.ch/food/extra/territorio-e-tradizioni/Torta-di-pane-un%E2%80%99icona-della-Svizzera-italiana--3581172.html"
+  },
+  {
+    "id": "hesse",
+    "chi": "pierina",
+    "testo": "Quale premio Nobel ha vissuto a Montagnola dal 1919 al 1962?",
+    "giusta": "Hermann Hesse",
+    "sbagliate": [
+      "Thomas Mann",
+      "Albert Einstein"
+    ],
+    "spiegazione": "Scriveva, dipingeva acquerelli e curava il giardino. Dove andava a funghi, non l’ha lasciato scritto.",
+    "fonte": "https://en.wikipedia.org/wiki/Hermann_Hesse"
+  },
+  {
+    "id": "castelli",
+    "chi": "pierina",
+    "testo": "Quale di questi castelli non è a Bellinzona?",
+    "giusta": "Il castello Visconteo",
+    "sbagliate": [
+      "Montebello",
+      "Sasso Corbaro"
+    ],
+    "spiegazione": "Il Visconteo è a Locarno. A Bellinzona sono tre, con Castelgrande, e dal 2000 li protegge l’UNESCO.",
+    "fonte": "https://en.wikipedia.org/wiki/Castles_of_Bellinzona"
+  },
+  {
+    "id": "cimanorma",
+    "chi": "pierina",
+    "valli": [
+      "blenio"
+    ],
+    "testo": "Che cosa si faceva alla Cima Norma di Dangio, in Val di Blenio?",
+    "giusta": "Cioccolato",
+    "sbagliate": [
+      "Orologi",
+      "Scarponi"
+    ],
+    "spiegazione": "Ha chiuso nel 1968. La Pierina sostiene di averne ancora una tavoletta, e di non volerla dividere.",
+    "fonte": "https://en.wikipedia.org/wiki/Fabbrica_di_Cioccolato_Cima_Norma"
+  },
+  {
+    "id": "giacometti",
+    "chi": "pierina",
+    "valli": [
+      "bregaglia"
+    ],
+    "testo": "Quale scultore dalle figure sottilissime è nato in Bregaglia?",
+    "giusta": "Alberto Giacometti",
+    "sbagliate": [
+      "Vincenzo Vela",
+      "Jean Tinguely"
+    ],
+    "spiegazione": "È nato a Borgonovo nel 1901. Le sue statue sono magre come la tua gerla.",
+    "fonte": "https://en.wikipedia.org/wiki/Alberto_Giacometti"
+  },
+  {
+    "id": "spalloni",
+    "chi": "pierina",
+    "valli": [
+      "muggio",
+      "vigezzo",
+      "cavargna"
+    ],
+    "testo": "Come si chiamavano i contrabbandieri che passavano il confine con il carico sulla schiena?",
+    "giusta": "Spalloni",
+    "sbagliate": [
+      "Gerlatti",
+      "Bricconi"
+    ],
+    "spiegazione": "Il carico era la bricolla. Caffè, zucchero, tabacco: la Pierina non conferma e non smentisce.",
+    "fonte": "https://it.wikipedia.org/wiki/Spalloni"
+  },
+  {
+    "id": "pizzoccheri",
+    "chi": "pierina",
+    "valli": [
+      "poschiavo"
+    ],
+    "testo": "Con quale farina si fanno i pizzoccheri della Valposchiavo?",
+    "giusta": "Grano saraceno",
+    "sbagliate": [
+      "Castagne",
+      "Farina bóna"
+    ],
+    "spiegazione": "Poi verdura, formaggio e burro. Il burro non si misura, si confessa.",
+    "fonte": "https://www.graubuenden.ch/it/ricette-specialita-grigioni/pizzoccheri"
+  },
+  {
+    "id": "spazzacamini",
+    "chi": "pierina",
+    "valli": [
+      "vigezzo"
+    ],
+    "testo": "Quale mestiere facevano, lontano da casa, tanti ragazzini della Val Vigezzo e della Verzasca?",
+    "giusta": "Gli spazzacamini",
+    "sbagliate": [
+      "I camerieri",
+      "I pastori"
+    ],
+    "spiegazione": "Erano piccoli, quindi passavano nelle canne fumarie. Su questa la Pierina non scherza.",
+    "fonte": "https://it.wikipedia.org/wiki/Val_Vigezzo"
+  },
+  {
+    "id": "paglia",
+    "chi": "pierina",
+    "valli": [
+      "onsernone"
+    ],
+    "testo": "Che cosa si intrecciava una volta in Valle Onsernone, per farne cappelli?",
+    "giusta": "La paglia",
+    "sbagliate": [
+      "Il vimini",
+      "La lana"
+    ],
+    "spiegazione": "Ha dato lavoro alla valle fino ai primi del Novecento. I cappelli finivano ai mercati, la valle restava lì.",
+    "fonte": "https://it.wikipedia.org/wiki/Valle_Onsernone"
+  },
+  {
+    "id": "sessa",
+    "chi": "fausto",
+    "valli": [
+      "malcantone"
+    ],
+    "testo": "Che cosa si cavava dalla miniera di Sessa, nel Malcantone?",
+    "giusta": "Oro",
+    "sbagliate": [
+      "Carbone",
+      "Sale"
+    ],
+    "spiegazione": "Ha chiuso nel 1952, perché scavarlo costava più di quanto rendeva. Come certi sabati nel bosco.",
+    "fonte": "https://www.ticino.ch/it/commons/details/Miniera-d-oro-di-Sessa/136989.html"
+  },
+  {
+    "id": "adula",
+    "chi": "fausto",
+    "valli": [
+      "blenio"
+    ],
+    "testo": "Qual è la cima più alta del Ticino?",
+    "giusta": "L’Adula",
+    "sbagliate": [
+      "Il Pizzo Campo Tencia",
+      "Il Monte Generoso"
+    ],
+    "spiegazione": "3402 metri, sul confine con i Grigioni. Il Campo Tencia, 3072, è la più alta fra quelle tutte ticinesi.",
+    "fonte": "https://en.wikipedia.org/wiki/Rheinwaldhorn"
+  },
+  {
+    "id": "basso",
+    "chi": "fausto",
+    "testo": "Dov’è il punto più basso della Svizzera?",
+    "giusta": "In riva al Lago Maggiore",
+    "sbagliate": [
+      "In riva al Reno, a Basilea",
+      "In riva al Lago Lemano"
+    ],
+    "spiegazione": "193 metri sul mare. Più in basso c’è solo chi raccoglie funghi di notte.",
+    "fonte": "https://en.wikipedia.org/wiki/Geography_of_Switzerland"
+  },
+  {
+    "id": "diga",
+    "chi": "fausto",
+    "testo": "Quanto è alta la diga della Verzasca?",
+    "giusta": "220 metri",
+    "sbagliate": [
+      "90 metri",
+      "410 metri"
+    ],
+    "spiegazione": "Trattiene il lago di Vogorno, ed è fra le più alte della Svizzera.",
+    "fonte": "https://en.wikipedia.org/wiki/Contra_Dam"
+  },
+  {
+    "id": "campione",
+    "chi": "fausto",
+    "testo": "Quale comune italiano è tutto circondato dal Ticino?",
+    "giusta": "Campione d’Italia",
+    "sbagliate": [
+      "Luino",
+      "Porlezza"
+    ],
+    "spiegazione": "Si affaccia sul Ceresio. Per arrivarci dall’Italia in auto si passa per forza dalla Svizzera.",
+    "fonte": "https://en.wikipedia.org/wiki/Campione_d%27Italia"
+  },
+  {
+    "id": "distretti",
+    "chi": "fausto",
+    "testo": "In quanti distretti è diviso il Ticino?",
+    "giusta": "Otto",
+    "sbagliate": [
+      "Cinque",
+      "Dodici"
+    ],
+    "spiegazione": "Mendrisio, Lugano, Locarno, Vallemaggia, Bellinzona, Riviera, Blenio e Leventina. Il Fausto li ha multati tutti.",
+    "fonte": "https://en.wikipedia.org/wiki/Subdivisions_of_the_canton_of_Ticino"
+  },
+  {
+    "id": "sangiorgio",
+    "chi": "fausto",
+    "valli": [
+      "muggio"
+    ],
+    "testo": "Perché il Monte San Giorgio è patrimonio dell’UNESCO?",
+    "giusta": "Per i fossili marini",
+    "sbagliate": [
+      "Per i castagni secolari",
+      "Per la vista sul lago"
+    ],
+    "spiegazione": "Hanno più di 230 milioni di anni. Un po’ come il coltello della Pierina.",
+    "fonte": "https://en.wikipedia.org/wiki/Monte_San_Giorgio"
+  },
+  {
+    "id": "chili",
+    "chi": "fausto",
+    "testo": "Quanti funghi può raccogliere al giorno una persona in Ticino?",
+    "giusta": "Tre chili",
+    "sbagliate": [
+      "Cinque chili",
+      "Quelli che ci stanno nella gerla"
+    ],
+    "spiegazione": "E dalle 20 alle 7 niente raccolta. Il Fausto queste domande le fa anche fuori dal grotto.",
+    "fonte": "https://www.lexfind.ch/tol/20535/it"
+  },
+  {
+    "id": "tox",
+    "chi": "fausto",
+    "testo": "Hai mangiato un fungo e ti è venuto un dubbio. Che numero ha Tox Info Suisse?",
+    "giusta": "145",
+    "sbagliate": [
+      "118",
+      "117"
+    ],
+    "spiegazione": "Rispondono giorno e notte. Il 118 sono i pompieri, il 117 la polizia. Questo numero tienilo a mente davvero.",
+    "fonte": "https://www.toxinfo.ch/"
+  },
+  {
+    "id": "alto",
+    "chi": "fausto",
+    "valli": [
+      "vallemaggia"
+    ],
+    "testo": "Qual è il comune più alto del Ticino?",
+    "giusta": "Bosco Gurin",
+    "sbagliate": [
+      "Airolo",
+      "Bedretto"
+    ],
+    "spiegazione": "Circa 1500 metri. Quando in piano arriva l’autunno, lassù hanno già spalato.",
+    "fonte": "https://en.wikipedia.org/wiki/Bosco/Gurin"
+  },
+  {
+    "id": "isole",
+    "chi": "fausto",
+    "testo": "In quale lago sono le isole di Brissago?",
+    "giusta": "Nel Lago Maggiore",
+    "sbagliate": [
+      "Nel Lago di Lugano",
+      "Nel lago di Vogorno"
+    ],
+    "spiegazione": "Sulla più grande c’è un giardino botanico. Anche i funghi, lì, avrebbero il cartellino.",
+    "fonte": "https://en.wikipedia.org/wiki/Brissago_Islands"
+  },
+  {
+    "id": "bedretto",
+    "chi": "fausto",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "In quale valle nasce il fiume Ticino?",
+    "giusta": "In Val Bedretto",
+    "sbagliate": [
+      "In Valle di Blenio",
+      "In Valle Verzasca"
+    ],
+    "spiegazione": "Poi scende la Leventina, la Riviera e il Piano, e passa davanti a tutti i posteggi pieni.",
+    "fonte": "https://en.wikipedia.org/wiki/Ticino_(river)"
+  },
+  {
+    "id": "gratis",
+    "chi": "fausto",
+    "testo": "Quanto costa far controllare i funghi in Ticino?",
+    "giusta": "Niente",
+    "sbagliate": [
+      "Dieci franchi al chilo",
+      "Un porcino a cesta"
+    ],
+    "spiegazione": "Lo fanno dei volontari. È la domanda più facile e la risposta che conta di più.",
+    "fonte": "https://www.rsi.ch/info/ticino-grigioni-e-insubria/Funghi-stagione-al-via-ma-%E2%80%9Cserve-pazienza%E2%80%9D--3099404.html"
+  }
+];
+
 export const AIUTI = {
   "punti": {
     "titolo": "Come si contano i punti",
@@ -3189,7 +4450,7 @@ export const AIUTI = {
   },
   "posteggio": {
     "titolo": "Che cosa dicono le auto",
-    "testo": "Tante auto vogliono dire due cose: o ci va sempre un sacco di gente, o sabato scorso i funghi c’erano. Se ci sei appena stato tu, il bosco rende il 45%. Il sabato dopo il 75%, poi torna come prima."
+    "testo": "Tante auto vogliono dire due cose: o ci va sempre un sacco di gente, o sabato scorso i funghi c’erano. Se ci sei appena stat{o|a} tu, il bosco rende il 45%. Il sabato dopo il 75%, poi torna come prima."
   },
   "controlli": {
     "titolo": "Quanto rischi un controllo",
@@ -3205,11 +4466,11 @@ export const AIUTI = {
   },
   "taccuino": {
     "titolo": "Segni buoni e cattivi",
-    "testo": "Basta un segno cattivo per rovinare un fungo. Quest’anno i segni cattivi sono {segniCattivi}, e cambiano a ogni stagione. Dal sabato numero {cambioSegni}, col primo freddo, se ne aggiunge uno e quelli buoni sono da riscoprire."
+    "testo": "Basta un segno cattivo per rovinare un fungo. Quest’anno i segni cattivi sono {segniCattivi}, e cambiano a ogni stagione. Dal sabato numero {cambioSegni}, col primo freddo, se ne aggiunge uno e quelli buoni sono da riscoprire. Senza taccuino nello zaino li ripassi solo la domenica sera."
   },
   "commissione": {
     "titolo": "Come funziona la commissione",
-    "testo": "Ne hai una sola per tutta la stagione. Il conto si aggiorna ogni domenica sera. Se la manchi, perdi {repMancata} punti di reputazione."
+    "testo": "Ne hai una sola per tutta la stagione. Il conto si aggiorna ogni domenica sera. Due dipendono dal personaggio che hai scelto, la terza può capitare a tutti. Se la manchi, in paese se ne parla."
   },
   "grotto": {
     "titolo": "Chi sono questi",
@@ -3477,7 +4738,7 @@ export const TITOLI = [
   ],
   [
     1150,
-    "Re del porcino",
+    "{Re|Regina} del porcino",
     "Hai un posto segreto e tre persone che ti pedinano."
   ],
   [
@@ -3487,7 +4748,7 @@ export const TITOLI = [
   ],
   [
     500,
-    "Raccoglitore di russole",
+    "Raccogli{tore|trice} di russole",
     "L’importante è stare all’aria aperta. Così dicono."
   ],
   [

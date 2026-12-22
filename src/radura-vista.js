@@ -1,7 +1,8 @@
 // Il posto segreto: disegno e comandi. Le regole stanno in radura.js, numeri e testi in dati.js.
 import * as q from './radura.js';
 import { SPECIE, SEGNI, RADURA } from './dati.js';
-import { fungo, primoPiano, persona, guardia, auto } from './disegni.js';
+import { fungo, primoPiano, persona, guardia, figuraDi, macchinaSola } from './disegni.js';
+import { declina } from './chi.js';
 import { aiuto, dettagli } from './aiuti.js';
 import { num } from './formati.js';
 
@@ -13,13 +14,12 @@ export const segni = f => elenco(f.segni.map(s => SEGNI[s].nome));
 // ---- Disegni, 100 unità per casella ----
 const figura = dentro => `<svg class="figura" viewBox="-50 -108 100 116" aria-hidden="true">${dentro}</svg>`;
 const FIGURE = {
-  tu: figura(persona({ gerla: true, bastone: true })),
+  get tu() { return figura(figuraDi()); },
   renzo: figura(persona({ giacca: '#7b5aa6', ombra: '#5a3f7d', calze: '#2c2c40', testa: 'capelli', colore: '#5b4038', barba: '', gerla: true })),
   guardia: figura(guardia('#4f6b45', '#374d30', '#374d30')),
   pierina: figura(persona({ giacca: '#3f7a8c', ombra: '#2b5866', gonna: '#33415f', testa: 'foulard', colore: '#c23b2e', barba: '', mano: '<path d="M22-40H52L48-6H26Z" fill="#f08a24"/>' })),
 };
 const NASTRO = '<svg class="nastro" viewBox="0 0 48 40" aria-hidden="true"><path d="M24 16L4 4V30ZM24 16L44 4V30ZM20 18L12 38L22 32ZM28 18L36 38L26 32Z" fill="#c23b2e" stroke="#fff6e6" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/><circle cx="24" cy="17" r="6" fill="#8f2622"/></svg>';
-const AUTO = `<svg viewBox="-100 -90 200 110" aria-hidden="true">${auto()}</svg>`;
 // Un numero fisso per ogni casella: alberi e ciuffi d'erba cambiano forma ma non ballano
 const sorte = (x, y, n) => ((x * 73 + y * 151 + x * y * 31) % 97) % n;
 const ALBERI = [
@@ -53,7 +53,7 @@ function disegna(r) {
     if (c === 'A') s += pezzo('', x, y, `<svg viewBox="0 -10 100 110" aria-hidden="true"><ellipse cx="52" cy="93" rx="36" ry="7" opacity=".16"/>${ALBERI[sorte(x, y, 3)]}</svg>`, 'albero');
     if (c === 'S') s += pezzo('', x, y, `<svg viewBox="0 -10 100 110" aria-hidden="true"><ellipse cx="52" cy="86" rx="44" ry="8" opacity=".16"/>${SASSI[sorte(x, y, 2)]}</svg>`);
   }
-  s += pezzo('macchina', r.macchina.x, r.macchina.y, AUTO, 'macchina');
+  s += pezzo('macchina', r.macchina.x, r.macchina.y, macchinaSola(), 'macchina');
   r.funghi.forEach((f, i) => { s += pezzo('f' + i, f.x, f.y, `<div class="sagoma">${fungo(f.specie)}</div><div class="scoperto">${fungo(f.specie, f.segni)}</div>${f.nastro ? NASTRO : ''}`, 'fungo-radura'); });
   if (r.pierina) s += personaggio('pierina', r.pierina);
   return s + ['renzo', 'guardia', 'tu'].map(id => personaggio(id, { x: 0, y: 0 })).join('');
@@ -67,23 +67,23 @@ const regole = r => `<ul class="regole">
   ${r.umore === 'neutro' ? '' : `<li>${r.umore === 'amico' ? NASTRO : FIGURE.pierina}<p>${RADURA[r.umore].nota}</p></li>`}
   <li>${FIGURE.guardia}<p>Se con la mossa finisci sul giallo, la guardia ti ferma.</p></li>
   <li>${FIGURE.renzo}<p>Il Renzo va al fungo più vicino a lui.${RADURA.repRenzo && r.stagione ? ` Se fai più chili di lui, +${num(RADURA.repRenzo)} reputazione.` : ''}</p></li>
-  <li>${AUTO}<p>Torna alla macchina prima del buio, o perdi metà gerla.</p></li></ul>`;
+  <li>${macchinaSola()}<p>Torna alla macchina prima del buio, o perdi metà gerla.</p></li></ul>`;
 
 // Quanti funghi ti sei perso col buio
 export const lasciati = r => { const n = r.gerla.length - q.salvati(r).length; return n === 1 ? 'Un fungo è rimasto tra le felci. ' : n ? `${n} funghi sono rimasti tra le felci. ` : ''; };
 export const titoloFine = (r, kg) => r.fine === 'buio' ? 'Ti ha preso il buio' : !r.gerla.length ? 'Una bella passeggiata' : kg > r.renzo.kg ? 'Più del Renzo' : kg >= 1 ? 'Gerla dignitosa' : 'Il Renzo ride';
 
 // Apre la radura dentro radice. testo: la prima riga del racconto. spiega: mostra le regole prima di cominciare.
-// comandi: pulsanti in più. fine(r): cosa c'è nel cartello finale, { titolo, dentro, azioni }.
-export function apriRadura(radice, r, { testo, spiega = true, comandi = [], fine }) {
+// appunti: il taccuino c'è, altrimenti si va a memoria. comandi: pulsanti in più. fine(r): cosa c'è nel cartello finale, { titolo, dentro, azioni }.
+export function apriRadura(radice, r, { testo, spiega = true, appunti = true, comandi = [], fine }) {
   radice.innerHTML = `<section class="gioco-radura">
     <header class="testata"><h1>${RADURA.nome}</h1><dl class="conti"></dl>${aiuto('radura')}</header>
     <div class="campo" tabindex="0" role="application" aria-label="Radura, ${LARGO} caselle per ${ALTO}. Muoviti con le frecce, aspetta con la barra spaziatrice.">${disegna(r)}</div>
-    <div class="pannello"><p class="voce" role="status" aria-live="polite"></p><ul class="taccuino" aria-label="Taccuino dei segni"></ul>
+    <div class="pannello"><p class="voce" role="status" aria-live="polite"></p>${appunti ? '<ul class="taccuino" aria-label="Taccuino dei segni"></ul>' : ''}
       <div class="comandi">${['Aspetta un turno', ...comandi.map(c => c.testo)].map(t => `<button type="button" class="bottone chiaro">${t}</button>`).join('')}</div></div></section>`;
   scrollTo(0, 0);
   dettagli.radura = () => campo.isConnected ? regole(r) : '';
-  const $ = s => radice.querySelector(s), campo = $('.campo'), nodo = id => campo.querySelector(`[data-id=${id}]`), di = t => { $('.voce').textContent = t; };
+  const $ = s => radice.querySelector(s), campo = $('.campo'), nodo = id => campo.querySelector(`[data-id=${id}]`), di = t => { $('.voce').textContent = declina(t); };
   const ferma = () => { clearTimeout(orologio); orologio = null; meta = null; campo.querySelector('.meta')?.remove(); };
   let meta = null, orologio = null, fumetti = {}, giocata = false, letto = '';
 
@@ -92,7 +92,7 @@ export function apriRadura(radice, r, { testo, spiega = true, comandi = [], fine
     n.style.setProperty('--x', x); n.style.setProperty('--y', y); n.style.zIndex = y * 3 + (id === 'tu' ? 4 : 3);
     if (lato) n.classList.toggle('a-sinistra', lato < 0);
     n.classList.toggle('sul-bordo', y === 0);
-    f.textContent = fumetti[id] ?? ''; f.hidden = !fumetti[id];
+    f.textContent = declina(fumetti[id] ?? ''); f.hidden = !fumetti[id];
   }
   function aggiorna(prima) {
     const casa = q.passiAllaMacchina(r), g = q.guardiaIn(r), [poi] = q.prossimiPassi(r, 1);
@@ -111,7 +111,7 @@ export function apriRadura(radice, r, { testo, spiega = true, comandi = [], fine
     document.body.dataset.ora = r.passi > RADURA.passi * 0.47 ? 'giorno' : r.passi > 0 ? 'alba' : 'notte';
     $('.comandi button').disabled = !!r.fine;
     const ora = JSON.stringify(r.taccuino), peso = s => ({ cattivo: 0, buono: 2 }[r.taccuino[s]] ?? 1);
-    if (ora !== letto) $('.taccuino').innerHTML = Object.keys(SEGNI).sort((a, b) => peso(a) - peso(b)).map(s => `<li class="${r.taccuino[s] ?? ''}">${primoPiano(s)}<b aria-hidden="true">${{ cattivo: '✗', buono: '✓' }[r.taccuino[s]] ?? '?'}</b><span>${SEGNI[s].nome}: ${r.taccuino[s] ?? 'non lo conosci'}</span></li>`).join('');
+    if (appunti && ora !== letto) $('.taccuino').innerHTML = Object.keys(SEGNI).sort((a, b) => peso(a) - peso(b)).map(s => `<li class="${r.taccuino[s] ?? ''}">${primoPiano(s)}<b aria-hidden="true">${{ cattivo: '✗', buono: '✓' }[r.taccuino[s]] ?? '?'}</b><span>${SEGNI[s].nome}: ${r.taccuino[s] ?? 'non lo conosci'}</span></li>`).join('');
     letto = ora;
   }
   const accanto = f => Math.max(Math.abs(f.x - r.tu.x), Math.abs(f.y - r.tu.y)) <= 1;
@@ -144,7 +144,7 @@ export function apriRadura(radice, r, { testo, spiega = true, comandi = [], fine
   // Perché di lì non si passa
   function no(x, y) {
     if (q.pierinaIn(r, x, y)) { fumetti = { pierina: RADURA.battute.pierina }; aggiorna(); return di('La Pierina non si sposta. Ti tocca girarle intorno.'); }
-    di({ A: 'Un albero. Ti copre, ma non ti fa passare.', S: 'Un sasso. La guardia ci vede sopra.', '~': 'Acqua. Gli scarponi sono nuovi.' }[q.suolo(r, x, y)] ?? 'C’è già qualcuno.');
+    di({ A: 'Un albero. Ti copre, ma non ti fa passare.', S: 'Un sasso. La guardia ci vede sopra.', '~': 'Acqua. {Gli scarponi sono nuovi|Gli scarponi sono nuovi|Le calze sono bianche}.' }[q.suolo(r, x, y)] ?? 'C’è già qualcuno.');
   }
   // Verso la casella toccata, un passo alla volta. Ci si ferma quando succede qualcosa o quando si finirebbe sotto gli occhi della guardia.
   function cammina(primo) {
@@ -187,7 +187,7 @@ export function apriRadura(radice, r, { testo, spiega = true, comandi = [], fine
   radice.querySelectorAll('.comandi button').forEach((b, i) => b.addEventListener('click', () => { ferma(); if (i) comandi[i - 1].vai(); else if (giocata) turno(0, 0); }));
 
   function cartello({ titolo, dentro, azioni }) {
-    campo.insertAdjacentHTML('beforeend', `<div class="cartello"><h2 tabindex="-1">${titolo}</h2>${dentro}<div class="scelte">${azioni.map(a => `<button type="button" class="bottone${a.principale ? '' : ' chiaro'}">${a.testo}</button>`).join('')}</div></div>`);
+    campo.insertAdjacentHTML('beforeend', declina(`<div class="cartello"><h2 tabindex="-1">${titolo}</h2>${dentro}<div class="scelte">${azioni.map(a => `<button type="button" class="bottone${a.principale ? '' : ' chiaro'}">${a.testo}</button>`).join('')}</div></div>`));
     const c = campo.querySelector('.cartello');
     c.querySelectorAll('.scelte button').forEach((b, i) => b.addEventListener('click', () => azioni[i].vai(c)));
     c.querySelector('h2').focus({ preventScroll: true });

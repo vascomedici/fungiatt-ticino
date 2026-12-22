@@ -1,12 +1,13 @@
-import { VALLI, PAESI, CONTROLLO, MOSSE, INFRAZIONI, DOMENICA, INTOSSICAZIONI, CAMBIO, COMMISSIONI, GADGET, SPECIE, SEGNI, PERSONAGGI, IMPREVISTI, FONTI, LUOGHI, PARAMETRI, RADURA } from './dati.js';
+import { GIOCATORI, VALLI, PAESI, CONTROLLO, MOSSE, INFRAZIONI, DOMENICA, INTOSSICAZIONI, CAMBIO, COMMISSIONI, GADGET, SPECIE, SEGNI, PERSONAGGI, IMPREVISTI, FONTI, LUOGHI, PARAMETRI, RADURA, QUIZ, MEMORIA } from './dati.js';
 import * as g from './gioco.js';
 import { rivali, classificaGrotto } from './simula.js';
-import { leggiRecord, registra, salvaRecord, serie } from './record.js';
+import { leggiRecord, registra, salvaRecord, serie, eSfida, ricordaDomande } from './record.js';
 import { scena, cartina, posizione, icona, fungo, primoPiano } from './disegni.js';
 import { aperta, umore, entra, esci } from './radura.js';
 import { apriRadura, titoloFine, lasciati } from './radura-vista.js';
 import { aiuto, dettagli, chiudi } from './aiuti.js';
 import { num, orario, riempi } from './formati.js';
+import { io, SESSI, impersona, declina } from './chi.js';
 
 const radice = document.getElementById('gioco');
 let p, scelta, avversari, scheda;
@@ -19,7 +20,7 @@ const data = (t, opzioni) => p.stagione.sabati[t].data.toLocaleDateString('it-CH
 function mostra(html, { ora } = {}) {
   if (ora) document.body.dataset.ora = ora;
   chiudi();
-  radice.innerHTML = html;
+  radice.innerHTML = declina(html);
   scrollTo(0, 0);
   radice.querySelector('h1, h2')?.focus();
 }
@@ -52,18 +53,46 @@ const AVVERTENZA = 'È un gioco: multe e probabilità sono inventate e le regole
 
 function copertina() {
   const oggi = new Date().toLocaleDateString('sv'), r = leggiRecord(), giorni = serie(r.sfide, oggi); // AAAA-MM-GG
-  mostra(`<section class="copertina"><div class="paesaggio">${scena('home')}<h1 tabindex="-1">Fungiatt<br>Ticino</h1>
+  mostra(`<section class="copertina"><div class="paesaggio">${scena('copertina')}<h1 tabindex="-1">Fungiatt<br>Ticino</h1>
     <p class="motto">Quattro sabati, una gerla<br>e nessuna vergogna.</p>
     <div class="inizio"><button type="button" class="bottone">Sfida del giorno</button><button type="button" class="bottone chiaro">Partita libera</button></div>
     ${r.record === null ? '' : `<p class="primati">Record: ${r.record.toLocaleString('it-CH')} punti.${giorni > 1 ? ` Serie: ${giorni} giorni.` : ''}${oggi in r.sfide ? ` Sfida di oggi: ${r.sfide[oggi].toLocaleString('it-CH')}.` : ''}</p>`}</div>
     <p class="avvertenza">Nella sfida del giorno la stagione è uguale per tutti. ${AVVERTENZA}</p></section>`, { ora: 'alba' });
   const [sfida, libera] = radice.querySelectorAll('.inizio button');
-  sfida.addEventListener('click', () => inizia(oggi));
-  libera.addEventListener('click', () => inizia(Math.random().toString(36).slice(2)));
+  sfida.addEventListener('click', () => chiVa(oggi));
+  libera.addEventListener('click', () => chiVa(Math.random().toString(36).slice(2)));
+}
+
+// ---- Chi va a funghi ----
+// Tre manifesti, ognuno con la luce della sua ora di partenza. Il sesso cambia disegni e testi, non i punti.
+const LUCE = { ticinese: 'alba', frontaliere: 'notte', svizzero: 'giorno' };
+const pregi = o => `${o.budget === undefined ? '' : chip([o.budget > PARAMETRI.budget, `Parte con ${o.budget} franchi, non ${PARAMETRI.budget}`])}${Object.entries(o.effetti).map(([k, v]) => chip(g.EFFETTI[k].dice(v))).join('')}`;
+function chiVa(seme) {
+  const r = leggiRecord(), ultimo = r.chi.tipo in GIOCATORI ? r.chi.tipo : null;
+  impersona(r.chi);
+  mostra(`<section class="chi-va"><header><h2 tabindex="-1">Chi va a funghi?</h2>
+    <fieldset class="sesso"><legend class="solo-voce">Maschio o femmina</legend>${Object.entries(SESSI).map(([k, nome]) => `<label><input type="radio" name="sesso" value="${k}"${k === io.sesso ? ' checked' : ''}><span>${nome}</span></label>`).join('')}</fieldset></header>
+    <ul class="manifesti"></ul></section>`, { ora: 'giorno' });
+  const lista = radice.querySelector('.manifesti');
+  const disegna = () => {
+    lista.innerHTML = declina(Object.entries(GIOCATORI).map(([tipo, o]) => `<li class="manifesto" data-chi="${tipo}"><div class="quadro" data-ora="${LUCE[tipo]}">${scena('manifesto', { chi: { tipo, sesso: io.sesso } })}</div>
+      <div class="fascia"><h3>${o.nome}</h3><p>${o.testo}</p><ul class="effetti">${pregi(o)}</ul>
+      <p class="nota">${tipo in r.primati ? `Record: ${r.primati[tipo].toLocaleString('it-CH')} punti.${tipo === ultimo ? ' È la tua ultima scelta.' : ''}` : ''}</p>
+      <button type="button" class="bottone">${o.parti}</button></div></li>`).join(''));
+    lista.querySelectorAll('.bottone').forEach(b => b.addEventListener('click', () => {
+      impersona({ tipo: b.closest('li').dataset.chi });
+      salvaRecord({ ...r, chi: { ...io } });
+      inizia(seme);
+    }));
+  };
+  disegna();
+  radice.querySelector('.sesso').addEventListener('change', e => { impersona({ sesso: e.target.value }); disegna(); });
+  // sul telefono i manifesti scorrono di lato: si parte da quello dell'ultima volta
+  if (ultimo) lista.scrollLeft = lista.querySelector(`[data-chi=${ultimo}]`).offsetLeft - lista.offsetLeft - (lista.clientWidth - lista.firstElementChild.offsetWidth) / 2;
 }
 
 function inizia(seme) {
-  p = g.nuovaPartita(seme);
+  p = g.nuovaPartita(seme, '', io.tipo);
   avversari = rivali(seme);
   scelta = { valle: 'leventina', ora: 'alba', patentino: false };
   scheda = 'valle';
@@ -79,13 +108,13 @@ function incarico() {
     testo: 'In paese si è sparsa la voce che vai a funghi, e tutti hanno bisogno di qualcosa. Puoi accontentarne uno solo.',
     azioni: p.stagione.commissioni.map(id => {
       const c = COMMISSIONI.find(x => x.id === id);
-      return { testo: c.nome, nota: `${richiesta(c)} <b>${premio(c.premio)}.</b>`, vai: () => { g.accetta(p, id); bottega(); } };
+      return { testo: c.nome, nota: `${richiesta(c)} <b>${premio(c.premio)}.</b>`, vai: () => { g.accetta(p, id); primiSegni(); } };
     }),
   });
 }
 function statoCommissione() {
   const c = p.commissione, fatto = g.avanzamento(p), resta = (c.entro ?? g.SABATI) - p.diario.length;
-  if (c.esito) return `<p class="${c.esito === 'compiuta' ? 'bene' : 'male'}"><b>${c.nome}: ${c.esito}.</b> ${c.esito === 'compiuta' ? c.grazie : `In paese se ne parla: −${PARAMETRI.repMancata} reputazione.`}</p>`;
+  if (c.esito) return `<p class="${c.esito === 'compiuta' ? 'bene' : 'male'}"><b>${c.nome}: ${c.esito}.</b> ${c.esito === 'compiuta' ? c.grazie : `In paese se ne parla: ${segno(c.persa)} reputazione.`}</p>`;
   return `<p><b>${c.nome}.</b> ${richiesta(c)}</p><div class="avanza" style="--fatto:${Math.min(100, fatto / c.quanto * 100).toFixed(0)}%"><i></i></div>
     <p class="nota">${num(fatto)} di ${num(c.quanto)} ${g.TRAGUARDI[c.tipo].unita}. ${resta === 1 ? 'Ultimo sabato utile.' : `Ti restano ${resta} sabati.`} Premio: ${premio(c.premio)}.</p>`;
 }
@@ -95,12 +124,26 @@ function taccuino() {
   return `<ul class="taccuino">${Object.keys(SEGNI).sort((a, b) => ordine.indexOf(di(a)) - ordine.indexOf(di(b))).map(id =>
     `<li class="${di(id)}" title="${SEGNI[id].nome}: ${GIUDIZI[di(id)][1]}">${primoPiano(id)}<b aria-hidden="true">${GIUDIZI[di(id)][0]}</b><span>${SEGNI[id].nome}<i>: ${GIUDIZI[di(id)][1]}</i></span></li>`).join('')}</ul>`;
 }
-const scoperti = segni => segni.length ? `<ul class="effetti">${segni.map(s => chip([p.taccuino[s] === 'buono', `${GIUDIZI[p.taccuino[s]][0]} ${SEGNI[s].nome}: segno ${GIUDIZI[p.taccuino[s]][1]}`])).join('')}</ul>` : '';
+// Il taccuino si compra. A casa lo apri quando vuoi, nel bosco solo se è nello zaino. Senza, i segni si vedono la domenica sera e poi si va a memoria.
+const taccuinoACasa = () => p.gadget.some(id => GADGET[id].effetti.appunti);
+const ripasso = (testo = MEMORIA.sera) => {
+  const noti = Object.keys(SEGNI).filter(s => p.taccuino[s]).sort((a, b) => (p.taccuino[b] === 'cattivo') - (p.taccuino[a] === 'cattivo'));
+  return noti.length && !taccuinoACasa() ? `${testo ? `<h3 class="domanda">Ripasso dei segni ${aiuto('taccuino')}</h3><p>${testo}</p>` : ''}<ul class="ripasso">${noti.map(ingrandito).join('')}</ul>` : '';
+};
+const ingrandito = s => `<li class="${p.taccuino[s]}">${primoPiano(s)}<span><b aria-hidden="true">${GIUDIZI[p.taccuino[s]][0]}</b> ${SEGNI[s].nome}<i class="solo-voce">: segno ${GIUDIZI[p.taccuino[s]][1]}</i></span></li>`;
+// Prima di partire: i segni che si sanno già dall'inizio
+function primiSegni() {
+  if (!Object.keys(p.taccuino).length) return bottega();
+  affiche({ classe: 'una-colonna', ora: 'giorno', immagine: 'dubbi', titolo: MEMORIA.titolo, testo: MEMORIA.testo, extra: ripasso(''), azioni: [{ testo: 'In bottega', principale: true, vai: bottega }] });
+}
+const chipSegno = s => chip([p.taccuino[s] === 'buono', `${GIUDIZI[p.taccuino[s]][0]} ${SEGNI[s].nome}: segno ${GIUDIZI[p.taccuino[s]][1]}`]);
+const scoperti = segni => segni.length ? `<ul class="effetti">${segni.map(chipSegno).join('')}</ul>` : '';
 const conosciuti = () => Object.keys(p.storie).filter(chi => p.storie[chi].legame);
 // Cosa ti porti dietro questo sabato, oltre allo zaino
 function vantaggi() {
   const righe = [[null, p.oggi], ...conosciuti().map(chi => [PERSONAGGI[chi], PERSONAGGI[chi][g.tono(p, chi)].effetti ?? {}, PERSONAGGI[chi][g.tono(p, chi)].nota])].filter(([chi, e]) => chi || Object.keys(e).length);
-  return righe.length ? `<ul class="legami">${righe.map(([chi, e, nota]) => `<li><p><b>${chi ? `${chi.nome}.` : 'Grazie alla domenica.'}</b> ${nota ?? ''}</p><ul class="effetti">${Object.entries(e).map(([k, v]) => chip(g.EFFETTI[k].dice(v))).join('')}</ul></li>`).join('')}</ul>` : '';
+  const { nome, effetti: suoi } = GIOCATORI[p.giocatore];
+  return `<ul class="legami"><li><p><b>${nome}.</b></p><ul class="effetti">${Object.entries(suoi).map(([k, v]) => chip(g.EFFETTI[k].dice(v))).join('')}</ul></li>${righe.map(([chi, e, nota]) => `<li><p><b>${chi ? `${chi.nome}.` : 'Dalla settimana scorsa.'}</b> ${nota ?? ''}</p><ul class="effetti">${Object.entries(e).map(([k, v]) => chip(g.EFFETTI[k].dice(v))).join('')}</ul></li>`).join('')}</ul>`;
 }
 
 // ---- Bottega ----
@@ -137,12 +180,13 @@ function sabato() {
     return affiche({
       immagine: 'ospedale', titolo: 'Sabato in corsia',
       testo: 'Il risotto era buonissimo. I funghi, meno. Mentre gli altri sono nel bosco, tu prendi i medicamenti e guardi una flebo. Nella vita vera, al primo dubbio chiama Tox Info Suisse: 145.',
+      extra: p.turno + 1 < g.SABATI ? ripasso() : '',
       azioni: [{ testo: 'Dimettiti', principale: true, vai: () => g.saltaSabato(p) ? sabato() : finale() }],
     });
   }
   if (p.cambio) {
     p.cambio = false;
-    return affiche({ immagine: 'niente', titolo: CAMBIO.titolo, testo: CAMBIO.testo, extra: taccuino(), azioni: [{ testo: 'Alla cartina', principale: true, vai: sabato }] });
+    return affiche({ immagine: 'niente', titolo: CAMBIO.titolo, testo: CAMBIO.testo, extra: taccuinoACasa() ? taccuino() : '', azioni: [{ testo: 'Alla cartina', principale: true, vai: sabato }] });
   }
   const s = p.stagione.sabati[p.turno], segreto = aperta(p);
   if (segreto && p.avvisato !== p.turno) {
@@ -161,7 +205,7 @@ function sabato() {
     <details class="legenda"${matchMedia('(max-width: 900px), (max-height: 500px)').matches ? '' : ' open'}><summary>Legenda</summary><p><span><i style="background:var(--rosso)"></i>Ticino</span><span><i style="background:var(--giallo)"></i>Grigioni italiano</span><span><i style="background:var(--verde);border-radius:2px"></i>Oltre confine</span>${p.dritte.length ? '<span>★ dritta affidabile</span>' : ''}<span>Nuvola: ha piovuto in settimana</span><span>Cerchio giallo: succede qualcosa</span></p></details></div>
     <div class="schede" role="group" aria-label="Prima di partire">${Object.entries({ valle: 'Valle', voci: 'Voci', zaino: 'Zaino', appunti: 'Appunti', ...(p.turno && { grotto: 'Grotto' }) }).map(([id, nome]) => `<button type="button" data-apri="${id}">${nome}</button>`).join('')}</div>
     <div class="sotto"><div class="voci"></div><div class="zaino"><h3>Nello zaino ${aiuto('zaino')}</h3>${posti()}<button type="button">Apri la bottega</button>${vantaggi()}</div>
-    <div class="incarico"><h3>Commissione ${aiuto('commissione')}</h3>${statoCommissione()}</div><div class="appunti"><h3>Taccuino dei segni ${aiuto('taccuino')}</h3>${taccuino()}</div>
+    <div class="incarico"><h3>Commissione ${aiuto('commissione')}</h3>${statoCommissione()}</div><div class="appunti"><h3>Taccuino dei segni ${aiuto('taccuino')}</h3>${taccuinoACasa() ? taccuino() : `<p>${MEMORIA.cartina}</p>`}</div>
     ${p.turno ? `<div class="grotto"><h3>Classifica del grotto ${aiuto('grotto')}</h3>${grotto()}</div>` : ''}</div><form class="bollettino"></form></section>`, { ora: scelta.ora });
   radice.querySelector('.zaino > button').addEventListener('click', bottega);
   radice.querySelectorAll('[data-apri]').forEach(b => b.addEventListener('click', () => {
@@ -204,16 +248,16 @@ function bollettino() {
   const { valle, ora } = scelta, v = VALLI[valle], s = p.stagione.sabati[p.turno], paese = PAESI[v.paese];
   const estero = v.paese === 'IT', patentino = estero && scelta.patentino, [scorsa, questa] = s.pioggia[valle], evento = g.eventoIn(p, valle);
   radice.querySelectorAll('.pin').forEach(b => b.setAttribute('aria-pressed', b.dataset.valle === (scelta.segreto ? 'segreto' : valle)));
-  radice.querySelector('.voci').innerHTML = `<h3>Voci di paese ${aiuto('voci')}</h3><ul><li>${s.luna}</li>${s.voci.map(voce).join('')}</ul>`;
+  radice.querySelector('.voci').innerHTML = declina(`<h3>Voci di paese ${aiuto('voci')}</h3><ul><li>${s.luna}</li>${s.voci.map(voce).join('')}</ul>`);
   if (scelta.segreto) {
     const come = RADURA[umore(p)];
-    radice.querySelector('.bollettino').innerHTML = `<div class="valle"><p class="data">${data(p.turno, { weekday: 'long', day: 'numeric', month: 'long' })}, solo oggi</p>
+    radice.querySelector('.bollettino').innerHTML = declina(`<div class="valle"><p class="data">${data(p.turno, { weekday: 'long', day: 'numeric', month: 'long' })}, solo oggi</p>
       <h2 tabindex="-1" aria-live="polite">${RADURA.nome}</h2><p class="motto">${RADURA.motto}</p><p class="regola">${RADURA.regola} ${aiuto('radura')}</p><p class="dal-vivo">${come.nota}</p></div>
-      <div class="parti"><p class="in-breve">Meteo, ora e zaino qui non contano.</p><button class="bottone">Vai al posto segreto</button></div>`;
+      <div class="parti"><p class="in-breve">Meteo, ora e zaino qui non contano.</p><button class="bottone">Vai al posto segreto</button></div>`);
     return;
   }
   const arrivo = id => { const h = g.arrivo(p, valle, id, patentino); return `arrivi alle ${orario(h)}${g.alBuio(p, h) ? ', al buio' : ''}`; };
-  radice.querySelector('.bollettino').innerHTML = `<div class="valle">
+  radice.querySelector('.bollettino').innerHTML = declina(`<div class="valle">
     <p class="data">${data(p.turno, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
     <h2 tabindex="-1" aria-live="polite">${v.nome}</h2><p class="motto">${v.motto}</p>
     ${evento ? `<div class="evento">${icona(evento.id)}<div><h3>${evento.nome}</h3><p>${evento.testo}</p><ul class="effetti">${Object.entries(evento.effetti).map(([k, x]) => chip(g.EFFETTI_EVENTO[k].dice(x))).join('')}</ul></div></div>` : ''}
@@ -223,13 +267,13 @@ function bollettino() {
       <div><dt>Nel bosco ${aiuto('gradi')}</dt><dd>${s.gradi[valle]} °C, favonio ${s.favonio ? 'forte: asciuga tutto' : 'assente'}</dd></div>
       ${g.effetto(p, 'umidita') ? `<div><dt>${nomeGadget('umidita')}</dt><dd>${Math.round(g.abbondanza(p.stagione, p.turno, valle).acqua * 100)}% dell’umidità ideale</dd></div>` : ''}
       <div><dt>Quota e piante</dt><dd>${v.quota} m, ${v.bosco}</dd></div>
-      <div><dt>Sabato scorso ${aiuto('posteggio')}</dt><dd>${s.auto[valle] > 0 ? s.auto[valle] : 'Nessuna'} auto al posteggio${p.turno - p.battuto[valle] <= 2 ? '. Ci sei stato da poco: il bosco deve riprendersi' : ''}</dd></div>
+      <div><dt>Sabato scorso ${aiuto('posteggio')}</dt><dd>${s.auto[valle] > 0 ? s.auto[valle] : 'Nessuna'} auto al posteggio${p.turno - p.battuto[valle] <= 2 ? '. Ci sei stat{o|a} da poco: il bosco deve riprendersi' : ''}</dd></div>
     </dl></div><div class="parti">
     <fieldset class="ore"><legend>A che ora parti da Bellinzona? ${aiuto('ora')}</legend>${Object.entries(ORE).map(([id, nome]) =>
       `<label><input type="radio" name="ora" value="${id}"${id === ora ? ' checked' : ''}><b>${orario(g.PARTENZE[id])}</b> <span>${nome}</span><small>${arrivo(id)}</small></label>`).join('')}
-    ${estero ? `<label><input type="checkbox" name="patentino"${patentino ? ' checked' : ''}> Fai il patentino<small>${PARAMETRI.costoPatentino} franchi, ${PARAMETRI.orePatentino} ore: vuole lo SPID</small></label>` : ''}</fieldset>
+    ${estero && g.effetto(p, 'patentino') ? '<label><input type="checkbox" checked disabled> Hai il patentino<small>Fatto in primavera, valido fino a dicembre</small></label>' : estero ? `<label><input type="checkbox" name="patentino"${patentino ? ' checked' : ''}> Fai il patentino<small>${PARAMETRI.costoPatentino} franchi, ${PARAMETRI.orePatentino} ore: vuole lo SPID</small></label>` : ''}</fieldset>
     <p class="in-breve">${ORE[ora]}: ${arrivo(ora)}. ${aiuto('ora')}</p>
-    <button class="bottone">Parti per ${v.nome}</button></div>`;
+    <button class="bottone">Parti per ${v.nome}</button></div>`);
 }
 
 // Sotto alla spiegazione dell'ora, il conto per la valle scelta
@@ -248,9 +292,9 @@ function postoSegreto() {
   scelta.segreto = false;
   const come = RADURA[umore(p)], r = entra(p);
   apriRadura(radice, r, {
-    testo: come.nota,
+    testo: come.nota, appunti: taccuinoACasa(),
     fine: () => {
-      const e = esci(p, r), n = p.uscita.gerla.filter(f => g.nonNoti(p, f)).length;
+      const e = esci(p, r), n = taccuinoACasa() ? p.uscita.gerla.filter(f => g.nonNoti(p, f)).length : 0;
       return {
         titolo: titoloFine(r, e.kg),
         dentro: `<p class="peso">${num(e.kg)}<small> kg</small></p><p>${lasciati(r)}Il Renzo ne ha ${num(e.renzo)}. ${n ? `${n === 1 ? 'Un fungo ha un segno' : `${n} funghi hanno segni`} che non conosci: ci pensi domenica.` : ''}</p>${effetti({ rep: e.meglio ? RADURA.repRenzo : 0 })}
@@ -264,9 +308,48 @@ function postoSegreto() {
 function partenza() {
   scheda = 'valle';
   g.parti(p, { ...scelta, patentino: VALLI[scelta.valle].paese === 'IT' && scelta.patentino });
+  if (g.quizOra(p, 'strada')) quiz(perStrada); else perStrada();
+}
+// dopoQuiz: il racconto da cui si riparte, se per strada c'è stato il quiz
+function perStrada(dopoQuiz) {
   const i = g.imprevistoOra(p, 'strada'), { evento: e } = p.uscita;
-  if (i) imprevisto(i, bosco);
-  else bosco({ immagine: 'raccolto', titolo: e ? e.nome : 'Si entra nel bosco', testo: e ? `${e.testo} Poi, finalmente, il bosco.` : 'Posteggio, scarponi, silenzio. Da che parte cominci?' });
+  if (i && dopoQuiz) affiche({ ...dopoQuiz, azioni: [{ testo: 'Avanti', principale: true, vai: () => imprevisto(i, bosco) }] });
+  else if (i) imprevisto(i, bosco);
+  else bosco(dopoQuiz ?? { immagine: 'raccolto', titolo: e ? e.nome : 'Si entra nel bosco', testo: e ? `${e.testo} Poi, finalmente, il bosco.` : 'Posteggio, {scarponi|scarponi|ciabatte}, silenzio. Da che parte cominci?' });
+}
+
+// ---- Il quiz ----
+// Tre domande in fila, una volta a stagione. La scusa per farle dipende dalla valle. poi: riceve il racconto con cui si riparte.
+const SU_TRE = ['Nessuna su tre', 'Una su tre', 'Due su tre', 'Tre su tre'];
+function quiz(poi) {
+  const r = leggiRecord(), { valle, momento, domande } = g.apriQuiz(p, eSfida(p.seme) ? [] : r.viste), i = QUIZ.incontri[valle], vinte = [], buonNome = rep => rep ? chip([rep > 0, `${segno(rep)} reputazione`]) : '';
+  let rep = 0;
+  const finita = momento === 'ritorno' && p.turno + 1 >= g.SABATI; // l'ultimo sabato non c'è una prossima uscita
+  salvaRecord(ricordaDomande(r, domande.map(d => d.id)));
+  const domanda = n => {
+    const d = domande[n];
+    affiche({ classe: 'quiz', immagine: 'chiede_' + d.chi, titolo: i.passaggi[n], testo: d.testo, azioni: d.risposte.map(x => ({ testo: x, vai: () => risposta(n, x) })) });
+  };
+  const risposta = (n, x) => {
+    const d = domande[n], e = g.rispondi(p, n, x), dono = QUIZ.dritte[d.chi][momento];
+    const dritte = [...Object.entries(e.effetti).map(([k, v]) => g.EFFETTI[k].dice(v)), e.dritta && [true, 'Una valle sicura, segnata sulla cartina']].filter(Boolean).map(chip).join(''), chips = dritte + buonNome(e.rep);
+    vinte.push(dritte, ...e.scoperti.map(chipSegno));
+    rep += e.rep;
+    affiche({
+      classe: 'quiz esito', immagine: 'chiede_' + d.chi, titolo: `${e.giusta ? 'Giusto' : 'No'}: ${d.giusta}`, testo: d.spiegazione,
+      extra: e.giusta ? `<p><b>${PERSONAGGI[d.chi].nome.split(',')[0]}.</b> ${!e.doppione ? dono.testo : finita ? QUIZ.finita : QUIZ.doppione}</p>${e.scoperti.length ? `<ul class="ripasso">${e.scoperti.map(ingrandito).join('')}</ul>` : ''}${chips && `<ul class="effetti">${chips}</ul>`}` : `<p class="nota">Hai detto: ${x}.</p>`,
+      azioni: [{ testo: n + 1 < domande.length ? 'Prossima domanda' : 'Com’è andata?', principale: true, vai: n + 1 < domande.length ? () => domanda(n + 1) : fine }],
+    });
+  };
+  const fine = () => {
+    const { giuste } = p.serata;
+    poi({ immagine: i.scena, titolo: SU_TRE[giuste], testo: giuste > 1 ? i.bene : i.male, extra: giuste ? `<p><b>Ti porti via:</b></p><ul class="effetti">${vinte.join('')}${buonNome(rep)}</ul>` : '' });
+  };
+  affiche({
+    immagine: i.scena, titolo: i.titolo, testo: i.testo,
+    extra: `<ul class="effetti">${[[true, finita ? 'Ogni risposta giusta fa bene alla reputazione' : `Ogni risposta giusta è una dritta per ${momento === 'strada' ? 'oggi' : 'la prossima uscita'}`], QUIZ.repTre && [true, `Tre su tre: ${segno(QUIZ.repTre)} reputazione`]].filter(Boolean).map(chip).join('')}<li>Sbagliare non costa niente</li></ul>`,
+    azioni: [{ testo: 'Sentiamo le domande', principale: true, vai: () => domanda(0) }],
+  });
 }
 
 // dopo: riceve il racconto dell'esito e decide come si continua
@@ -319,13 +402,13 @@ function bosco({ immagine, titolo, testo, extra = '' }, saltaAvviso) {
   const avviso = u.finito || !u.tappe || saltaAvviso ? null : g.imprevistoOra(p, 'bosco');
   const vie = u.finito || avviso ? [] : g.proposte(p).map(id => {
     const l = LUOGHI[id], r = Math.round(g.rischioTappa(p, id) * 100);
-    return { testo: l.nome, nota: `${l.indizio}${id === ugo ? ` <b>${nomeGadget('fiuto').split(',')[0]} tira di qua.</b>` : ''}${serve(id)}`, rischio: r, vai: poi(() => passo(id)) };
+    return { testo: l.nome, nota: `${l.indizio}${id === ugo ? ` <b>${g.conEffetto(p, 'fiuto') ? `${nomeGadget('fiuto').split(',')[0]} tira` : 'La dritta dice'} di qua.</b>` : ''}${serve(id)}`, rischio: r, vai: poi(() => passo(id)) };
   });
   affiche({
     classe: 'tappa', immagine, titolo, testo, cupo: Math.min(1, u.tappe / PARAMETRI.tappeMassime),
     prato: quanti ? `<div class="prato" role="group" aria-label="Funghi trovati">${u.prato.map(carta).join('')}</div>` : '',
-    extra: `${quanti ? `<p class="istruzione">${p.turno || u.tappe > 1 ? 'Tocca quelli da lasciare lì.' : 'Sono già nella gerla. Guardali bene e tocca quelli che vuoi lasciare lì: quelli con un segno cattivo fanno male.'} ${aiuto('taccuino')}</p>${taccuino()}` : ''}${extra}<div class="peso-gerla"></div>${terreno()}<h3 class="domanda${vie.length ? ' ovvia' : ''}">${avviso ? 'Qualcosa si muove.' : u.finito ? 'Si è fatto tardi: basta così.' : u.tappe ? 'Ancora una tappa?' : 'Da dove cominci?'}</h3>`,
-    azioni: avviso ? [{ testo: 'Fermo. Che cos’è?', principale: true, vai: poi(() => imprevisto(avviso, r => bosco(r, true))) }] : [...vie, u.tappe && { testo: 'Torna alla macchina', principale: true, vai: poi(raccolto) }].filter(Boolean),
+    extra: `${quanti ? `<p class="istruzione">${p.turno || u.tappe > 1 ? 'Tocca quelli da lasciare lì.' : 'Sono già nella gerla. Guardali bene e tocca quelli che vuoi lasciare lì: quelli con un segno cattivo fanno male.'}${g.effetto(p, 'appunti') ? '' : ` ${MEMORIA.bosco}`} ${aiuto('taccuino')}</p>${g.effetto(p, 'appunti') ? taccuino() : ''}` : ''}${extra}<div class="peso-gerla"></div>${terreno()}<h3 class="domanda${vie.length ? ' ovvia' : ''}">${avviso ? 'Qualcosa si muove.' : u.finito ? 'Si è fatto tardi: basta così.' : u.tappe ? 'Ancora una tappa?' : 'Da dove cominci?'}</h3>`,
+    azioni: avviso ? [{ testo: 'Ferm{o|a}. Che cos’è?', principale: true, vai: poi(() => imprevisto(avviso, r => bosco(r, true))) }] : [...vie, u.tappe && { testo: 'Torna alla macchina', principale: true, vai: poi(raccolto) }].filter(Boolean),
   });
   const pesa = () => { radice.querySelector('.peso-gerla').innerHTML = pannello(presi().reduce((s, i) => s + u.prato[i].kg, 0)); };
   radice.querySelectorAll('.prato button').forEach(b => b.addEventListener('click', () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); pesa(); }));
@@ -354,6 +437,7 @@ function passo(id) {
 }
 
 function ritorno() {
+  if (g.quizOra(p, 'ritorno')) return quiz(r => affiche({ ...r, azioni: [{ testo: 'Torna a casa', principale: true, vai: aCasa }] }));
   const i = g.imprevistoOra(p, 'ritorno');
   if (i) imprevisto(i, r => affiche({ ...r, azioni: [{ testo: 'Torna a casa', principale: true, vai: aCasa }] })); else aCasa();
 }
@@ -370,7 +454,7 @@ function perche({ bosco: b, concorrenza: c, buio }) {
     b.gradi > 18 ? `${b.gradi} °C: troppo caldo, i porcini sono al lido.` : b.gradi < 10 ? `${b.gradi} °C: troppo freddo, spuntano solo i ghiaccioli.` : `${b.gradi} °C: temperatura da porcini.`,
     c < 0.12 ? 'Nel bosco non c’era anima viva.' : c < 0.3 ? 'Qualcuno era già passato.' : 'Posteggio pieno, bosco vuoto.',
     buio && 'Era buio: metà erano pigne.',
-    b.riposo < 1 && 'Ci eri appena stato: il bosco va lasciato riposare.',
+    b.riposo < 1 && 'Ci eri appena stat{o|a}: il bosco va lasciato riposare.',
   ].filter(Boolean).map(t => `<li>${t}</li>`).join('');
 }
 
@@ -385,7 +469,7 @@ function raccolto() {
     titolo: kg < 0.8 ? 'Magra figura' : troppi ? 'La gerla scoppia' : 'Bel cestino',
     extra: `<p class="peso">${u.pesato || !u.kg ? num(u.kg) : kg ? `<small>circa </small>${num(kg)}` : `<small>meno di </small>${num(0.5)}`}<small> kg</small></p>
       ${u.pesato ? '' : '<p>Pesati a occhio. Il controllore, invece, ha la bilancia.</p>'}
-      <ul class="perche">${perche(u)}<li>${resta > 0.5 ? `Nel bosco ne restavano ancora circa ${num(resta)} kg. Per dire.` : 'Nel bosco non restava quasi più niente: ti sei fermato al momento giusto.'}</li></ul>`,
+      <ul class="perche">${perche(u)}<li>${resta > 0.5 ? `Nel bosco ne restavano ancora circa ${num(resta)} kg. Per dire.` : 'Nel bosco non restava quasi più niente: ti sei fermat{o|a} al momento giusto.'}</li></ul>`,
     azioni: troppi ? [
       { testo: u.pesato ? `Tieni ${limite} kg e lascia il resto` : `Lascia giù qualcosa, fino a circa ${limite} kg`, nota: u.pesato ? 'Legale, elegante, doloroso.' : 'Sempre a occhio: di solito basta.', vai: () => { g.lasciaEccesso(p); avanti(); } },
       { testo: 'Porta via tutto', nota: u.pesato ? `Sei ${num(u.kg - limite)} kg sopra il limite. Chi vuoi che controlli?` : `Il limite è ${limite} kg. Magari sei in regola. Magari.`, vai: avanti },
@@ -406,9 +490,9 @@ function controllo() {
   };
   affiche({
     immagine, titolo: c.titolo, testo: c.testo,
-    extra: `<p>Hai sulla coscienza: ${colpe.map(k => INFRAZIONI[k].testo + (k === 'peso' ? ` (${num(u.kg)} kg su ${PAESI[u.paese].limite})` : '')).join(', ')}.${p.verbali ? ' E sei recidivo: la multa sale.' : ''}</p>`,
+    extra: `<p>Hai sulla coscienza: ${colpe.map(k => INFRAZIONI[k].testo + (k === 'peso' ? ` (${num(u.kg)} kg su ${PAESI[u.paese].limite})` : '')).join(', ')}.${p.verbali ? ' E sei recidiv{o|a}: la multa sale.' : ''}</p>`,
     azioni: Object.entries(mosse).map(([nome, m]) => ({
-      testo: m.testo, nota: `${nome === 'dichiara' ? '' : `Riesce ${percento(g.riuscita(p, nome))}. `}${riempi(m.nota)}`,
+      testo: m.testo, nota: nome === 'dichiara' ? riempi(m.nota) : g.riuscita(p, nome) === 1 ? 'Riesce sempre.' : `Riesce ${percento(g.riuscita(p, nome))}. ${riempi(m.nota)}`,
       vai: () => {
         const r = g.affrontaControllo(p, nome), salvo = r.esito === 'salvo';
         affiche({
@@ -426,12 +510,12 @@ function aCasa() {
   domenica();
 }
 function domenica() {
-  const u = p.uscita, { gerla, kg, pesato } = u, ignoti = gerla.filter(f => g.nonNoti(p, f)).length, o = g.occasione(p);
+  const u = p.uscita, { gerla, kg, pesato } = u, sa = taccuinoACasa(), ignoti = gerla.filter(f => g.nonNoti(p, f)).length, o = g.occasione(p);
   const oggi = [premio(o.premio), o.premio.segni && `${o.premio.segni} segni in più`].filter(Boolean).join(', ');
   affiche({
-    classe: 'domenica', ora: 'giorno', immagine: ignoti ? 'dubbi' : 'grotto', titolo: 'Hai una sola domenica',
-    testo: `${kg && !pesato ? `La bilancia di casa dice ${num(kg)} kg. ` : ''}${!gerla.length ? 'Niente funghi sul tavolo, e nemmeno un alibi.' : ignoti ? `${ignoti === 1 ? 'Un fungo ha un segno' : `${ignoti} funghi hanno segni`} che non conosci. Se non passi dal controllo, li mangi a cena: uno cattivo è mal di pancia, da ${PARAMETRI.cattiviOspedale} in su è ospedale.` : 'I funghi li conosci tutti, almeno di vista. Come la passi?'} ${aiuto('domenica')}`,
-    extra: `${gerla.length ? `<ul class="tavolo" aria-label="Funghi sul tavolo">${gerla.map(f => `<li title="${SPECIE[f.specie].nome}"><span class="solo-voce">${SPECIE[f.specie].nome}, con ${f.segni.map(x => SEGNI[x].nome).join(' e ')}</span>${fungo(f.specie, f.segni)}</li>`).join('')}</ul>${taccuino()}` : ''}
+    classe: 'domenica', ora: 'giorno', immagine: gerla.length && (ignoti || !sa) ? 'dubbi' : 'grotto', titolo: 'Hai una sola domenica',
+    testo: `${kg && !pesato ? `La bilancia di casa dice ${num(kg)} kg. ` : ''}${!gerla.length ? 'Niente funghi sul tavolo, e nemmeno un alibi.' : !sa ? riempi(MEMORIA.domenica) : ignoti ? `${ignoti === 1 ? 'Un fungo ha un segno' : `${ignoti} funghi hanno segni`} che non conosci. Se non passi dal controllo, li mangi a cena: uno cattivo è mal di pancia, da ${PARAMETRI.cattiviOspedale} in su è ospedale.` : 'I funghi li conosci tutti, almeno di vista. Come la passi?'} ${aiuto('domenica')}`,
+    extra: `${gerla.length ? `<ul class="tavolo" aria-label="Funghi sul tavolo">${gerla.map(f => `<li title="${SPECIE[f.specie].nome}"><span class="solo-voce">${SPECIE[f.specie].nome}, con ${f.segni.map(x => SEGNI[x].nome).join(' e ')}</span>${fungo(f.specie, f.segni)}</li>`).join('')}</ul>${sa ? taccuino() : ''}` : ''}
       <div class="evento"><div><h3>${o.nome}</h3><p>${o.testo}</p></div></div>`,
     azioni: g.attivitaPossibili(p).map(id => ({
       testo: DOMENICA[id].testo, etichetta: id === o.attivita ? `Oggi ${oggi}` : '',
@@ -455,28 +539,29 @@ function dopoDomenica(r) {
   const { esiti } = DOMENICA[r.attivita], e = esiti.sempre ?? esiti[(r.attivita === 'controllo' ? r.cattivi : r.malanno) ? 'tossici' : 'buoni'], c = p.commissione;
   const avanti = { testo: p.turno + 1 < g.SABATI ? 'Al prossimo sabato' : 'Tira le somme', principale: true, vai: () => g.prossimoSabato(p) ? sabato() : finale() };
   const chiusura = r.commissione ? `<h3 class="domanda">Commissione ${r.commissione}</h3>${statoCommissione()}${r.commissione === 'compiuta' ? effetti(c.premio) : ''}` : '';
+  const sera = p.turno + 1 < g.SABATI ? ripasso() : '';
   const malanno = () => {
     const m = INTOSSICAZIONI[r.malanno], di = x => x.replaceAll('{segno}', SEGNI[r.colpevole].nome);
-    affiche({ immagine: m.scena, titolo: di(m.titolo), testo: di(m.testo), extra: effetti({ rep: -r.danno, kg: -r.kgCattivi }) + scoperti(r.scoperti.filter(s => s === r.colpevole)) + chiusura, azioni: [avanti] });
+    affiche({ immagine: m.scena, titolo: di(m.titolo), testo: di(m.testo), extra: effetti({ rep: -r.danno, kg: -r.kgCattivi }) + scoperti(r.scoperti.filter(s => s === r.colpevole)) + chiusura + sera, azioni: [avanti] });
   };
   affiche({
     immagine: e.scena, titolo: e.titolo, testo: [r.chi ? PERSONAGGI[r.chi].visita.testo : e.testo, r.occasione && `${r.occasione.nome}: ${r.occasione.testo}`].filter(Boolean).join(' '),
-    extra: effetti({ ...r, legame: r.chi ? 2 : 0, kg: r.kg - (r.malanno ? 0 : r.kgCattivi) }) + scoperti(r.malanno ? r.scoperti.filter(s => s !== r.colpevole) : r.scoperti) + (r.malanno ? '' : chiusura),
+    extra: effetti({ ...r, legame: r.chi ? 2 : 0, kg: r.kg - (r.malanno ? 0 : r.kgCattivi) }) + scoperti(r.malanno ? r.scoperti.filter(s => s !== r.colpevole) : r.scoperti) + (r.malanno ? '' : chiusura + sera),
     azioni: [r.malanno ? { testo: 'Poi, nella notte…', principale: true, vai: malanno } : avanti],
   });
 }
 
 const simbolo = d => d.salta ? '🤢' : d.sequestro ? '🚔' : d.incidente ? '🤕' : d.kg >= 2 ? '🍄' : d.kg >= 0.8 ? '🟫' : '🍂';
 function finale() {
-  const [, nome, motto] = g.titolo(p), totale = g.punti(p), { dopo, nuovo, ripetuta } = registra(leggiRecord(), p.seme, totale);
+  const [, nome, motto] = g.titolo(p), totale = g.punti(p), { dopo, nuovo, ripetuta } = registra(leggiRecord(), p.seme, totale, p.giocatore), primato = dopo.primati[p.giocatore];
   salvaRecord(dopo);
   const giorni = serie(dopo.sfide, p.seme), stato = p.diario.some(d => d.radura); // al posto segreto ci sei stato
   affiche({
     classe: 'chiusura', ora: 'alba', immagine: 'finale', titolo: nome, testo: motto,
     extra: `<p class="peso">${totale.toLocaleString('it-CH')}<small> punti</small></p>
-      <ul class="effetti">${[nuovo && chip([true, 'Nuovo record']), !nuovo && dopo.record !== null && `<li>Record: ${dopo.record.toLocaleString('it-CH')}</li>`, giorni > 1 && chip([true, `${giorni} giorni di fila`]), ripetuta && `<li>Sfida già giocata: vale il primo risultato, ${dopo.sfide[p.seme].toLocaleString('it-CH')}</li>`].filter(Boolean).join('')}</ul>
+      <ul class="effetti">${[nuovo && chip([true, 'Nuovo record']), !nuovo && primato !== undefined && `<li>Record: ${primato.toLocaleString('it-CH')}</li>`, giorni > 1 && chip([true, `${giorni} giorni di fila`]), ripetuta && `<li>Sfida già giocata: vale il primo risultato, ${dopo.sfide[p.seme].toLocaleString('it-CH')}</li>`].filter(Boolean).join('')}</ul>
       <h3 class="domanda">Classifica del grotto ${aiuto('grotto')}</h3>${grotto(true)}
-      <h3 class="domanda">Cosa resta in paese</h3><ul class="perche">${conosciuti().filter(chi => chi !== 'pierina' || !stato).map(chi => `<li>${PERSONAGGI[chi][g.tono(p, chi)].finale}</li>`).join('')}${stato ? `<li>${RADURA[umore(p)].finale}</li>` : ''}<li>${p.commissione.nome}: ${p.commissione.esito === 'compiuta' ? p.commissione.grazie : 'mancata. Aspettano ancora.'}</li></ul>
+      <h3 class="domanda">Cosa resta in paese</h3><ul class="perche">${conosciuti().filter(chi => chi !== 'pierina' || !stato).map(chi => `<li>${PERSONAGGI[chi][g.tono(p, chi)].finale}</li>`).join('')}${stato ? `<li>${RADURA[umore(p)].finale}</li>` : ''}<li>${p.commissione.nome}: ${p.commissione.esito === 'compiuta' ? p.commissione.grazie : 'mancata. Aspettano ancora.'}</li>${p.serata ? `<li>Quiz, ${VALLI[p.serata.valle].nome}: ${SU_TRE[p.serata.giuste].toLowerCase()}.</li>` : ''}</ul>
       <h3 class="domanda">La tua stagione</h3>
       <table class="diario"><tbody>${p.diario.map((d, t) => `<tr><td>${data(t, { day: 'numeric', month: 'long' })}</td><td>${d.salta ? 'In ospedale' : d.radura ? RADURA.nome + (d.incidente ? ', fino al buio' : d.sequestro ? ', con la guardia' : '') : VALLI[d.valle].nome + (d.sequestro ? ', con verbale' : d.incidente ? ', con incidente' : '')}</td><td>${num(d.kg)} kg</td></tr>`).join('')}</tbody></table>
       <p class="nota">Punti: ${PARAMETRI.puntiKg} al kg, ${PARAMETRI.puntiRep} per punto di reputazione, più i franchi rimasti (o meno i debiti). ${AVVERTENZA}</p>`,
@@ -495,7 +580,7 @@ function posto() {
 
 async function condividi(e) {
   const bottone = e.currentTarget, sfida = /^\d{4}-/.test(p.seme) ? ` · sfida del ${p.seme.split('-').reverse().join('.')}` : '';
-  const testo = [`Fungiatt Ticino${sfida}`, p.diario.map(simbolo).join(''), `${g.titolo(p)[1]}: ${g.punti(p)} punti, ${num(p.kg)} kg, ${posto()}${p.commissione.esito === 'compiuta' ? ', commissione compiuta' : ''}`, /^(localhost|127\.)/.test(location.hostname) ? '' : location.href].filter(Boolean).join('\n');
+  const testo = declina([`Fungiatt Ticino${sfida}`, p.diario.map(simbolo).join(''), `${GIOCATORI[p.giocatore].nome}, ${g.titolo(p)[1]}: ${g.punti(p)} punti, ${num(p.kg)} kg, ${posto()}${p.commissione.esito === 'compiuta' ? ', commissione compiuta' : ''}`, /^(localhost|127\.)/.test(location.hostname) ? '' : location.href].filter(Boolean).join('\n'));
   try {
     if (navigator.share) await navigator.share({ text: testo });
     else { await navigator.clipboard.writeText(testo); bottone.textContent = 'Copiato: incollalo dove vuoi'; }

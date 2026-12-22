@@ -6,6 +6,7 @@ import * as dati from '../src/dati.js';
 import { controlla, SEZIONI } from '../src/controlla.js';
 import { simula, giocaRadura, STRATEGIE } from '../src/simula.js';
 import { riempi } from '../src/formati.js';
+import { declina } from '../src/chi.js';
 
 const { RADURA, AIUTI } = dati;
 
@@ -121,7 +122,7 @@ test('i segni e il taccuino della radura sono quelli della partita', () => {
 });
 
 test('spiegazioni e posto segreto: senza segnaposto rimasti, e il controllo trova gli errori', () => {
-  for (const [k, a] of Object.entries(AIUTI)) assert.doesNotMatch(riempi(a.testo), /[{}]|undefined|NaN/, k);
+  for (const [k, a] of Object.entries(AIUTI)) assert.doesNotMatch(declina(riempi(a.testo)), /[{}]|undefined|NaN/, k);
   const prova = cambia => { const d = structuredClone(Object.fromEntries(SEZIONI.map(s => [s, dati[s]]))); cambia(d); return controlla(d).length; };
   assert.equal(prova(() => {}), 0);
   for (const cambia of [d => { d.RADURA.funghi = 99; }, d => { d.RADURA.passi = null; }, d => { d.RADURA.al = d.RADURA.dal - 1; }, d => { d.RADURA.segnati = 7; }, d => { d.RADURA.nemico.nota = ''; }, d => { delete d.AIUTI.ora; }, d => { d.AIUTI.ora.testo = 'Dopo le {boh}'; }]) assert.ok(prova(cambia), String(cambia));
