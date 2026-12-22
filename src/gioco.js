@@ -11,27 +11,27 @@ const traZeroEUno = x => Math.min(1, Math.max(0, x));
 
 const cento = x => Math.round(x * 100), piuMeno = x => (x < 0 ? '−' : '+') + Math.abs(cento(x)) + '%';
 // Cosa può fare un gadget, un personaggio o la domenica appena passata. 'per' moltiplica, 'piu' si somma alla probabilità, 'prob' è una probabilità, 'si' è acceso o spento.
-// dice: [è un vantaggio, testo per il giocatore]
+// dice: [è un vantaggio, testo per il giocatore]. Il testo è sempre un nome, mai un verbo: le etichette si leggono in fila.
 export const EFFETTI = {
   resa: { nome: 'Raccolto, moltiplicatore', tipo: 'per', dice: v => [v > 1, `Raccolto ${piuMeno(v - 1)}`] },
   controllo: { nome: 'Rischio di controllo, moltiplicatore', tipo: 'per', dice: v => [v < 1, `Controlli ${piuMeno(v - 1)}`] },
   fortuna: { nome: 'Peso dell’esito migliore, moltiplicatore', tipo: 'per', dice: v => [v > 1, `Fortuna ×${v} in risposte e sorprese`] },
   rischio: { nome: 'Guai nel bosco, moltiplicatore', tipo: 'per', dice: v => [v < 1, v === 2 ? 'Il doppio dei guai nel bosco' : `Guai nel bosco ${piuMeno(v - 1)}`] },
-  fiuto: { nome: 'Indica il sentiero più ricco', tipo: 'si', dice: () => [true, 'Indica il sentiero più ricco'] },
-  nascondi: { nome: 'Nascondere i funghi, punti in più', tipo: 'piu', dice: v => [v > 0, `Nascondere i funghi ${piuMeno(v)}`] },
-  chiacchiera: { nome: 'Attaccare bottone, punti in più', tipo: 'piu', dice: v => [v > 0, `Attaccare bottone ${piuMeno(v)}`] },
-  identifica: { nome: 'Funghi riconosciuti senza errori', tipo: 'prob', dice: v => [true, `Riconosce ${cento(v)} funghi su 100`] },
-  riconosce: { nome: 'Pareri giusti sui funghi', tipo: 'prob', dice: v => [v > 0.5, `Ci azzecca ${cento(v)} volte su 100`] },
+  fiuto: { nome: 'Sentiero più ricco in evidenza', tipo: 'si', dice: () => [true, 'Sentiero più ricco in evidenza'] },
+  nascondi: { nome: 'Funghi nascosti ai controlli, punti in più', tipo: 'piu', dice: v => [v > 0, `Funghi nascosti ai controlli ${piuMeno(v)}`] },
+  chiacchiera: { nome: 'Multe evitate a parole, punti in più', tipo: 'piu', dice: v => [v > 0, `Multe evitate a parole ${piuMeno(v)}`] },
+  identifica: { nome: 'Funghi riconosciuti senza errori', tipo: 'prob', dice: v => [true, `${cento(v)} funghi riconosciuti su 100`] },
+  riconosce: { nome: 'Pareri giusti sui funghi', tipo: 'prob', dice: v => [v > 0.5, `${cento(v)} pareri giusti su 100`] },
   pesa: { nome: 'Peso esatto', tipo: 'si', dice: () => [true, 'Peso esatto della gerla'] },
-  luce: { nome: 'Vedi anche al buio', tipo: 'si', dice: () => [true, 'Al buio raccogli come di giorno'] },
-  appunti: { nome: 'Segni conosciuti sempre in vista', tipo: 'si', dice: () => [true, 'Vedi sempre i segni che conosci'] },
-  umidita: { nome: 'Umidità del bosco', tipo: 'si', dice: () => [true, 'Vedi l’umidità di ogni bosco'] },
-  figuracce: { nome: 'Reputazione persa, moltiplicatore', tipo: 'per', dice: v => [v < 1, `Le figuracce costano ${piuMeno(v - 1)}`] },
-  anticipo: { nome: 'Ore di anticipo sulla strada', tipo: 'piu', dice: v => [v > 0, v === 0.5 ? 'Arriva mezz’ora prima' : `Arriva ${Math.round(v * 60)} minuti prima`] },
-  patentino: { nome: 'Patentino già in tasca', tipo: 'si', dice: () => [true, 'Ha già il patentino per l’Italia'] },
+  luce: { nome: 'Raccolto pieno anche al buio', tipo: 'si', dice: () => [true, 'Raccolto pieno anche al buio'] },
+  appunti: { nome: 'Segni conosciuti sempre in vista', tipo: 'si', dice: () => [true, 'Segni conosciuti sempre in vista'] },
+  umidita: { nome: 'Umidità del bosco', tipo: 'si', dice: () => [true, 'Umidità di ogni bosco in vista'] },
+  figuracce: { nome: 'Reputazione persa, moltiplicatore', tipo: 'per', dice: v => [v < 1, `Costo delle figuracce ${piuMeno(v - 1)}`] },
+  anticipo: { nome: 'Ore di anticipo sulla strada', tipo: 'piu', dice: v => [v > 0, v === 0.5 ? 'Mezz’ora di anticipo' : `${Math.round(v * 60)} minuti di anticipo`] },
+  patentino: { nome: 'Patentino già in tasca', tipo: 'si', dice: () => [true, 'Patentino per l’Italia già in tasca'] },
   controlliCH: { nome: 'Rischio di controllo in Svizzera, moltiplicatore', tipo: 'per', dice: v => [v < 1, `Controlli in Svizzera ${piuMeno(v - 1)}`] },
-  sentieri: { nome: 'Sentieri in più tra cui scegliere', tipo: 'piu', dice: v => [v > 0, v === 1 ? 'Un sentiero in più tra cui scegliere' : `${v} sentieri in più tra cui scegliere`] },
-  turista: { nome: 'In Italia passa sempre per turista', tipo: 'si', dice: () => [true, 'In Italia passa sempre per turista'] },
+  sentieri: { nome: 'Sentieri in più sulla cartina', tipo: 'piu', dice: v => [v > 0, v === 1 ? 'Un sentiero in più ogni sabato' : `${v} sentieri in più ogni sabato`] },
+  turista: { nome: 'Alibi da turista, infallibile in Italia', tipo: 'si', dice: () => [true, 'Alibi da turista, infallibile in Italia'] },
 };
 // Chi ti è amico ti aiuta, chi ce l'ha con te si fa sentire
 export const tono = (p, chi) => p.storie[chi].legame > 0 ? 'amico' : 'nemico';

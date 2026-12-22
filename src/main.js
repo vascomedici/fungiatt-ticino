@@ -66,7 +66,7 @@ function copertina() {
 // ---- Chi va a funghi ----
 // Tre manifesti, ognuno con la luce della sua ora di partenza. Il sesso cambia disegni e testi, non i punti.
 const LUCE = { ticinese: 'alba', frontaliere: 'notte', svizzero: 'giorno' };
-const pregi = o => `${o.budget === undefined ? '' : chip([o.budget > PARAMETRI.budget, `Parte con ${o.budget} franchi, non ${PARAMETRI.budget}`])}${Object.entries(o.effetti).map(([k, v]) => chip(g.EFFETTI[k].dice(v))).join('')}`;
+const pregi = o => `${o.budget === undefined ? '' : chip([o.budget > PARAMETRI.budget, `${o.budget} franchi in tasca invece di ${PARAMETRI.budget}`])}${Object.entries(o.effetti).map(([k, v]) => chip(g.EFFETTI[k].dice(v))).join('')}`;
 function chiVa(seme) {
   const r = leggiRecord(), ultimo = r.chi.tipo in GIOCATORI ? r.chi.tipo : null;
   impersona(r.chi);
@@ -162,7 +162,7 @@ function bottega() {
       const [testo, chiuso] = dentro ? ['Togli dallo zaino'] : mio ? pieno ? ['Zaino pieno', true] : ['Metti nello zaino'] : mancano > 0 ? [`Ti mancano ${mancano} franchi`, true] : ['Compra'];
       return `<li class="${dentro ? 'dentro' : ''}"><div class="vetrina">${icona(id)}<b>${mio ? 'Tuo' : `${o.prezzo} fr.`}</b></div>
         <h3>${o.nome}</h3><p>${o.testo}</p>
-        <ul class="effetti">${Object.entries(o.effetti).map(([k, v]) => chip(g.EFFETTI[k].dice(v))).join('')}${sblocca ? chip([true, sblocca === 1 ? 'Sblocca una risposta' : `Sblocca ${sblocca} risposte`]) : ''}</ul>
+        <ul class="effetti">${Object.entries(o.effetti).map(([k, v]) => chip(g.EFFETTI[k].dice(v))).join('')}${sblocca ? chip([true, sblocca === 1 ? 'Una risposta in più negli incontri' : `${sblocca} risposte in più negli incontri`]) : ''}</ul>
         <button type="button" data-gadget="${id}" aria-label="${testo}: ${o.nome}"${chiuso ? ' disabled' : ''}>${testo}</button></li>`;
     }).join('')}</ul></section>`, { ora: 'giorno' });
   radice.querySelector('.banco .bottone').addEventListener('click', sabato);
@@ -592,10 +592,8 @@ async function condividi(e) {
 // Parallasse: i piani del paesaggio seguono il puntatore
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   radice.addEventListener('pointermove', e => {
-    const s = radice.querySelector('.scena');
-    if (!s) return;
     const k = e.clientX / innerWidth - 0.5;
-    s.querySelectorAll('[data-p]').forEach(n => n.setAttribute('transform', `translate(${(-k * n.dataset.p).toFixed(1)} 0)`));
+    radice.querySelectorAll('.scena [data-p]').forEach(n => n.setAttribute('transform', `translate(${(-k * n.dataset.p).toFixed(1)} 0)`));
   });
 }
 

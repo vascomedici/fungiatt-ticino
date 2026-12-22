@@ -69,7 +69,7 @@ export const GIOCATORI = {
   },
   "frontaliere": {
     "nome": "{Il Frontaliere|La Frontaliera}",
-    "testo": "Durante la settimana affitta una camera sopra il Renzo. Il sabato dovrebbe rientrare, ma spuntano i porcini.",
+    "testo": "In settimana lavora in Ticino e ai colleghi racconta che i funghi buoni sono in Italia. Il sabato, però, viene a prenderli in Svizzera.",
     "parti": "Sali sulla Panda",
     "effetti": {
       "patentino": true,
@@ -378,7 +378,7 @@ export const IMPREVISTI = [
   {
     "id": "frontaliere",
     "titolo": "Il frontaliere delle 4:30",
-    "testo": "Furgone targato Varese, lampada da minatore in fronte. È in piedi dalle due e ha già la gerla mezza piena. {Lunedì, comunque, sarà al lavoro prima di te.|È il tuo collega, quello che dice sempre «io i funghi non li cerco».|Lunedì, comunque, sarà al lavoro prima di te.}",
+    "testo": "Furgone targato Varese, lampada da minatore in fronte. È in piedi dalle due e ha già la gerla mezza piena. {Lunedì, comunque, sarà al lavoro prima di te.|È il tuo collega, quello che dice sempre «i funghi buoni sono in Italia». Lo dici anche tu.|Lunedì, comunque, sarà al lavoro prima di te.}",
     "scena": "frontaliere",
     "momento": "strada",
     "quando": {
@@ -690,8 +690,8 @@ export const IMPREVISTI = [
   },
   {
     "id": "vicino",
-    "titolo": "Il Renzo del piano di sotto",
-    "testo": "{Da tre tornanti hai dietro un’auto come la tua, ma bianca.|Da tre tornanti hai dietro la stessa Subaru bianca.|Da tre tornanti hai dietro la stessa Subaru bianca.} È il tuo vicino. Dice che sta facendo jogging. In training e stivali.",
+    "titolo": "Il Renzo del {piano di sotto|reparto accanto|piano di sotto}",
+    "testo": "{Da tre tornanti hai dietro un’auto come la tua, ma bianca.|Da tre tornanti hai dietro la stessa Subaru bianca.|Da tre tornanti hai dietro la stessa Subaru bianca.} È il tuo {vicino|collega|vicino}. Dice che sta facendo jogging. In training e stivali.",
     "scena": "vicino",
     "momento": "strada",
     "quando": {},
@@ -717,7 +717,7 @@ export const IMPREVISTI = [
         "testo": "Dividi il posto con lui",
         "esiti": [
           {
-            "testo": "Metà funghi, ma da stasera non parcheggia più davanti al tuo garage.",
+            "testo": "Metà funghi, ma {da stasera non parcheggia più davanti al tuo garage|da lunedì non parcheggia più al tuo posto in ditta|da stasera non parcheggia più davanti al tuo garage}.",
             "resa": 0.75,
             "rep": 4,
             "legame": 1
@@ -1501,20 +1501,20 @@ export const IMPREVISTI = [
   },
   {
     "id": "condominio",
-    "titolo": "L’assemblea di condominio",
+    "titolo": "{L’assemblea di condominio|La riunione del personale|L’assemblea di condominio}",
     "scena": "vicino",
     "momento": "strada",
     "quando": {},
     "storia": "renzo",
     "puntata": 3,
     "tono": "nemico",
-    "testo": "Il Renzo ti blocca in garage con una raccolta firme: i tuoi funghi secchi in lavanderia «profumano il bucato». Ha firmato anche il gatto.",
+    "testo": "{Il Renzo ti blocca in garage con una raccolta firme: i tuoi funghi secchi in lavanderia «profumano il bucato». Ha firmato anche il gatto.|Il Renzo ti blocca nel posteggio della ditta con una raccolta firme: i tuoi funghi secchi nell’armadietto «profumano lo spogliatoio». Ha firmato anche il capo.|Il Renzo ti blocca in garage con una raccolta firme: i tuoi funghi secchi in lavanderia «profumano il bucato». Ha firmato anche il gatto.}",
     "scelte": [
       {
         "testo": "Regalagli due vasetti di porcini",
         "esiti": [
           {
-            "testo": "Li annusa, si commuove e strappa le firme. Il gatto ritira la sua.",
+            "testo": "Li annusa, si commuove e strappa le firme. {Il gatto|Il capo|Il gatto} ritira la sua.",
             "legame": 4,
             "rep": 4,
             "franchi": -20
@@ -1522,10 +1522,10 @@ export const IMPREVISTI = [
         ]
       },
       {
-        "testo": "Prenota la lavanderia fino a Natale",
+        "testo": "Prenota {la lavanderia|lo spogliatoio|la lavanderia} fino a Natale",
         "esiti": [
           {
-            "testo": "Vinci tu, per regolamento. Le sue camicie sanno ancora di chanterelle.",
+            "testo": "Vinci tu, per regolamento. {Le sue camicie sanno|La sua tuta sa|Le sue camicie sanno} ancora di chanterelle.",
             "legame": -1,
             "rep": 2
           },
@@ -1541,7 +1541,7 @@ export const IMPREVISTI = [
         "testo": "Parti sgommando",
         "esiti": [
           {
-            "testo": "Arrivi nel bosco con venti minuti di vantaggio e un avviso di sfratto.",
+            "testo": "Arrivi nel bosco con venti minuti di vantaggio e {un avviso di sfratto|un richiamo scritto|un avviso di sfratto}.",
             "legame": -1,
             "resa": 1.2,
             "rep": -2
@@ -2241,7 +2241,7 @@ export const PERSONAGGI = {
         "rischio": 0.75
       },
       "nota": "Se ti perdi, sa sempre dove cercarti.",
-      "finale": "Il Renzo ti ha lasciato il posteggio davanti al garage. Per iscritto."
+      "finale": "Il Renzo ti ha lasciato il posteggio {davanti al garage|all’ombra, in ditta|davanti al garage}. Per iscritto."
     },
     "nemico": {
       "effetti": {
@@ -2801,7 +2801,7 @@ export const MOSSE = {
   },
   "nascondi": {
     "testo": "Nascondi i porcini sotto la giacca",
-    "nota": "La gabola classica. Se va male, la multa si moltiplica per {multaNascondi}.",
+    "nota": "La gabola classica. Se va bene, niente multa. Se va male, si moltiplica per {multaNascondi}.",
     "bene": "«Ha messo su un po’ di pancia?» «Il risotto». Sudi freddo, ma passi.",
     "male": "«Ha messo su un po’ di pancia?» La pancia perde aghi di pino.",
     "con": {
@@ -2813,7 +2813,7 @@ export const MOSSE = {
     }
   },
   "chiacchiera": {
-    "nota": "Se va male, la multa si moltiplica per {multaChiacchiera}. Se va bene, si racconta per anni."
+    "nota": "Se va bene, niente multa e una storia da raccontare per anni. Se va male, la multa si moltiplica per {multaChiacchiera}."
   }
 };
 

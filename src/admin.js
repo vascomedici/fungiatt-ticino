@@ -37,7 +37,7 @@ const azione = (nome, testo, arg = '', classe = '') => `<button type="button" da
 const PARAM = {
   'Controlli e multe': {
     controlloInRegola: ['Ti controllano, se sei in regola'], controlloInfrazione: ['Ti controllano, con un’infrazione'], controlloExtra: ['In più per ogni altra infrazione'], controlloTappa: ['In più per ogni tappa dopo la seconda'],
-    nascondi: ['Nascondere i funghi riesce', 'Il thermos si aggiunge qui'], chiacchiera: ['Attaccare bottone riesce', 'Il nocino si aggiunge qui'],
+    nascondi: ['Funghi nascosti ai controlli, riuscita', 'Il thermos si aggiunge qui'], chiacchiera: ['Multa evitata a parole, riuscita', 'Il nocino si aggiunge qui'],
     multaNascondi: ['Multa se ti scoprono a nascondere', 'Moltiplica la multa base'], multaChiacchiera: ['Multa se il bottone non attacca', 'Moltiplica la multa base'], recidiva: ['Aumento per ogni verbale già preso', '0,5 vuol dire metà multa in più ogni volta'],
   },
   'Funghi da riconoscere': {
