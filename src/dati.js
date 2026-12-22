@@ -3388,6 +3388,7 @@ export const QUIZ = {
   "dal": 2,
   "al": 3,
   "rep": 1,
+  "repDifficile": 2,
   "repTre": 3,
   "doppione": "Questa dritta l’avevi già: in cambio, in paese parla bene di te.",
   "finita": "La stagione finisce qui, la dritta non serve più. In cambio, in paese parla bene di te.",
@@ -3834,6 +3835,156 @@ export const DOMANDE = [
     "fonte": "https://it.wikipedia.org/wiki/Ferrovia_Domodossola-Locarno"
   },
   {
+    "id": "spengler",
+    "chi": "renzo",
+    "valli": [
+      "leventina"
+    ],
+    "difficile": true,
+    "testo": "Chi ha battuto l’Ambrì nella finale della Coppa Spengler 2022?",
+    "giusta": "Lo Sparta Praga",
+    "sbagliate": [
+      "Il Davos",
+      "Il Team Canada"
+    ],
+    "spiegazione": "Era il 31 dicembre: 3 a 2 ai rigori, alla sua seconda Spengler. In Leventina il Capodanno è cominciato in anticipo.",
+    "fonte": "https://www.swissinfo.ch/ger/ambri-piotta-gewinnt-erstmals-den-spengler-cup/48172908"
+  },
+  {
+    "id": "eurovision",
+    "chi": "renzo",
+    "testo": "In quale città si è tenuta la prima edizione dell’Eurovision, nel 1956?",
+    "giusta": "Lugano",
+    "sbagliate": [
+      "Sanremo",
+      "Zurigo"
+    ],
+    "spiegazione": "Al Teatro Kursaal, e vinse la Svizzera con Lys Assia. Il Renzo dice che ci si poteva anche fermare lì.",
+    "fonte": "https://www.rsi.ch/cultura/musica/speciali/La-prima-edizione-dell%E2%80%99Eurosong-che-si-tenne-a-Lugano--2756094.html"
+  },
+  {
+    "id": "coppi",
+    "chi": "renzo",
+    "difficile": true,
+    "testo": "Chi vinse il Mondiale di ciclismo su strada a Lugano, nel 1953?",
+    "giusta": "Fausto Coppi",
+    "sbagliate": [
+      "Gino Bartali",
+      "Hugo Koblet"
+    ],
+    "spiegazione": "Il 30 agosto, con più di sei minuti sugli altri. Il Renzo, in salita dietro a un ciclista, ne perde di più.",
+    "fonte": "https://www.rsi.ch/play/tv/-/video/fausto-coppi-vince-il-mondiale-a-lugano?urn=urn:rsi:video:1220788"
+  },
+  {
+    "id": "patto",
+    "chi": "renzo",
+    "difficile": true,
+    "testo": "Il Patto di Locarno fu negoziato a Locarno, nell’ottobre del 1925. Dove fu firmato?",
+    "giusta": "A Londra",
+    "sbagliate": [
+      "A Ginevra",
+      "A Berna"
+    ],
+    "spiegazione": "Il 1° dicembre. A Locarno misero solo le iniziali, e tanto è bastato per tenersi il nome.",
+    "fonte": "https://hls-dhs-dss.ch/it/articles/062308/"
+  },
+  {
+    "id": "lema",
+    "chi": "renzo",
+    "valli": [
+      "malcantone"
+    ],
+    "difficile": true,
+    "testo": "Nel 2025 cinque comuni del Malcantone sono diventati uno solo. Come si chiama?",
+    "giusta": "Lema",
+    "sbagliate": [
+      "Alto Malcantone",
+      "Magliasina"
+    ],
+    "spiegazione": "Astano, Bedigliora, Curio, Miglieglia e Novaggio. Il nome è quello del monte: così nessuno ha dovuto cedere il suo.",
+    "fonte": "https://hls-dhs-dss.ch/it/articles/002135/2026-02-05/"
+  },
+  {
+    "id": "albigna",
+    "chi": "renzo",
+    "valli": [
+      "bregaglia"
+    ],
+    "difficile": true,
+    "testo": "Quale città ha fatto costruire la diga dell’Albigna, in Bregaglia?",
+    "giusta": "Zurigo",
+    "sbagliate": [
+      "Coira",
+      "Milano"
+    ],
+    "spiegazione": "La volle la sua azienda elettrica, e i lavori cominciarono nel 1955. A Zurigo accendono la luce, in Bregaglia scende il lago.",
+    "fonte": "https://www.rsi.ch/rete-due/programmi/cultura/laser/La-diga-dell%E2%80%99Albigna-voci-e-memorie-di-un-cantiere-4071884.html"
+  },
+  {
+    "id": "donetta",
+    "chi": "renzo",
+    "valli": [
+      "blenio"
+    ],
+    "difficile": true,
+    "testo": "Roberto Donetta girava la Val di Blenio a fare fotografie. Che cosa vendeva, intanto?",
+    "giusta": "Sementi",
+    "sbagliate": [
+      "Orologi",
+      "Cioccolato"
+    ],
+    "spiegazione": "Alla sua morte, nel 1932, ha lasciato cinquemila lastre di vetro. Il Renzo ne ha altrettante di porcini, ma sul telefono.",
+    "fonte": "https://archiviodonetta.ch/roberto-donetta/"
+  },
+  {
+    "id": "aderenza",
+    "chi": "renzo",
+    "valli": [
+      "poschiavo"
+    ],
+    "difficile": true,
+    "testo": "La linea del Bernina arriva a una pendenza del 70 per mille. Che cosa aiuta il treno a salire?",
+    "giusta": "Niente, bastano le ruote",
+    "sbagliate": [
+      "Una cremagliera",
+      "Una fune"
+    ],
+    "spiegazione": "Va ad aderenza naturale, fino a 2253 metri. Il Renzo ci ha provato con le gomme estive.",
+    "fonte": "https://it.wikipedia.org/wiki/Ferrovia_del_Bernina"
+  },
+  {
+    "id": "colonia",
+    "chi": "renzo",
+    "valli": [
+      "vigezzo"
+    ],
+    "difficile": true,
+    "testo": "Quale profumo deve la sua formula a un emigrante della Val Vigezzo?",
+    "giusta": "L’acqua di Colonia",
+    "sbagliate": [
+      "L’acqua di lavanda",
+      "Lo Chanel N. 5"
+    ],
+    "spiegazione": "Giovanni Paolo Feminis, di Crana, emigrato in Germania. Il Renzo se la mette anche per andare nel bosco, e i cinghiali ringraziano.",
+    "fonte": "https://museionline.info/musei/casa-del-profumo-femminis-farina"
+  },
+  {
+    "id": "donegani",
+    "chi": "renzo",
+    "valli": [
+      "chiavenna"
+    ],
+    "difficile": true,
+    "testo": "La strada dello Spluga è opera dell’ingegner Carlo Donegani. Quale altra strada di passo ha fatto?",
+    "giusta": "Quella dello Stelvio",
+    "sbagliate": [
+      "Quella del San Gottardo",
+      "Quella del Sempione"
+    ],
+    "spiegazione": "Tutte e due nei primi dell’Ottocento. Se in curva ti gira la testa, adesso sai a chi dirlo.",
+    "fonte": "https://www.montagna.tv/226655/1823-2023-la-carrozzabile-dello-spluga-compie-200-anni/"
+  },
+  {
     "id": "grigioni",
     "chi": "carmela",
     "valli": [
@@ -4009,6 +4160,186 @@ export const DOMANDE = [
     ],
     "spiegazione": "Ottomila posti sotto le stelle. O sotto la pioggia, a dipendenza.",
     "fonte": "https://en.wikipedia.org/wiki/Locarno_Film_Festival"
+  },
+  {
+    "id": "motta",
+    "chi": "carmela",
+    "valli": [
+      "leventina"
+    ],
+    "difficile": true,
+    "testo": "Giuseppe Motta, di Airolo, restò in Consiglio federale fino alla morte. Per quanti anni?",
+    "giusta": "28",
+    "sbagliate": [
+      "8",
+      "16"
+    ],
+    "spiegazione": "Dal 1912 al 1940, e cinque volte presidente della Confederazione. La Carmela ha controllato: assenze giustificate.",
+    "fonte": "https://hls-dhs-dss.ch/it/articles/003524/2010-03-25/"
+  },
+  {
+    "id": "frisch",
+    "chi": "carmela",
+    "valli": [
+      "onsernone"
+    ],
+    "difficile": true,
+    "testo": "Quale scrittore svizzero aveva casa a Berzona, in Valle Onsernone?",
+    "giusta": "Max Frisch",
+    "sbagliate": [
+      "Friedrich Dürrenmatt",
+      "Robert Walser"
+    ],
+    "spiegazione": "«L’uomo nell’Olocene» sembra proprio lì: un signore solo, le frane, la pioggia che non smette. In paese lo leggono come bollettino meteo.",
+    "fonte": "https://www.rsi.ch/cultura/letteratura/Max-Frisch--1251440.html"
+  },
+  {
+    "id": "trezzini",
+    "chi": "carmela",
+    "valli": [
+      "malcantone"
+    ],
+    "difficile": true,
+    "testo": "Quale architetto ha costruito la fortezza dei Santi Pietro e Paolo, a San Pietroburgo?",
+    "giusta": "Domenico Trezzini, di Astano",
+    "sbagliate": [
+      "Francesco Borromini, di Bissone",
+      "Domenico Fontana, di Melide"
+    ],
+    "spiegazione": "Partì dal Malcantone e finì a lavorare per lo zar Pietro il Grande. Ad Astano aspettano ancora la cartolina.",
+    "fonte": "https://hls-dhs-dss.ch/it/articles/019162/2014-04-10/"
+  },
+  {
+    "id": "riformata",
+    "chi": "carmela",
+    "valli": [
+      "bregaglia"
+    ],
+    "difficile": true,
+    "testo": "Che cos’ha di unico la Bregaglia, fra le valli dei Grigioni dove si parla italiano?",
+    "giusta": "È di confessione riformata",
+    "sbagliate": [
+      "È la più popolosa",
+      "È la più a ovest"
+    ],
+    "spiegazione": "La Riforma arrivò verso il 1550, e ci è rimasta. Sul posteggio, invece, tutte le valli hanno la stessa fede.",
+    "fonte": "https://hls-dhs-dss.ch/it/articles/008064/2005-11-15/"
+  },
+  {
+    "id": "generoso",
+    "chi": "carmela",
+    "valli": [
+      "muggio"
+    ],
+    "difficile": true,
+    "testo": "Chi comprò nel 1941 la ferrovia del Monte Generoso, che stava per finire al ferrovecchio?",
+    "giusta": "Il fondatore della Migros",
+    "sbagliate": [
+      "Il fondatore della Coop",
+      "Le Ferrovie federali"
+    ],
+    "spiegazione": "Gottlieb Duttweiler, e da allora è rimasta in famiglia. La Carmela ha chiesto se in vetta si prendono i punti.",
+    "fonte": "https://blog.nationalmuseum.ch/en/2020/05/monte-generoso-railway/"
+  },
+  {
+    "id": "spagnolo",
+    "chi": "carmela",
+    "valli": [
+      "poschiavo"
+    ],
+    "difficile": true,
+    "testo": "Chi ha fatto costruire il quartiere spagnolo di Poschiavo?",
+    "giusta": "Emigranti tornati ricchi",
+    "sbagliate": [
+      "Soldati spagnoli",
+      "Un conte di Madrid"
+    ],
+    "spiegazione": "Avevano fatto fortuna come pasticcieri nelle grandi città, e gli stucchi sembrano panna. La Carmela sa anche chi non ha finito di pagarli.",
+    "fonte": "https://www.graubuenden.ch/it/mete-delle-escursioni/via-dei-palazzi-stazione-2-percorso-hildesheimer"
+  },
+  {
+    "id": "voto",
+    "chi": "carmela",
+    "difficile": true,
+    "testo": "In che anno le donne ticinesi hanno ottenuto il voto in materia cantonale?",
+    "giusta": "1969",
+    "sbagliate": [
+      "1959",
+      "1971"
+    ],
+    "spiegazione": "Il 19 ottobre, con il sì del 63% degli uomini. Il voto federale è arrivato nel 1971. L’altro 37% è nel quaderno.",
+    "fonte": "https://www.rsi.ch/info/ticino-grigioni-e-insubria/Voto-femminile-Ticino-precursore--1244892.html"
+  },
+  {
+    "id": "soggetta",
+    "chi": "carmela",
+    "valli": [
+      "chiavenna"
+    ],
+    "difficile": true,
+    "testo": "A chi era soggetta la Valchiavenna, dal 1512 al 1797?",
+    "giusta": "Ai Grigioni",
+    "sbagliate": [
+      "Ai Savoia",
+      "Alla Repubblica di Venezia"
+    ],
+    "spiegazione": "Alle Tre Leghe, per quasi tre secoli e con qualche interruzione. Adesso i Grigioni ci tornano la domenica, a pranzo.",
+    "fonte": "https://hls-dhs-dss.ch/it/articles/007043/2015-05-07/"
+  },
+  {
+    "id": "klee",
+    "chi": "carmela",
+    "difficile": true,
+    "testo": "Paul Klee morì a Muralto il 29 giugno 1940. Che cosa gli fu concesso sei giorni dopo?",
+    "giusta": "La cittadinanza svizzera",
+    "sbagliate": [
+      "Il premio Nobel",
+      "Il permesso di dimora"
+    ],
+    "spiegazione": "Era nato vicino a Berna, da padre tedesco, e la domanda era ancora in sospeso. La Carmela dice che certe pratiche bisogna seguirle di persona.",
+    "fonte": "https://www.zpk.org/it/paul-klee-biografia"
+  },
+  {
+    "id": "bavona",
+    "chi": "carmela",
+    "valli": [
+      "vallemaggia"
+    ],
+    "testo": "Che cosa manca a quasi tutta la Val Bavona?",
+    "giusta": "L’allacciamento alla rete elettrica",
+    "sbagliate": [
+      "Una strada",
+      "L’acqua"
+    ],
+    "spiegazione": "In valle ci sono tre centrali idroelettriche, ma allacciato è solo San Carlo. Gli altri vanno a pannelli solari, e a letto presto.",
+    "fonte": "https://www.ticino.ch/it/destinazioni/valli/val-bavona"
+  },
+  {
+    "id": "mappetta",
+    "chi": "carmela",
+    "testo": "Che cos’è una mappetta, in una scuola ticinese?",
+    "giusta": "Una cartellina",
+    "sbagliate": [
+      "Una piccola carta geografica",
+      "Un banco per due"
+    ],
+    "spiegazione": "Viene dal tedesco «Mappe». La Carmela ci tiene quello che nel classatore darebbe nell’occhio.",
+    "fonte": "https://edizionicafoscari.it/media/pdf/books/978-88-6969-802-6/978-88-6969-802-6-ch-08.pdf"
+  },
+  {
+    "id": "violino",
+    "chi": "carmela",
+    "valli": [
+      "chiavenna"
+    ],
+    "testo": "Che cos’è il violino, a tavola in Valchiavenna?",
+    "giusta": "Un prosciutto di capra",
+    "sbagliate": [
+      "Un dolce di castagne",
+      "Un coltello per il formaggio"
+    ],
+    "spiegazione": "Per affettarlo lo si appoggia alla spalla, come lo strumento. Alla seconda bottiglia qualcuno chiede il bis.",
+    "fonte": "https://www.fondazioneslowfood.com/it/presidi-slow-food/violino-di-capra-della-valchiavenna/"
   },
   {
     "id": "capitale",
@@ -4259,6 +4590,208 @@ export const DOMANDE = [
     "fonte": "https://it.wikipedia.org/wiki/Valle_Onsernone"
   },
   {
+    "id": "sassi",
+    "chi": "pierina",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "Contro chi si combatté a Giornico nel 1478, nella battaglia dei Sassi Grossi?",
+    "giusta": "Contro i Milanesi",
+    "sbagliate": [
+      "Contro gli Austriaci",
+      "Contro i Francesi"
+    ],
+    "spiegazione": "Qualche centinaio di Confederati e leventinesi mise in fuga un esercito ben più numeroso. A Giornico i sassi non sono mai mancati.",
+    "fonte": "https://hls-dhs-dss.ch/it/articles/008900/"
+  },
+  {
+    "id": "rivolta",
+    "chi": "pierina",
+    "valli": [
+      "leventina"
+    ],
+    "difficile": true,
+    "testo": "Contro chi si ribellò la Leventina, nel 1755?",
+    "giusta": "Contro Uri",
+    "sbagliate": [
+      "Contro Milano",
+      "Contro Berna"
+    ],
+    "spiegazione": "Finì male: tre capi giustiziati a Faido e niente più parlamento di valle. La Pierina, le targhe di Uri, le conta ancora.",
+    "fonte": "https://hls-dhs-dss.ch/it/articles/017207/"
+  },
+  {
+    "id": "vela",
+    "chi": "pierina",
+    "valli": [
+      "leventina"
+    ],
+    "difficile": true,
+    "testo": "A chi è dedicato il monumento «Le vittime del lavoro» di Vincenzo Vela?",
+    "giusta": "Agli operai morti al San Gottardo",
+    "sbagliate": [
+      "Ai minatori di Sessa",
+      "Ai boscaioli della Leventina"
+    ],
+    "spiegazione": "I morti contati nella galleria della ferrovia furono 177. Vela lo fece nel 1882, senza farsi pagare. Qui la Pierina non ha battute.",
+    "fonte": "https://www.rsi.ch/cultura/storia/Monumento-alle-vittime-del-Gottardo--1868010.html"
+  },
+  {
+    "id": "craveggia",
+    "chi": "pierina",
+    "valli": [
+      "onsernone",
+      "vigezzo"
+    ],
+    "difficile": true,
+    "testo": "Chi cercò rifugio ai Bagni di Craveggia, sul confine con l’Onsernone, nell’ottobre del 1944?",
+    "giusta": "Un gruppo di partigiani",
+    "sbagliate": [
+      "Una banda di contrabbandieri",
+      "I villeggianti di Milano"
+    ],
+    "spiegazione": "All’inizio furono respinti. Quando i fascisti aprirono il fuoco, gli ufficiali svizzeri aprirono la frontiera. Qui la Pierina abbassa la voce.",
+    "fonte": "https://www.rsi.ch/info/ticino-grigioni-e-insubria/Il-ricordo-dei-partigiani-ai-Bagni-di-Craveggia--3037739.html"
+  },
+  {
+    "id": "altare",
+    "chi": "pierina",
+    "valli": [
+      "calanca"
+    ],
+    "difficile": true,
+    "testo": "Dov’è finito il grande altare gotico di Santa Maria in Calanca?",
+    "giusta": "Al Museo storico di Basilea",
+    "sbagliate": [
+      "Nel duomo di Milano",
+      "Nella cattedrale di Coira"
+    ],
+    "spiegazione": "È del 1512, e dal 1887 sta a Basilea. La Pierina continua a dire che è in prestito.",
+    "fonte": "https://hls-dhs-dss.ch/it/articles/018312/2017-12-08/"
+  },
+  {
+    "id": "rungin",
+    "chi": "pierina",
+    "valli": [
+      "cavargna"
+    ],
+    "difficile": true,
+    "testo": "In Val Cavargna c’era il «rungin». Che cos’era?",
+    "giusta": "Il gergo dei calderai ambulanti",
+    "sbagliate": [
+      "Una polenta con le castagne",
+      "Il vento che porta la neve"
+    ],
+    "spiegazione": "I magnani giravano a riparare pentole. Con il cliente parlavano di rame, fra loro parlavano del cliente.",
+    "fonte": "https://lombardiabeniculturali.it/beni-etnoantropologici/schede-complete/R1060-00057"
+  },
+  {
+    "id": "segantini",
+    "chi": "pierina",
+    "valli": [
+      "bregaglia"
+    ],
+    "difficile": true,
+    "testo": "Quale pittore passava l’inverno a Soglio, in Bregaglia?",
+    "giusta": "Giovanni Segantini",
+    "sbagliate": [
+      "Ferdinand Hodler",
+      "Antonio Ciseri"
+    ],
+    "spiegazione": "Il resto dell’anno stava a Maloja. Dipingeva all’aperto, in quota e con il freddo: la Pierina gli avrebbe dato un golf.",
+    "fonte": "https://hls-dhs-dss.ch/it/articles/022102/"
+  },
+  {
+    "id": "mogno",
+    "chi": "pierina",
+    "valli": [
+      "vallemaggia"
+    ],
+    "difficile": true,
+    "testo": "Che cosa distrusse la vecchia chiesa di Mogno, prima di quella di Mario Botta?",
+    "giusta": "Una valanga",
+    "sbagliate": [
+      "Un incendio",
+      "Un’alluvione"
+    ],
+    "spiegazione": "Era il 25 aprile 1986. Poi arrivò la seconda valanga, quella delle lettere ai giornali contro la chiesa nuova.",
+    "fonte": "https://www.rsi.ch/info/ticino-grigioni-e-insubria/Doppio-anniversario-per-Mogno--946650.html"
+  },
+  {
+    "id": "milizie",
+    "chi": "pierina",
+    "valli": [
+      "blenio"
+    ],
+    "difficile": true,
+    "testo": "Secondo la tradizione, perché in Val di Blenio si sfila ancora in uniforme napoleonica?",
+    "giusta": "Per un voto fatto in Russia",
+    "sbagliate": [
+      "Per una vittoria sui Milanesi",
+      "Per il compleanno di Napoleone"
+    ],
+    "spiegazione": "Nel 1812 i bleniesi promisero di sfilare ogni anno, se tornavano vivi. Aquila, Leontica e Ponto Valentino mantengono la parola.",
+    "fonte": "https://www.ticino.ch/it/commons/details/Milizie-storiche-Bleniesi/29970.html"
+  },
+  {
+    "id": "werther",
+    "chi": "pierina",
+    "valli": [
+      "poschiavo"
+    ],
+    "difficile": true,
+    "testo": "Quale romanzo uscì a Poschiavo nel 1782, per la prima volta in italiano?",
+    "giusta": "«I dolori del giovane Werther»",
+    "sbagliate": [
+      "«Robinson Crusoe»",
+      "«I viaggi di Gulliver»"
+    ],
+    "spiegazione": "L’arcivescovo di Milano fece togliere tutte le copie dal mercato. Per farlo leggere a tutti non c’era sistema migliore.",
+    "fonte": "https://www.rsi.ch/cultura/letteratura/Goethe-in-Svizzera--2003348.html"
+  },
+  {
+    "id": "piuro",
+    "chi": "pierina",
+    "valli": [
+      "chiavenna"
+    ],
+    "difficile": true,
+    "testo": "Che cosa cancellò in pochi secondi il borgo di Piuro, nel 1618?",
+    "giusta": "Una frana",
+    "sbagliate": [
+      "Un incendio",
+      "Una piena della Mera"
+    ],
+    "spiegazione": "La sera del 4 settembre. Un tale era andato a prendere il vino al crotto, e fu la sua fortuna.",
+    "fonte": "https://www.rsi.ch/cultura/filosofia-e-religione/Piuro-il-ricordo-di-un-borgo-sepolto-vivo--3079013.html"
+  },
+  {
+    "id": "vocabolario",
+    "chi": "pierina",
+    "difficile": true,
+    "testo": "Il Vocabolario dei dialetti della Svizzera italiana è cominciato nel 1907. A che lettera era arrivato nel 2024?",
+    "giusta": "Alla F",
+    "sbagliate": [
+      "Alla P",
+      "Alla Z"
+    ],
+    "spiegazione": "Il fascicolo di quell’anno va da «fiama» a «fil». Per la zeta di zincarlin la Pierina ha già detto che non aspetta.",
+    "fonte": "https://www4.ti.ch/fileadmin/DECS/DCSU/CDE/pubblicazioni_sfogliabili/VDSI_105.pdf"
+  },
+  {
+    "id": "cattaneo",
+    "chi": "pierina",
+    "difficile": true,
+    "testo": "Quale patriota milanese visse in esilio a Castagnola e insegnò al liceo di Lugano?",
+    "giusta": "Carlo Cattaneo",
+    "sbagliate": [
+      "Giuseppe Mazzini",
+      "Alessandro Manzoni"
+    ],
+    "spiegazione": "Insegnava filosofia, dal 1852, e restò qui fino alla morte. Dopo vent’anni gli chiedevano ancora da dove veniva.",
+    "fonte": "https://hls-dhs-dss.ch/it/articles/010128/2005-02-01/"
+  },
+  {
     "id": "sessa",
     "chi": "fausto",
     "valli": [
@@ -4428,6 +4961,209 @@ export const DOMANDE = [
     ],
     "spiegazione": "Lo fanno dei volontari. È la domanda più facile e la risposta che conta di più.",
     "fonte": "https://www.rsi.ch/info/ticino-grigioni-e-insubria/Funghi-stagione-al-via-ma-%E2%80%9Cserve-pazienza%E2%80%9D--3099404.html"
+  },
+  {
+    "id": "braggio",
+    "chi": "fausto",
+    "valli": [
+      "calanca"
+    ],
+    "testo": "Come si sale di solito a Braggio, in Val Calanca?",
+    "giusta": "In funivia",
+    "sbagliate": [
+      "In battello",
+      "Con un trenino a cremagliera"
+    ],
+    "spiegazione": "Quasi cinquecento metri di dislivello, a tutte le ore. Il Fausto la prende in divisa, e in cabina non parla più nessuno.",
+    "fonte": "https://www.graubuenden.ch/it/mete-delle-escursioni/arvigo-braggio-0"
+  },
+  {
+    "id": "pittori",
+    "chi": "fausto",
+    "valli": [
+      "vigezzo"
+    ],
+    "testo": "Con quale soprannome è conosciuta la Val Vigezzo?",
+    "giusta": "La valle dei pittori",
+    "sbagliate": [
+      "La valle dei campanari",
+      "La valle dei cento mulini"
+    ],
+    "spiegazione": "Dipingevano facciate, cappelle e ritratti. Il Fausto ha chiesto il patentino anche a un cavalletto.",
+    "fonte": "https://museionline.info/musei/pinacoteca-rossetti-valentini"
+  },
+  {
+    "id": "roccolo",
+    "chi": "fausto",
+    "valli": [
+      "muggio"
+    ],
+    "testo": "A che cosa serviva un roccolo, come quelli della Valle di Muggio?",
+    "giusta": "A catturare gli uccelli",
+    "sbagliate": [
+      "A seccare le castagne",
+      "Ad avvistare gli incendi"
+    ],
+    "spiegazione": "Una torretta, gli alberi attorno e le reti tese. Oggi è vietato, e il Fausto non ha voglia di ripeterlo.",
+    "fonte": "https://www.rsi.ch/info/natura-e-animali/Il-sorbo-degli-uccellatori-e-l%E2%80%99origine-del-suo-nome--3006945.html"
+  },
+  {
+    "id": "spugnole",
+    "chi": "fausto",
+    "testo": "Le spugnole si possono mangiare crude?",
+    "giusta": "No, vanno cotte bene",
+    "sbagliate": [
+      "Sì, in insalata",
+      "Solo quelle secche"
+    ],
+    "spiegazione": "Crude o poco cotte fanno stare male, anche quelle secche del negozio. Nel risotto non si buttano all’ultimo momento.",
+    "fonte": "https://www.toxinfo.ch/customer/files/1193/Morcheln-Merkblatt_IT_2026-06-05.pdf"
+  },
+  {
+    "id": "maglio",
+    "chi": "fausto",
+    "valli": [
+      "malcantone"
+    ],
+    "difficile": true,
+    "testo": "Il maglio del Malcantone, vicino ad Aranno, ha battuto il ferro fino al 1951. Che cosa lo muoveva?",
+    "giusta": "L’acqua della Magliasina",
+    "sbagliate": [
+      "Una caldaia a vapore",
+      "Due muli"
+    ],
+    "spiegazione": "E fu l’acqua a fermarlo, con una piena, la notte del 10 agosto. Il Fausto lo mette a verbale come recidiva.",
+    "fonte": "https://www.ticino.ch/it/commons/details/Edificio-Storico-Maglio-del-Malcantone/2710.html"
+  },
+  {
+    "id": "peccia",
+    "chi": "fausto",
+    "valli": [
+      "vallemaggia"
+    ],
+    "difficile": true,
+    "testo": "In Val di Peccia c’è una cava unica in Svizzera. Che cosa ci si estrae?",
+    "giusta": "Marmo",
+    "sbagliate": [
+      "Ardesia",
+      "Gesso"
+    ],
+    "spiegazione": "È bianco, e si cava dal 1946. Portarsi via un ricordo nella gerla non è previsto.",
+    "fonte": "https://hls-dhs-dss.ch/it/articles/002273/2022-07-18/"
+  },
+  {
+    "id": "buzza",
+    "chi": "fausto",
+    "valli": [
+      "blenio"
+    ],
+    "difficile": true,
+    "testo": "Che cosa fu la Buzza di Biasca, nel 1515?",
+    "giusta": "L’onda di un lago nato da una frana",
+    "sbagliate": [
+      "Una banda di briganti",
+      "Una tassa sul bestiame"
+    ],
+    "spiegazione": "La frana aveva chiuso la Val di Blenio nel 1513. Quando la diga cedette, l’acqua arrivò fino al Lago Maggiore.",
+    "fonte": "https://www4.ti.ch/generale/argealp/progetti/valorizzazione-dei-corsi-dacqua-nelle-regioni-alpine/fase-ii-mostra-risk-insight/la-mostra/un-evento-storico-in-ticino"
+  },
+  {
+    "id": "nevera",
+    "chi": "fausto",
+    "valli": [
+      "muggio"
+    ],
+    "difficile": true,
+    "testo": "A che cosa servivano le nevère del Monte Generoso?",
+    "giusta": "A tenere fresco il latte",
+    "sbagliate": [
+      "A fermare le valanghe",
+      "A misurare la neve"
+    ],
+    "spiegazione": "Si riempivano di neve d’inverno, e d’estate facevano da frigorifero. Il Fausto, in una, ci ha trovato due birre.",
+    "fonte": "https://www.ticino.ch/it/commons/details/Le-nevère-del-Monte-Generoso/43641.html"
+  },
+  {
+    "id": "ambrosiano",
+    "chi": "fausto",
+    "valli": [
+      "blenio",
+      "leventina"
+    ],
+    "difficile": true,
+    "testo": "Perché le Tre Valli festeggiano il carnevale dopo Bellinzona?",
+    "giusta": "Seguono il rito ambrosiano",
+    "sbagliate": [
+      "Aspettano che il re sia libero",
+      "Aspettano la neve"
+    ],
+    "spiegazione": "È quello di Milano, e vale anche a Tesserete e a Brissago. Chi si organizza fa due carnevali, e il Fausto due turni.",
+    "fonte": "https://www2.sbt.ti.ch/dep/drt/14_carnevale_in_ticino.pdf"
+  },
+  {
+    "id": "lugano1798",
+    "chi": "fausto",
+    "difficile": true,
+    "testo": "Nel 1798, al posto del Ticino, c’erano due cantoni. Quali?",
+    "giusta": "Bellinzona e Lugano",
+    "sbagliate": [
+      "Sopraceneri e Sottoceneri",
+      "Locarno e Mendrisio"
+    ],
+    "spiegazione": "Durarono fino al 1803, poi li misero insieme. Che dovessero anche andare d’accordo, nell’atto non c’è scritto.",
+    "fonte": "https://hls-dhs-dss.ch/it/articles/007394/2022-10-24/"
+  },
+  {
+    "id": "proporzionale",
+    "chi": "fausto",
+    "difficile": true,
+    "testo": "Che cosa introdusse il Ticino nel 1892, per eleggere il governo?",
+    "giusta": "Il sistema proporzionale",
+    "sbagliate": [
+      "Il voto per posta",
+      "Il ballottaggio"
+    ],
+    "spiegazione": "Due anni prima c’era stata una rivoluzione, armi alla mano. Da allora si litiga seduti.",
+    "fonte": "https://www.rsi.ch/info/ticino-grigioni-e-insubria/Maggioritario-che-cosa-cambierebbe--1877470.html"
+  },
+  {
+    "id": "falloide",
+    "chi": "fausto",
+    "difficile": true,
+    "testo": "Dopo quanto tempo, di solito, si sta male se si mangia un’amanita falloide?",
+    "giusta": "Dopo 6-15 ore",
+    "sbagliate": [
+      "Dopo mezz’ora",
+      "Dopo una settimana"
+    ],
+    "spiegazione": "Qualche volta anche dopo 24. Sentirsi bene dopo cena non vuol dire niente: il Fausto questa la ripete due volte.",
+    "fonte": "https://www.toxinfo.ch/customer/files/930/MB-Amanita-F-2024.pdf"
+  },
+  {
+    "id": "cesio",
+    "chi": "fausto",
+    "difficile": true,
+    "testo": "Che cosa si misura ancora nei funghi ticinesi, dopo l’incidente di Chernobyl del 1986?",
+    "giusta": "Il cesio 137",
+    "sbagliate": [
+      "Il mercurio",
+      "Il piombo"
+    ],
+    "spiegazione": "I funghi lo prendono dal terreno e lo trattengono, e il Cantone controlla. Al buio non brillano: dalle 20 alle 7 è inutile provarci.",
+    "fonte": "https://www4.ti.ch/fileadmin/DSS/DSP/LC/lcinforma/Rapportini/2021/Radioattivita_funghi_ticinesi_2020.pdf"
+  },
+  {
+    "id": "vapko",
+    "chi": "fausto",
+    "difficile": true,
+    "testo": "Chi riunisce la VAPKO, dal 1925?",
+    "giusta": "Chi controlla i funghi",
+    "sbagliate": [
+      "Chi vende le gerle",
+      "Chi cucina il risotto"
+    ],
+    "spiegazione": "È l’associazione svizzera degli organi ufficiali di controllo dei funghi. In cent’anni nessuno li ha mai visti di fretta.",
+    "fonte": "https://www.rsi.ch/info/ambiente/Raccolta-funghi-un%E2%80%99annata-particolare--3228978.html"
   }
 ];
 

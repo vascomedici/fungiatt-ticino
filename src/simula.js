@@ -104,7 +104,7 @@ export function gioca(seme, s, gadget = [], chi = '', giocatore = null) {
   gadget.forEach(id => g.compra(p, id));
   const evento = momento => { const i = g.imprevistoOra(p, momento); if (i) g.scegli(p, s.scelta(p)(i.scelte.filter(x => g.disponibile(p, x)))); };
   // i rivali al quiz fanno le domande, non rispondono
-  const quiz = momento => { if (!chi && g.quizOra(p, momento)) g.apriQuiz(p).domande.forEach((d, n) => g.rispondi(p, n, p.caso() < s.quiz ? d.giusta : null)); };
+  const quiz = momento => { if (!chi && g.quizOra(p, momento)) g.apriQuiz(p).domande.forEach((d, n) => g.rispondi(p, n, p.caso() < (d.difficile ? Math.max(1 / 3, s.quiz - 0.2) : s.quiz) ? d.giusta : null)); };
   for (let vivo = true; vivo;) {
     p.scordati = dimentica(p, s.memoria);
     if (p.convalescenza) { vivo = g.saltaSabato(p); p.storia.push(g.punti(p)); continue; }

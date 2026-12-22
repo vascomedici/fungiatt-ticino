@@ -393,25 +393,31 @@ test('quiz: uno a stagione, mai nel sabato del posto segreto, e dall’ospedale 
   }
   assert.equal(turni.size, 2);
 });
-test('quiz: in ogni valle tre personaggi, una domanda di lì, e le risposte sono mescolate', () => {
-  const posti = new Set();
+test('quiz: in ogni valle tre personaggi, una domanda di lì, una tosta, e le risposte sono mescolate', () => {
+  const posti = new Set(), toste = new Set();
   for (const valle of Object.keys(VALLI)) for (let i = 0; i < 15; i++) {
     const p = alQuiz(valle, 'v' + i), { momento, chi } = QUIZ.incontri[valle];
     assert.ok(g.quizOra(p, momento) && !g.quizOra(p, momento === 'strada' ? 'ritorno' : 'strada'));
     const q = g.apriQuiz(p);
     assert.deepEqual(q.domande.map(d => d.chi), chi);
     assert.ok(q.domande.some(d => d.valli?.includes(valle)), `${valle}: nessuna domanda della valle`);
+    assert.equal(q.domande.filter(d => d.difficile).length, 1, `${valle}: una domanda tosta`);
+    toste.add(q.domande.findIndex(d => d.difficile));
     for (const d of q.domande) { assert.deepEqual([...d.risposte].sort(), [d.giusta, ...d.sbagliate].sort()); posti.add(d.risposte.indexOf(d.giusta)); }
     assert.ok(!g.quizOra(p, momento), 'una volta sola');
     assert.deepEqual(g.apriQuiz(alQuiz(valle, 'v' + i)).domande, q.domande, 'stesso seme e stessa valle, stesse domande');
   }
-  assert.equal(posti.size, 3);
+  assert.equal(posti.size, 3); assert.equal(toste.size, 3, 'la domanda tosta non è sempre allo stesso posto');
 });
 test('quiz: le domande già viste non tornano finché ce ne sono altre', () => {
   let r = vuoto();
   for (let i = 0; i < 60; i++) {
-    const ids = g.apriQuiz(alQuiz('muggio', 'n' + i), r.viste).domande.map(d => d.id);
-    assert.ok(ids.every(id => !r.viste.includes(id)));
+    const { domande } = g.apriQuiz(alQuiz('muggio', 'n' + i), r.viste), ids = domande.map(d => d.id);
+    for (const d of domande) {
+      const pari = DOMANDE.filter(x => x.chi === d.chi && !!x.difficile === !!d.difficile).map(x => x.id), nuove = pari.filter(id => !r.viste.includes(id));
+      // finite quelle nuove, torna quella che non si vede da più tempo
+      assert.ok(nuove.length ? nuove.includes(d.id) : d.id === r.viste.find(id => pari.includes(id)));
+    }
     r = ricordaDomande(r, ids);
   }
   assert.ok(r.viste.length <= DOMANDE.length / 2);
@@ -431,8 +437,9 @@ test('quiz: all’andata la dritta vale oggi, sbagliare non costa niente, tre su
   assert.equal(g.fiutato(t), null);
   g.rispondi(t, 0, d[0].giusta); assert.ok(g.proposte(t).includes(g.fiutato(t)));
   const e = g.rispondi(t, 1, d[1].giusta); assert.equal(e.scoperti.length, 1); assert.ok(t.taccuino[e.scoperti[0]]);
-  assert.equal(t.rep, 0);
-  assert.equal(g.rispondi(t, 2, d[2].giusta).rep, QUIZ.repTre); assert.ok(g.rischioControllo(t) < rischio); assert.equal(t.rep, QUIZ.repTre);
+  const vale = n => d[n].difficile ? QUIZ.repDifficile : 0;
+  assert.equal(t.rep, vale(0) + vale(1));
+  assert.equal(g.rispondi(t, 2, d[2].giusta).rep, QUIZ.repTre + vale(2)); assert.ok(g.rischioControllo(t) < rischio); assert.equal(t.rep, QUIZ.repTre + QUIZ.repDifficile);
   const c = alQuiz('calanca'); g.apriQuiz(c); assert.equal(c.uscita.pesato, false);
   g.rispondi(c, 1, c.serata.domande[1].giusta); assert.equal(c.uscita.pesato, true, 'la bilancia del Fausto');
 });
@@ -449,7 +456,7 @@ test('quiz: al ritorno la dritta aspetta la prima uscita vera, e se l’hai già
   s.radura = null; s.uscita = { ...p.uscita, gerla: [], kg: 0, luoghi: [], valle: null }; g.domenica(s, 'grotto'); g.prossimoSabato(s);
   assert.equal(s.oggi.pesa, true); assert.equal(s.dritte.length, 1);
   const b = alQuiz('calanca'); b.gadget = ['bilancino']; b.zaino = ['bilancino']; const { domande } = g.apriQuiz(b), e = g.rispondi(b, 1, domande[1].giusta);
-  assert.ok(e.doppione); assert.equal(b.rep, QUIZ.rep);
+  assert.ok(e.doppione); assert.equal(b.rep, QUIZ.rep + (domande[1].difficile ? QUIZ.repDifficile : 0));
 });
 test('taccuino: si compra, e i segni restano in vista solo se è nello zaino', () => {
   const p = g.nuovaPartita('appunti'), [id] = Object.entries(GADGET).find(([, o]) => o.effetti.appunti);
@@ -501,6 +508,8 @@ test('i dati pubblicati sono validi e il controllo trova gli errori', () => {
   assert.ok(rotto(d => { d.QUIZ.al = 9; }));
   assert.ok(rotto(d => { d.DOMANDE[0].sbagliate[0] = d.DOMANDE[0].giusta; }), 'due risposte uguali');
   assert.ok(rotto(d => { d.DOMANDE = d.DOMANDE.filter(x => x.chi !== 'fausto'); }), 'il Fausto senza domande');
+  assert.ok(rotto(d => { d.DOMANDE.forEach(x => { if (x.chi === 'renzo') delete x.difficile; }); }), 'il Renzo senza domande toste');
+  assert.ok(rotto(d => { d.DOMANDE[0].fonte = 'me l’ha detto il Renzo'; }), 'la fonte non è una pagina');
   assert.ok(rotto(d => { d.MEMORIA.sera = ''; }));
   assert.ok(!rotto(d => { d.QUIZ.dal = 0; }), 'il quiz si può spegnere');
   assert.ok(controlla(null).length && controlla({}).length);

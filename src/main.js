@@ -323,12 +323,13 @@ function perStrada(dopoQuiz) {
 const SU_TRE = ['Nessuna su tre', 'Una su tre', 'Due su tre', 'Tre su tre'];
 function quiz(poi) {
   const r = leggiRecord(), { valle, momento, domande } = g.apriQuiz(p, eSfida(p.seme) ? [] : r.viste), i = QUIZ.incontri[valle], vinte = [], buonNome = rep => rep ? chip([rep > 0, `${segno(rep)} reputazione`]) : '';
+  const tosta = testo => testo + (QUIZ.repDifficile ? `: ${segno(QUIZ.repDifficile)} reputazione` : ''), daDove = d => `<p class="nota">Fonte: <a href="${d.fonte}" target="_blank" rel="noopener">${new URL(d.fonte).hostname.replace(/^www\d*\./, '')}</a></p>`;
   let rep = 0;
   const finita = momento === 'ritorno' && p.turno + 1 >= g.SABATI; // l'ultimo sabato non c'è una prossima uscita
   salvaRecord(ricordaDomande(r, domande.map(d => d.id)));
   const domanda = n => {
     const d = domande[n];
-    affiche({ classe: 'quiz', immagine: 'chiede_' + d.chi, titolo: i.passaggi[n], testo: d.testo, azioni: d.risposte.map(x => ({ testo: x, vai: () => risposta(n, x) })) });
+    affiche({ classe: 'quiz', immagine: 'chiede_' + d.chi, titolo: i.passaggi[n], testo: d.testo, extra: d.difficile ? `<ul class="effetti">${chip([true, tosta('Domanda tosta')])}</ul>` : '', azioni: d.risposte.map(x => ({ testo: x, vai: () => risposta(n, x) })) });
   };
   const risposta = (n, x) => {
     const d = domande[n], e = g.rispondi(p, n, x), dono = QUIZ.dritte[d.chi][momento];
@@ -337,7 +338,7 @@ function quiz(poi) {
     rep += e.rep;
     affiche({
       classe: 'quiz esito', immagine: 'chiede_' + d.chi, titolo: `${e.giusta ? 'Giusto' : 'No'}: ${d.giusta}`, testo: d.spiegazione,
-      extra: e.giusta ? `<p><b>${PERSONAGGI[d.chi].nome.split(',')[0]}.</b> ${!e.doppione ? dono.testo : finita ? QUIZ.finita : QUIZ.doppione}</p>${e.scoperti.length ? `<ul class="ripasso">${e.scoperti.map(ingrandito).join('')}</ul>` : ''}${chips && `<ul class="effetti">${chips}</ul>`}` : `<p class="nota">Hai detto: ${x}.</p>`,
+      extra: (e.giusta ? `<p><b>${PERSONAGGI[d.chi].nome.split(',')[0]}.</b> ${!e.doppione ? dono.testo : finita ? QUIZ.finita : QUIZ.doppione}</p>${e.scoperti.length ? `<ul class="ripasso">${e.scoperti.map(ingrandito).join('')}</ul>` : ''}${chips && `<ul class="effetti">${chips}</ul>`}` : `<p class="nota">Hai detto: ${x}.</p>`) + daDove(d),
       azioni: [{ testo: n + 1 < domande.length ? 'Prossima domanda' : 'Com’è andata?', principale: true, vai: n + 1 < domande.length ? () => domanda(n + 1) : fine }],
     });
   };
@@ -347,7 +348,7 @@ function quiz(poi) {
   };
   affiche({
     immagine: i.scena, titolo: i.titolo, testo: i.testo,
-    extra: `<ul class="effetti">${[[true, finita ? 'Ogni risposta giusta fa bene alla reputazione' : `Ogni risposta giusta è una dritta per ${momento === 'strada' ? 'oggi' : 'la prossima uscita'}`], QUIZ.repTre && [true, `Tre su tre: ${segno(QUIZ.repTre)} reputazione`]].filter(Boolean).map(chip).join('')}<li>Sbagliare non costa niente</li></ul>`,
+    extra: `<ul class="effetti">${[[true, finita ? 'Ogni risposta giusta fa bene alla reputazione' : `Ogni risposta giusta è una dritta per ${momento === 'strada' ? 'oggi' : 'la prossima uscita'}`], [true, tosta('Una domanda su tre è tosta')], QUIZ.repTre && [true, `Tre su tre: ${segno(QUIZ.repTre)} reputazione`]].filter(Boolean).map(chip).join('')}<li>Sbagliare non costa niente</li></ul>`,
     azioni: [{ testo: 'Sentiamo le domande', principale: true, vai: () => domanda(0) }],
   });
 }

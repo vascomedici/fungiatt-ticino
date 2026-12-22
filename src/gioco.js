@@ -590,15 +590,17 @@ export function saltaSabato(p) {
 // ---- Il quiz ----
 // Una volta a stagione, all'andata o al ritorno: tre domande in fila. Dove, perché e da chi dipende dalla valle scelta.
 // Ogni risposta giusta vale la dritta di chi l'ha fatta: all'andata per oggi, al ritorno per la prossima uscita. Sbagliare non costa niente.
+// Una domanda su tre è tosta, non si sa quale: vale anche un po' di reputazione.
 export const quizOra = (p, momento) => p.quiz === p.turno && !!p.uscita.valle && QUIZ.incontri[p.uscita.valle].momento === momento;
 const mescola = (lista, caso) => lista.map(x => [caso(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
 
-// viste: le domande già capitate nelle partite prima. Si evitano finché ce ne sono altre.
+// viste: le domande già capitate nelle partite prima, dalla più vecchia. Si evitano finché ce ne sono altre, poi torna quella che non si vede da più tempo.
 export function apriQuiz(p, viste = []) {
-  const { valle } = p.uscita, incontro = QUIZ.incontri[valle], caso = creaCaso(p.seme + '/quiz');
+  const { valle } = p.uscita, incontro = QUIZ.incontri[valle], caso = creaCaso(p.seme + '/quiz'), tosta = Math.floor(caso() * incontro.chi.length);
   let diQui = false; // una domanda, se si può, è della valle in cui sei
-  const domande = incontro.chi.map(chi => {
-    const sue = DOMANDE.filter(d => d.chi === chi), nuove = sue.filter(d => !viste.includes(d.id)), lista = nuove.length ? nuove : sue;
+  const domande = incontro.chi.map((chi, n) => {
+    const sue = DOMANDE.filter(d => d.chi === chi && !!d.difficile === (n === tosta)), nuove = sue.filter(d => !viste.includes(d.id));
+    const lista = nuove.length ? nuove : [...sue].sort((a, b) => viste.indexOf(a.id) - viste.indexOf(b.id)).slice(0, 1);
     const locali = diQui ? [] : lista.filter(d => d.valli?.includes(valle)), fra = locali.length ? locali : lista;
     diQui ||= locali.length > 0;
     const d = fra[Math.floor(caso() * fra.length)];
@@ -610,9 +612,10 @@ export function apriQuiz(p, viste = []) {
   return p.serata = { valle, momento: incontro.momento, domande, giuste: 0 };
 }
 export function rispondi(p, n, risposta) {
-  const { domande, momento } = p.serata, { chi, giusta } = domande[n], esito = { giusta: risposta === giusta, rep: 0, scoperti: [], effetti: {}, dritta: false };
+  const { domande, momento } = p.serata, { chi, giusta, difficile } = domande[n], esito = { giusta: risposta === giusta, rep: 0, scoperti: [], effetti: {}, dritta: false };
   if (!esito.giusta) return esito;
   p.serata.giuste++;
+  if (difficile) esito.rep += QUIZ.repDifficile;
   if (p.serata.giuste === domande.length) esito.rep += QUIZ.repTre;
   const dono = QUIZ.dritte[chi][momento], oggi = momento === 'strada';
   if (dono.segno) { const s = insegna(p); if (s) esito.scoperti.push(s); }

@@ -106,7 +106,7 @@ export function controlla(d) {
   serve(['titolo', 'testo', 'cartina', 'bosco', 'domenica', 'sera'].every(k => pieno(d.MEMORIA[k])), 'Taccuino: servono tutti i testi.');
   const z = d.QUIZ;
   serve(Number.isInteger(z.dal) && Number.isInteger(z.al) && z.dal >= 0 && z.dal <= z.al && z.al <= SABATI && z.dal <= SABATI, `Quiz: i sabati devono essere numeri interi fra 0 e ${SABATI}, il primo non dopo il secondo.`);
-  serve(numero(z.rep) && numero(z.repTre) && pieno(z.doppione) && pieno(z.finita), 'Quiz: controlla la reputazione e i testi al posto della dritta.');
+  serve(numero(z.rep) && numero(z.repDifficile) && numero(z.repTre) && pieno(z.doppione) && pieno(z.finita), 'Quiz: controlla la reputazione e i testi al posto della dritta.');
   for (const [chi, c] of Object.entries(d.PERSONAGGI)) for (const m of MOMENTI_QUIZ) {
     const x = z.dritte?.[chi]?.[m];
     if (serve(pieno(x?.testo) && (x.segno || x.dritta || Object.keys(x.effetti ?? {}).length > 0), `Quiz, ${c.nome}: serve una dritta con il suo testo, all’andata e al ritorno.`)) effettiValidi(x.effetti, `Quiz, ${c.nome}`);
@@ -119,7 +119,9 @@ export function controlla(d) {
   }
   if (unici(d.DOMANDE, 'Domande')) {
     for (const x of d.DOMANDE) serve(x.chi in d.PERSONAGGI && ['testo', 'giusta', 'spiegazione', 'fonte'].every(k => pieno(x[k])) && Array.isArray(x.sbagliate) && x.sbagliate.length === 2 && new Set([x.giusta, ...x.sbagliate]).size === 3 && x.sbagliate.every(pieno) && (x.valli === undefined || (Array.isArray(x.valli) && x.valli.every(v => v in d.VALLI))), `Domanda «${x.testo}»: servono chi la fa, tre risposte diverse, spiegazione e fonte.`);
-    for (const [chi, c] of Object.entries(d.PERSONAGGI)) serve(d.DOMANDE.some(x => x.chi === chi), `${c.nome}: serve almeno una domanda.`);
+    // la fonte nel gioco è un link: chi legge deve poter andare a controllare
+    for (const x of d.DOMANDE) serve(/^https?:\/\/[^\s"<>]+\.[^\s"<>]+$/.test(x.fonte), `Domanda «${x.testo}»: la fonte dev’essere l’indirizzo di una pagina, con https:// davanti.`);
+    for (const [chi, c] of Object.entries(d.PERSONAGGI)) for (const tosta of [false, true]) serve(d.DOMANDE.some(x => x.chi === chi && !!x.difficile === tosta), `${c.nome}: serve almeno una domanda ${tosta ? 'tosta' : 'normale'}.`);
   }
   for (const k of SPIEGATI) serve(pieno(d.AIUTI[k]?.titolo) && pieno(d.AIUTI[k]?.testo), `Spiegazione «${k}»: servono titolo e testo.`);
   if (unici(d.EVENTI, 'Eventi')) for (const e of d.EVENTI) {
