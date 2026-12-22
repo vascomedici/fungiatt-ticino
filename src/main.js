@@ -245,6 +245,7 @@ function voce({ fonte, valle, frase }) {
   return `<li><b>${f.nome}.</b> ${f.frasi[frase].replaceAll('{valle}', VALLI[valle].nome)}${passate.length ? ` <small class="${giuste * 2 >= passate.length ? 'bene' : 'male'}">Finora ${giuste} su ${passate.length}</small>` : ''}</li>`;
 }
 
+const generosita = x => x >= 1.2 ? 'Molto alta' : x >= 1.1 ? 'Alta' : x >= 0.95 ? 'Nella norma' : 'Bassa';
 const ORE = { notte: 'Da contrabbandiere', alba: 'Da persona seria', giorno: 'Dopo il cappuccino' };
 function bollettino() {
   const { valle, ora } = scelta, v = VALLI[valle], s = p.stagione.sabati[p.turno], paese = PAESI[v.paese];
@@ -268,7 +269,7 @@ function bollettino() {
       <div class="pioggia"><dt>Pioggia ${aiuto('pioggia')}</dt>${[['Settimana scorsa', scorsa], ['Questa settimana', questa]].map(([t, mm]) => `<dd class="barra" style="--mm:${Math.min(125, mm)}"><span>${t}</span><i></i>${mm} mm</dd>`).join('')}</div>
       <div><dt>Nel bosco ${aiuto('gradi')}</dt><dd>${s.gradi[valle]} °C, favonio ${s.favonio ? 'forte: asciuga tutto' : 'assente'}</dd></div>
       ${g.effetto(p, 'umidita') ? `<div><dt>${nomeGadget('umidita')}</dt><dd>${Math.round(g.abbondanza(p.stagione, p.turno, valle).acqua * 100)}% dell’umidità ideale</dd></div>` : ''}
-      <div><dt>Quota e piante</dt><dd>${v.quota} m, ${v.bosco}</dd></div>
+      <div><dt>Generosità del bosco</dt><dd>${generosita(v.habitat)}</dd></div>
       <div><dt>Sabato scorso ${aiuto('posteggio')}</dt><dd>${s.auto[valle] > 0 ? s.auto[valle] : 'Nessuna'} auto al posteggio${p.turno - p.battuto[valle] <= 2 ? '. Ci sei stat{o|a} da poco: il bosco deve riprendersi' : ''}</dd></div>
     </dl></div><div class="parti">
     <fieldset class="ore"><legend>A che ora parti da ${p.partenza.citta}? ${aiuto('ora')}</legend>${Object.entries(ORE).map(([id, nome]) =>

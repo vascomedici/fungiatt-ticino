@@ -94,7 +94,7 @@ svg { display: block; }
 .bollettino .motto { color: var(--tenue); margin: 4px 0 12px; }
 .regola { padding: 9px 12px; background: #efdcb4; border-radius: 4px; font-size: 14px; }
 .indizi { margin: 14px 0; padding: 0; }
-.indizi div { display: grid; grid-template-columns: 142px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--riga); }
+.indizi div { display: grid; grid-template-columns: 160px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--riga); }
 .indizi dt { color: var(--tenue); }
 .indizi dd { margin: 0; font-weight: 600; }
 .indizi .pioggia { display: block; }

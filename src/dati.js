@@ -5492,7 +5492,6 @@ export const VALLI = {
       1150000
     ],
     "quota": 1500,
-    "bosco": "abete rosso",
     "folla": 0.7,
     "habitat": 1,
     "motto": "Sotto passa il mondo in galleria. Sopra, si spera, i porcini."
@@ -5505,7 +5504,6 @@ export const VALLI = {
       1143500
     ],
     "quota": 1300,
-    "bosco": "abete e faggio",
     "folla": 0.6,
     "habitat": 1,
     "motto": "La valle del sole. Per i funghi, a dipendenza della meteo."
@@ -5518,7 +5516,6 @@ export const VALLI = {
       1137000
     ],
     "quota": 1400,
-    "bosco": "larice e abete",
     "folla": 0.5,
     "habitat": 1.05,
     "motto": "Più tornanti che abitanti."
@@ -5531,7 +5528,6 @@ export const VALLI = {
       1117000
     ],
     "quota": 900,
-    "bosco": "castagno e faggio",
     "folla": 0.4,
     "habitat": 1,
     "motto": "Se soffri l’auto, i funghi li guadagni due volte."
@@ -5544,7 +5540,6 @@ export const VALLI = {
       1098000
     ],
     "quota": 700,
-    "bosco": "castagno",
     "folla": 0.9,
     "habitat": 1.05,
     "motto": "Il posteggio è pieno dal 1987."
@@ -5557,7 +5552,6 @@ export const VALLI = {
       1084500
     ],
     "quota": 850,
-    "bosco": "faggio",
     "folla": 0.7,
     "habitat": 1,
     "motto": "Male che vada, torni a casa col formaggino."
@@ -5570,7 +5564,6 @@ export const VALLI = {
       1134000
     ],
     "quota": 1350,
-    "bosco": "abete rosso",
     "folla": 0.35,
     "habitat": 1.1,
     "motto": "Nessuno ne parla. Un motivo ci sarà."
@@ -5583,7 +5576,6 @@ export const VALLI = {
       1133000
     ],
     "quota": 1050,
-    "bosco": "castagno e abete",
     "folla": 0.3,
     "habitat": 1.1,
     "motto": "Castagni, granito e gente che ti ha già visto."
@@ -5596,7 +5588,6 @@ export const VALLI = {
       1133000
     ],
     "quota": 1600,
-    "bosco": "larice e abete",
     "folla": 0.25,
     "habitat": 1.15,
     "motto": "Svizzera italiana anche questa. Porta il pranzo."
@@ -5609,7 +5600,6 @@ export const VALLI = {
       1109500
     ],
     "quota": 1100,
-    "bosco": "faggio e abete",
     "folla": 0.45,
     "habitat": 1.3,
     "motto": "La valle dei pittori. E dei controlli."
@@ -5622,7 +5612,6 @@ export const VALLI = {
       1104500
     ],
     "quota": 1200,
-    "bosco": "faggio e larice",
     "folla": 0.4,
     "habitat": 1.25,
     "motto": "Di là dalla ramina, terra di contrabbandieri: sei in buona compagnia."
@@ -5635,7 +5624,6 @@ export const VALLI = {
       1128000
     ],
     "quota": 1350,
-    "bosco": "abete e castagno",
     "folla": 0.4,
     "habitat": 1.3,
     "motto": "Mal che vada, pizzoccheri."
