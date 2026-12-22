@@ -1,14 +1,16 @@
 // Controlla che i dati del gioco stiano in piedi. Lo usano l'admin, il server locale e i test.
-import { EFFETTI, EFFETTI_EVENTO, CONDIZIONI, MOMENTI, PARTENZE, SABATI, TRAGUARDI, adatto } from './gioco.js';
+import { QUOTE, EFFETTI, EFFETTI_EVENTO, CONDIZIONI, MOMENTI, PARTENZE, SABATI, TRAGUARDI, adatto } from './gioco.js';
+import { RADURE } from './radura.js';
 import { STRATEGIE } from './simula.js';
 import { NOMI_SCENE, NOMI_FORME, SEGNI_DISEGNATI } from './disegni.js';
 
-export const SEZIONI = ['PARAMETRI', 'GADGET', 'SPECIE', 'SEGNI', 'IMPREVISTI', 'PERSONAGGI', 'EVENTI', 'FONTI', 'LUOGHI', 'GUAI', 'SORPRESE', 'RITROVI', 'CONTROLLO', 'MOSSE', 'INFRAZIONI', 'COMMISSIONI', 'DOMENICA', 'OCCASIONI', 'INTOSSICAZIONI', 'CAMBIO', 'RIVALI', 'VALLI', 'PAESI', 'LUNE', 'TITOLI'];
-// Parametri che sono probabilità o quote: da 0 a 1
-export const QUOTE = ['controlloInRegola', 'controlloInfrazione', 'controlloExtra', 'nascondi', 'chiacchiera', 'tossici', 'dueSegni', 'seguito', 'fuoriPosto', 'erroreOcchio', 'resaBuio', 'settimanaPiovosa', 'favonio', 'quotaTappa', 'rischioTappa', 'controlloTappa', 'sorpresa'];
+export const SEZIONI = ['PARAMETRI', 'GADGET', 'SPECIE', 'SEGNI', 'IMPREVISTI', 'PERSONAGGI', 'EVENTI', 'FONTI', 'LUOGHI', 'GUAI', 'SORPRESE', 'RITROVI', 'CONTROLLO', 'MOSSE', 'INFRAZIONI', 'COMMISSIONI', 'DOMENICA', 'OCCASIONI', 'INTOSSICAZIONI', 'CAMBIO', 'RADURA', 'AIUTI', 'RIVALI', 'VALLI', 'PAESI', 'LUNE', 'TITOLI'];
+export { QUOTE };
 
 // Segnaposto ammessi solo in una sezione, oltre ai nomi dei parametri
 const SEGNAPOSTO = { valle: 'FONTI', quanto: 'COMMISSIONI', segno: 'INTOSSICAZIONI' };
+// I «?» che il gioco mostra
+export const SPIEGATI = ['punti', 'ora', 'pioggia', 'gradi', 'posteggio', 'controlli', 'voci', 'zaino', 'taccuino', 'commissione', 'grotto', 'tappa', 'peso', 'domenica', 'radura'];
 const ATTIVITA = ['controllo', 'risotto', 'grotto', 'vendi', 'sopralluogo', 'riposo', 'visita'];
 
 const numero = x => typeof x === 'number' && Number.isFinite(x), pieno = x => typeof x === 'string' && x.trim() !== '';
@@ -82,6 +84,13 @@ export function controlla(d) {
   if (serve(ATTIVITA.every(a => pieno(d.DOMENICA[a]?.testo) && pieno(d.DOMENICA[a]?.nota) && d.DOMENICA[a].esiti) && Object.keys(d.DOMENICA).length === ATTIVITA.length, 'Domenica: manca un’attività.')) for (const a of ATTIVITA) effettiValidi(d.DOMENICA[a].domani, d.DOMENICA[a].testo);
   for (const m of ['pancia', 'ospedale']) serve(pieno(d.INTOSSICAZIONI[m]?.titolo) && pieno(d.INTOSSICAZIONI[m]?.testo) && NOMI_SCENE.includes(d.INTOSSICAZIONI[m]?.scena), 'Intossicazioni: servono scena, titolo e testo.');
   serve(pieno(d.CAMBIO.titolo) && pieno(d.CAMBIO.testo), 'Primo freddo: servono titolo e testo.');
+  const q = d.RADURA, posti = Math.min(...RADURE.map(m => m.join('').split('f').length - 1)), entro = (k, da, a) => serve(Number.isInteger(q[k]) && q[k] >= da && q[k] <= a, `Posto segreto, ${k}: serve un numero intero fra ${da} e ${a}.`);
+  entro('dal', 0, SABATI); entro('al', q.dal || 0, SABATI); entro('passi', 10, 99); entro('funghi', 1, posti); entro('cattivi', 0, q.funghi); entro('segnati', 0, q.funghi - q.cattivi);
+  entro('vista', 1, 6); entro('fermo', 0, 20); entro('tregua', 1, 20); entro('pausaRenzo', 0, 30);
+  serve(q.kgFungo > 0 && q.kgFungo <= 5 && q.pesoSegnati > 0 && q.pesoSegnati <= 5 && numero(q.repRenzo) && Array.isArray(q.pos) && q.pos.length === 2 && ['nome', 'motto', 'regola'].every(k => pieno(q[k])), 'Posto segreto: controlla nome, testi, peso e reputazione.');
+  for (const t of ['amico', 'neutro', 'nemico']) serve(['titolo', 'testo', 'nota', 'finale'].every(k => pieno(q[t]?.[k])), 'Posto segreto: servono titolo, testo, nota e finale per ogni umore della Pierina.');
+  serve(['renzo', 'guardia', 'pierina'].every(k => pieno(q.battute?.[k])), 'Posto segreto: servono tre battute.');
+  for (const k of SPIEGATI) serve(pieno(d.AIUTI[k]?.titolo) && pieno(d.AIUTI[k]?.testo), `Spiegazione «${k}»: servono titolo e testo.`);
   if (unici(d.EVENTI, 'Eventi')) for (const e of d.EVENTI) {
     serve(Array.isArray(e.valli) && e.valli.length > 0 && e.valli.every(v => v in d.VALLI), `${e.nome}: scegli almeno una valle.`);
     for (const [k, v] of Object.entries(e.effetti ?? {})) {

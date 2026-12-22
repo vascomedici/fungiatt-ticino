@@ -1,5 +1,5 @@
 // Tutte le illustrazioni: SVG a campiture piatte. I colori var(--…) cambiano con l'ora (vedi stile.css).
-import { VALLI, SPECIE, SEGNI } from './dati.js';
+import { VALLI, SPECIE, SEGNI, RADURA } from './dati.js';
 import { proietta, TERRITORI, RESTO_CH, LAGHI } from './mappa.js';
 
 const metti = (x, y, s, dentro, specchia) => `<g transform="translate(${x} ${y}) scale(${specchia ? -s : s} ${s})">${dentro}</g>`;
@@ -131,6 +131,8 @@ const G = {
   mercato: '<path d="M14 62Q10 40 34 28L66 14Q86 10 88 28Q90 42 74 50L42 68Q20 78 14 62Z" fill="#a3322a"/><path d="M42 68Q20 78 14 62Q12 52 18 44Q30 44 38 52Q44 60 42 68Z" fill="#d9756a"/><g fill="#fff0e6"><circle cx="24" cy="56" r="3"/><circle cx="33" cy="62" r="3"/><circle cx="26" cy="66" r="2.5"/></g><path d="M86 18L96 10M50 22L58 54M66 15L76 48" stroke="#f3e6cf" stroke-width="3"/>',
   altro: '<path d="M22 36H78V88H22Z" fill="#c98f52"/><path d="M50 36H78V88H50Z" fill="#a87238"/><path d="M16 24H84V38H16Z" fill="#7b4a22"/><path d="M44 48H56V60H44Z" fill="#f2b632"/>',
 };
+// La cartina della Pierina, per il segnalino del posto segreto
+G.segreto = '<path d="M10 24L36 14L64 24L90 14V76L64 86L36 76L10 86Z" fill="#fff6e6"/><path d="M36 14L64 24V86L36 76Z" fill="#e3d2ae"/><path d="M20 70Q30 52 44 60T62 46" stroke="#7b4a22" stroke-width="4" stroke-dasharray="7 6" fill="none"/><path d="M64 30L82 48M82 30L64 48" stroke="#b8342a" stroke-width="8" stroke-linecap="round"/>';
 export const icona = id => `<svg class="icona" viewBox="0 0 100 100" aria-hidden="true">${G[id] ?? G.altro}</svg>`;
 
 // cupo: da 0 a 1, quanto si copre il cielo.
@@ -195,5 +197,7 @@ export function cartina({ pioggia, favonio }) {
   ${favonio ? '<g class="vento" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"><path d="M330 60q-40 60-20 120t-20 110"/><path d="M200 50q-34 60-14 116t-18 104"/><path d="M470 120q-34 50-16 100t-14 90"/></g>' : ''}
   ${Object.entries(VALLI).filter(([id]) => pioggia[id][1] > 28).map(([id, v]) => { const [x, y] = proietta(...v.pos); return nuvola(x + 26, y - 34, pioggia[id][1]); }).join('')}</svg>`;
 }
-export const posizione = id => { const [x, y] = proietta(...VALLI[id].pos); return `left:${(x / 10).toFixed(1)}%;top:${(y / 6.6).toFixed(1)}%;--x:${(x / 1000).toFixed(3)}`; };
+export const posizione = id => { const [x, y] = proietta(...(VALLI[id] ?? RADURA).pos); return `left:${(x / 10).toFixed(1)}%;top:${(y / 6.6).toFixed(1)}%;--x:${(x / 1000).toFixed(3)}`; };
 export const NOMI_SCENE = Object.keys(SCENE);
+// Per il posto segreto
+export { persona, guardia, auto };

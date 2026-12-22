@@ -2242,7 +2242,7 @@ export const PERSONAGGI = {
         "fortuna": 1.4
       },
       "nota": "Ha messo una buona parola con il bosco.",
-      "finale": "La Pierina ti ha promesso il suo posto segreto. Quando avrà finito di usarlo, verso i centodieci anni."
+      "finale": "La Pierina adesso ti saluta per prima. In paese non succedeva dal 1974."
     },
     "nemico": {
       "effetti": {
@@ -3121,6 +3121,115 @@ export const INTOSSICAZIONI = {
 export const CAMBIO = {
   "titolo": "Primo freddo",
   "testo": "Con il primo freddo il bosco cambia umore: un segno che era buono è diventato cattivo. Nessuno sa quale. Quelli cattivi restano cattivi, gli altri sono tutti da riscoprire."
+};
+
+export const RADURA = {
+  "nome": "Il posto segreto",
+  "motto": "Lo conoscono in due: la Pierina e, da oggi, tu.",
+  "regola": "È una bandita, quindi qui non si raccoglie. La guardia fa il giro e il Renzo arriva dall’altra parte.",
+  "pos": [
+    2709000,
+    1125500
+  ],
+  "dal": 4,
+  "al": 6,
+  "passi": 30,
+  "funghi": 8,
+  "cattivi": 3,
+  "kgFungo": 0.9,
+  "vista": 3,
+  "fermo": 4,
+  "tregua": 6,
+  "pausaRenzo": 5,
+  "segnati": 2,
+  "pesoSegnati": 1.6,
+  "repRenzo": 4,
+  "amico": {
+    "titolo": "Una croce sulla carta del pane",
+    "testo": "La Pierina ti infila in tasca un pezzo di carta del pane. Dentro c’è una croce, fuori c’è scritto «solo oggi». Qualche fungo l’ha già segnato col nastrino, così non fai brutta figura.",
+    "nota": "I funghi col nastrino sono buoni e più grossi. Il Renzo non osa toccarli.",
+    "finale": "Adesso sai dov’è il posto segreto della Pierina. E lei sa che lo sai."
+  },
+  "neutro": {
+    "titolo": "La cartina caduta",
+    "testo": "Alla Pierina, 87 anni e gerla sempre piena, è caduta una cartina dalla borsa. C’è una croce e la data di oggi. L’hai raccolta per ridargliela. Domani.",
+    "nota": "La Pierina non sa che sei qui. Per ora.",
+    "finale": "La cartina della Pierina ce l’hai ancora tu. Ridargliela adesso sarebbe sospetto."
+  },
+  "nemico": {
+    "titolo": "La cartina fotografata",
+    "testo": "Mentre la Pierina era a messa, hai fotografato la sua cartina col natel. Lei però lo sa: è già là, in ciabatte, in mezzo al passaggio.",
+    "nota": "La Pierina non si sposta. Di lì non si passa.",
+    "finale": "La Pierina ha cambiato posto segreto. Quello vecchio, adesso, lo conosce anche il Renzo."
+  },
+  "battute": {
+    "renzo": "Mio!",
+    "guardia": "Alt!",
+    "pierina": "Di qui no."
+  }
+};
+
+export const AIUTI = {
+  "punti": {
+    "titolo": "Come si contano i punti",
+    "testo": "Ogni chilo vale {puntiKg} punti, ogni punto di reputazione {puntiRep}, ogni franco uno. I funghi cattivi, quando si scoprono, si tolgono dal peso."
+  },
+  "ora": {
+    "titolo": "Che cosa cambia con l’ora",
+    "testo": "Chi arriva presto trova il bosco intero: più tardi arrivi, più funghi si sono già presi gli altri. Però prima delle {luceDalle} è buio e senza lampada raccogli solo il {resaBuio}, e in Ticino prima delle 7 raccogliere è vietato. Cambia anche chi incontri."
+  },
+  "pioggia": {
+    "titolo": "Quanta pioggia ci vuole",
+    "testo": "I funghi si prendono il loro tempo: la pioggia della settimana scorsa conta più del doppio di quella di questa. L’ideale sono 50-95 mm in entrambe. Con meno il bosco è avaro, con più qualcosa marcisce. Il favonio asciuga: è come se avesse piovuto un terzo in meno."
+  },
+  "gradi": {
+    "titolo": "Caldo, freddo e favonio",
+    "testo": "Il massimo è a {gradiIdeali} °C. Tre gradi in più o in meno tolgono un quarto del raccolto, cinque più della metà. Il favonio scalda di 3 gradi, già contati qui, e asciuga il terreno."
+  },
+  "posteggio": {
+    "titolo": "Che cosa dicono le auto",
+    "testo": "Tante auto vogliono dire due cose: o ci va sempre un sacco di gente, o sabato scorso i funghi c’erano. Se ci sei appena stato tu, il bosco rende il 45%. Il sabato dopo il 75%, poi torna come prima."
+  },
+  "controlli": {
+    "titolo": "Quanto rischi un controllo",
+    "testo": "In regola ti fermano il {controlloInRegola} delle volte, e va tutto bene. Con un’infrazione si sale al {controlloInfrazione}. Ogni tappa dopo la seconda alza ancora un po’ il rischio. Contano orario, peso, giorni di divieto e patentino."
+  },
+  "voci": {
+    "titolo": "A chi credere",
+    "testo": "Ogni stagione qualcuno ha la vena giusta e ci azzecca quasi sempre, e qualcuno ha la luna storta e sbaglia quasi sempre. Il conto accanto al nome dice com’è andata finora."
+  },
+  "zaino": {
+    "titolo": "A che serve lo zaino",
+    "testo": "Ci stanno {postiZaino} cose e valgono per tutto il sabato. Quello che lasci a casa non conta. Prima di partire puoi cambiarle in bottega."
+  },
+  "taccuino": {
+    "titolo": "Segni buoni e cattivi",
+    "testo": "Basta un segno cattivo per rovinare un fungo. Quest’anno i segni cattivi sono {segniCattivi}, e cambiano a ogni stagione. Dal sabato numero {cambioSegni}, col primo freddo, se ne aggiunge uno e quelli buoni sono da riscoprire."
+  },
+  "commissione": {
+    "titolo": "Come funziona la commissione",
+    "testo": "Ne hai una sola per tutta la stagione. Il conto si aggiorna ogni domenica sera. Se la manchi, perdi {repMancata} punti di reputazione."
+  },
+  "grotto": {
+    "titolo": "Chi sono questi",
+    "testo": "Giocano la tua stessa stagione, ma con la loro fortuna. I punti sono quelli dell’ultima domenica. Il Rezz è sempre primo e non è un errore."
+  },
+  "tappa": {
+    "titolo": "Fermarsi o andare avanti",
+    "testo": "La prima tappa è sicura, poi il rischio cresce. Se capita un guaio perdi una parte della gerla e la giornata finisce lì. Alcuni posti rendono di più col bagnato o con l’asciutto, col caldo o col freddo: leggi l’indizio e guarda il terreno."
+  },
+  "peso": {
+    "titolo": "Quanto pesa la gerla",
+    "testo": "Senza bilancino il peso è a occhio e puoi sbagliare fino al {erroreOcchio}. Il controllore invece ha la bilancia: sopra il limite c’è la multa, e l’eccesso se lo tiene."
+  },
+  "domenica": {
+    "titolo": "Funghi cattivi e domenica",
+    "testo": "I funghi cattivi vengono sempre fuori. Al controllo te li tolgono e basta. A cena uno è mal di pancia, e da {cattiviOspedale} in su è ospedale: salti il sabato dopo. Col risotto ne basta uno. Quello che fai oggi può cambiare anche sabato prossimo."
+  },
+  "radura": {
+    "titolo": "Come funziona",
+    "testo": "Qui ti muovi tu, una casella alla volta. A ogni tuo passo si muovono anche la guardia e il Renzo. Raccogli i funghi buoni, stai lontano dalle caselle gialle e torna alla macchina prima del buio."
+  }
 };
 
 export const RIVALI = [

@@ -1,6 +1,8 @@
-import { PARAMETRI as P, VALLI, PAESI, GADGET, SPECIE, SEGNI, IMPREVISTI, PERSONAGGI, EVENTI, FONTI, LUOGHI, GUAI, SORPRESE, RITROVI, INFRAZIONI, COMMISSIONI, DOMENICA, OCCASIONI, LUNE, TITOLI } from './dati.js';
+import { PARAMETRI as P, VALLI, PAESI, GADGET, SPECIE, SEGNI, IMPREVISTI, PERSONAGGI, EVENTI, FONTI, LUOGHI, GUAI, SORPRESE, RITROVI, INFRAZIONI, COMMISSIONI, DOMENICA, OCCASIONI, LUNE, TITOLI, RADURA } from './dati.js';
 
 export const SABATI = 8;
+// Parametri che sono probabilità o quote: da 0 a 1
+export const QUOTE = ['controlloInRegola', 'controlloInfrazione', 'controlloExtra', 'nascondi', 'chiacchiera', 'tossici', 'dueSegni', 'seguito', 'fuoriPosto', 'erroreOcchio', 'resaBuio', 'settimanaPiovosa', 'favonio', 'quotaTappa', 'rischioTappa', 'controlloTappa', 'sorpresa'];
 export const PARTENZE = { notte: 4.5, alba: 6.25, giorno: 8.5 };
 const decimo = x => Math.round(x * 10) / 10;
 const traZeroEUno = x => Math.min(1, Math.max(0, x));
@@ -94,6 +96,8 @@ export function creaStagione(seme) {
   stagione.commissioni = Array.from({ length: Math.min(3, incarichi.length) }, () => estrai(incarichi).id);
   let occasioni = [];
   sabati.forEach(s => { if (!occasioni.length) occasioni = [...OCCASIONI]; s.occasione = estrai(occasioni).id; });
+  // Il sabato del posto segreto, uno a stagione. Si estrae per ultimo, così il resto della stagione non cambia.
+  stagione.radura = RADURA.dal ? RADURA.dal - 1 + Math.floor(caso() * (RADURA.al - RADURA.dal + 1)) : null;
   return stagione;
 }
 
@@ -117,7 +121,7 @@ export function nuovaPartita(seme, chi = '') {
     seme, stagione, caso: creaCaso(seme + '/partita' + chi),
     turno: 0, kg: 0, franchi: P.budget, rep: 0, gadget: [], zaino: [], storie: {}, oggi: {},
     taccuino: Object.fromEntries(stagione.segni.cattivi.slice(0, P.segniNoti).map(s => [s, 'cattivo'])), commissione: null,
-    battuto: {}, dritte: [], visti: [], convalescenza: false, verbali: 0, diario: [], uscita: null,
+    battuto: {}, dritte: [], visti: [], radura: stagione.radura, convalescenza: false, verbali: 0, diario: [], uscita: null,
   };
 }
 
@@ -182,14 +186,21 @@ const daEvento = (e, chiave) => e?.effetti[chiave] ?? EFFETTI_EVENTO[chiave].neu
 export const arrivo = (p, id, ora, patentino) => PARTENZE[ora] + VALLI[id].viaggio + (patentino ? P.orePatentino : 0) + daEvento(eventoIn(p, id), 'ritardo');
 export const alBuio = (p, ore) => ore < P.luceDalle && !effetto(p, 'luce');
 
+// Quanta parte del bosco si sono già presi gli altri, da 0 a 1: dipende da quanta gente ci va e da quando arrivi
+export const concorrenza = (p, id, alle) => Math.min(1, VALLI[id].folla * daEvento(eventoIn(p, id), 'folla')) * Math.min(0.9, Math.max(0.1, (alle - 5) / 6));
+// Cosa comporta partire a una certa ora, prima di farlo
+export function conseguenze(p, id, ora, patentino) {
+  const alle = arrivo(p, id, ora, patentino);
+  return { alle, buio: alBuio(p, alle), vietato: VALLI[id].paese === 'TI' && alle < 7, presi: concorrenza(p, id, alle) };
+}
+
 export function parti(p, { valle, ora, patentino = false }) {
   const { paese } = VALLI[valle], alle = arrivo(p, valle, ora, patentino), evento = eventoIn(p, valle);
-  const folla = Math.min(1, VALLI[valle].folla * daEvento(evento, 'folla'));
   const buio = alBuio(p, alle);
   p.uscita = {
     valle, ora, paese, patentino, buio, evento, arrivo: alle,
     bosco: abbondanza(p.stagione, p.turno, valle, p.battuto),
-    concorrenza: folla * Math.min(0.9, Math.max(0.1, (alle - 5) / 6)),
+    concorrenza: concorrenza(p, valle, alle),
     resa: effetto(p, 'resa') * daEvento(evento, 'resa') * (buio ? P.resaBuio : 1), kg: 0, prato: [], gerla: [], sequestro: false,
     pesato: effetto(p, 'pesa'), occhio: 1 + (p.caso() * 2 - 1) * P.erroreOcchio,
     tappe: 0, luoghi: [], proposte: null, finito: false, incidente: false,
@@ -494,7 +505,7 @@ export function domenica(p, attivita, chi) {
   f.kg = decimo(p.kg - prima + tolti);
   const specie = {};
   u.gerla.filter(x => !x.cattivo).forEach(x => { specie[x.specie] = (specie[x.specie] ?? 0) + 1; });
-  p.diario.push({ valle: u.valle, kg: decimo(u.kg - tolti), luoghi: u.luoghi, specie, sequestro: u.sequestro, incidente: u.incidente });
+  p.diario.push({ valle: u.valle, radura: u.radura, kg: decimo(u.kg - tolti), luoghi: u.luoghi, specie, sequestro: u.sequestro, incidente: u.incidente });
   f.commissione = verificaCommissione(p);
   return f;
 }
@@ -511,6 +522,8 @@ export function prossimoSabato(p) {
 }
 export function saltaSabato(p) {
   p.convalescenza = false;
+  // dall'ospedale al posto segreto non ci si va: ti aspetta il sabato dopo
+  if (p.radura === p.turno) p.radura++;
   p.oggi = {};
   p.diario.push({ salta: true, kg: 0 });
   verificaCommissione(p);

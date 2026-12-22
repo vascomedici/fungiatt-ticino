@@ -11,8 +11,11 @@ Otto sabati, una gerla e nessuna vergogna. Un gioco goliardico nel browser: sceg
 3. **Bosco a tappe.** A ogni tappa scegli fra due sentieri o torni alla macchina. La prima è sicura, poi il rischio sale. Un guaio ti costa una parte della gerla e chiude la giornata.
 4. **Funghi da riconoscere.** Ogni fungo ha uno o due segni: baffi, cravatta, calze a righe. Alcuni segni sono cattivi, cambiano a ogni stagione e il primo freddo ne aggiunge uno. Il taccuino ricorda quello che hai scoperto. Specie e segni sono inventati e non servono a riconoscere i funghi veri.
 5. **Personaggi con memoria.** Il Renzo, la Carmela, la Pierina e il Fausto hanno una storia in tre puntate. Come li tratti decide come continua e se ti danno una mano.
-6. **Domenica.** Controllo, risotto, grotto, vendita, sopralluogo, divano o visita: ogni scelta cambia anche il sabato dopo. Peso, orari e patentino contano ai controlli sulla strada.
-7. **Classifica del grotto.** I personaggi giocano la tua stessa stagione. Il Rezz è sempre primo.
+6. **Posto segreto.** Una volta a stagione, fra il quarto e il sesto sabato, il gioco diventa una radura vista dall’alto: muovi il tuo personaggio una casella alla volta, mentre la guardia fa il giro e il Renzo ti ruba i funghi. Come stai con la Pierina cambia quello che trovi.
+7. **Domenica.** Controllo, risotto, grotto, vendita, sopralluogo, divano o visita: ogni scelta cambia anche il sabato dopo. Peso, orari e patentino contano ai controlli sulla strada.
+8. **Classifica del grotto.** I personaggi giocano la tua stessa stagione. Il Rezz è sempre primo.
+
+I «?» spiegano le regole che non si vedono: che cosa cambia con l’ora di partenza, quanta pioggia ci vuole, quanto si rischia ai controlli.
 
 Record e giorni di fila restano nel browser di chi gioca. Il gioco non raccoglie né invia dati.
 
@@ -25,7 +28,7 @@ npm start   # gioco: http://localhost:8137, admin: http://localhost:8137/admin.h
 npm test
 ```
 
-L'**admin** modifica domande, risposte, probabilità, gadget, funghi e segni, personaggi, commissioni, domeniche, bosco, eventi, voci, rivali, valli e testi, con un simulatore che mostra l'effetto sul punteggio. Salva in `src/dati.js` e tiene le versioni precedenti in `.storico/`. Il salvataggio funziona solo in locale: online l'admin serve per provare.
+L'**admin** modifica domande, risposte, probabilità, gadget, funghi e segni, personaggi, commissioni, domeniche, bosco, eventi, voci, rivali, valli, posto segreto, spiegazioni e testi, con un simulatore che mostra l'effetto sul punteggio. Salva in `src/dati.js` e tiene le versioni precedenti in `.storico/`. Il salvataggio funziona solo in locale: online l'admin serve per provare.
 
 | Cosa | File |
 |---|---|
@@ -33,6 +36,10 @@ L'**admin** modifica domande, risposte, probabilità, gadget, funghi e segni, pe
 | Formule, gadget, funghi, storie, commissioni, bosco, controlli | `src/gioco.js` |
 | Validità dei dati | `src/controlla.js` |
 | Giocatori automatici, rivali e classifica | `src/simula.js` |
+| Posto segreto: radure e regole | `src/radura.js` |
+| Posto segreto: disegno e comandi | `src/radura-vista.js`, `radura.css` |
+| Pagina per provarlo da solo | `radura.html`, `src/radura-pagina.js` |
+| Spiegazioni dei «?» | `src/aiuti.js` |
 | Record e giorni di fila | `src/record.js` |
 | Illustrazioni, icone e cartina | `src/disegni.js` |
 | Schermate del gioco e dell'admin | `src/main.js`, `src/admin.js` |

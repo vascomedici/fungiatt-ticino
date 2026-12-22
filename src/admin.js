@@ -3,8 +3,8 @@
 import * as modulo from './dati.js';
 import { EFFETTI, EFFETTI_EVENTO, CONDIZIONI, MOMENTI, TRAGUARDI, probabilita, valore, valoreAtteso } from './gioco.js';
 import { scena, icona, fungo, NOMI_SCENE, NOMI_FORME } from './disegni.js';
-import { STRATEGIE, simula } from './simula.js';
-import { controlla, SEZIONI, QUOTE } from './controlla.js';
+import { STRATEGIE, simula, simulaRadure } from './simula.js';
+import { controlla, SEZIONI, QUOTE, SPIEGATI } from './controlla.js';
 
 const dati = Object.fromEntries(SEZIONI.map(s => [s, modulo[s]]));
 const $ = s => document.querySelector(s), pagina = $('#pagina');
@@ -59,6 +59,11 @@ const PARAM = {
     budget: ['Franchi all’inizio'], postiZaino: ['Posti nello zaino'], prezzoKg: ['Prezzo di un chilo al ristorante'], costoGrotto: ['Costo del grotto'], repGrotto: ['Reputazione dal grotto'],
     costoPatentino: ['Costo del patentino'], orePatentino: ['Ore perse per il patentino'], puntiKg: ['Punti per chilo'], puntiRep: ['Punti per reputazione'],
   },
+};
+const UMORI = { neutro: 'La Pierina non sa niente', amico: 'La Pierina ti è amica', nemico: 'La Pierina ce l’ha con te' };
+const REGOLE_RADURA = {
+  dal: ['Dal sabato numero', '0 vuol dire mai'], al: ['Al sabato numero', 'Se ne sceglie uno a caso fra i due'], passi: ['Passi prima del buio'], funghi: ['Funghi'], cattivi: ['Di cui cattivi'], kgFungo: ['Peso medio di un fungo, kg'],
+  repRenzo: ['Reputazione se raccogli più del Renzo'], pausaRenzo: ['Turni di pausa del Renzo dopo ogni fungo', 'Più sono, meno ne raccoglie'], vista: ['Caselle che la guardia vede davanti a sé'], fermo: ['Passi persi se ti ferma'], tregua: ['Turni in cui poi non ti guarda'], segnati: ['Funghi buoni segnati dalla Pierina', 'Solo se ti è amica. Il Renzo non li tocca'], pesoSegnati: ['Peso dei funghi segnati', 'Moltiplica il peso normale'],
 };
 let aperto = 0, freq, ultimaPagina;
 
@@ -138,6 +143,16 @@ const PAGINE = {
     <section class="scheda"><h2>Voci di paese</h2><p>Una buona valle è fra le prime tre del sabato, una cattiva nella metà peggiore. Ogni stagione una fonte a caso sale al 95% e un’altra scende al 10%.</p>${dati.FONTI.map((f, i) => { const v = `FONTI.${i}`; return `<fieldset class="risposta"><legend>${esc(f.nome)}</legend><div class="riga">${campo('Nome', `${v}.nome`)}${campo('Parla di', `${v}.dice`, 'uno', { voci: [['bene', 'valli buone'], ['male', 'valli da evitare']] })}</div>${campo('Dice la verità', `${v}.verita`, 'quota')}${frasi(`${v}.frasi`)}<p class="comandi">${azione('via', 'Elimina fonte', v, 'togli')}</p></fieldset>`; }).join('')}<p class="comandi">${azione('aggiungi', 'Nuova fonte', 'FONTI', 'forte')}</p></section>
     <section class="scheda"><h2>Rivali al grotto</h2>${dati.RIVALI.map((_, i) => { const v = `RIVALI.${i}`; return `<div class="riga">${campo('Nome', `${v}.nome`)}${campo('Come gioca', `${v}.strategia`, 'uno', { voci: Object.entries(STRATEGIE).map(([k, s]) => [k, s.nome]) })}${campo('Sempre primo', `${v}.primo`, 'si')}${campo('Battuta', `${v}.battuta`, 'testo', { classe: 'largo' })}${azione('via', 'Togli', v, 'togli')}</div>`; }).join('')}<p class="comandi">${azione('aggiungi', 'Nuovo rivale', 'RIVALI', 'forte')}</p></section>`],
 
+  radura: ['Posto segreto', () => `<h1>Posto segreto</h1><p class="intro">Una volta a stagione il giocatore muove il suo personaggio in una radura vista dall’alto. Prende il posto dell’uscita di quel sabato. Quello che trova dipende da come sta con la Pierina.</p>
+    <section class="scheda"><h2>Come va in media</h2><p>Un giocatore tipico in 200 radure, col taccuino di prova: tre segni buoni e tre cattivi già noti.</p><div id="radure">Calcolo…</div>
+      <p class="comandi"><span>Provalo con le modifiche salvate:</span>${Object.entries({ neutro: 'Pierina neutra', amico: 'Pierina amica', nemico: 'Pierina arrabbiata' }).map(([u, t]) => `<a href="radura.html?pierina=${u}" target="fungiatt-radura">${t}</a>`).join('')}</p></section>
+    <section class="scheda"><h2>Regole</h2>${Object.entries(REGOLE_RADURA).map(([k, [nome, aiuto]]) => campo(nome, `RADURA.${k}`, 'num', { passo: /kg|peso/.test(k) ? 0.1 : 1, aiuto, classe: 'disteso' })).join('')}</section>
+    <section class="scheda"><h2>Testi</h2>${campo('Nome sulla cartina', 'RADURA.nome')}${campo('Motto', 'RADURA.motto')}${campo('Regola', 'RADURA.regola', 'area')}<div class="riga">${campo('Fumetto del Renzo', 'RADURA.battute.renzo')}${campo('Fumetto della guardia', 'RADURA.battute.guardia')}${campo('Fumetto della Pierina', 'RADURA.battute.pierina')}</div></section>
+    ${Object.entries(UMORI).map(([u, t]) => `<section class="scheda"><h2>${t}</h2>${campo('Titolo', `RADURA.${u}.titolo`)}${campo('Annuncio', `RADURA.${u}.testo`, 'area')}${campo('Nota nella radura', `RADURA.${u}.nota`, 'area')}${campo('Finale di stagione', `RADURA.${u}.finale`, 'area')}</section>`).join('')}`, disegnaRadure],
+
+  aiuti: ['Spiegazioni', () => `<h1>Spiegazioni</h1><p class="intro">Quello che si legge toccando i «?» nel gioco. Un parametro fra graffe, come {resaBuio}, diventa il suo valore. Se cambi una regola che non è un parametro, controlla anche il testo.</p>
+    <div class="griglia">${SPIEGATI.map(k => `<section class="scheda">${campo('Titolo', `AIUTI.${k}.titolo`)}${campo('Testo', `AIUTI.${k}.testo`, 'area')}</section>`).join('')}</div>`],
+
   probabilita: ['Probabilità', () => `<h1>Probabilità e regole</h1><p class="intro">I numeri che governano il gioco, senza gadget.</p>${Object.entries(PARAM).map(([gruppo, voci]) => `<section class="scheda"><h2>${gruppo}</h2>
     ${Object.entries(voci).map(([k, [nome, aiuto]]) => campo(nome, `PARAMETRI.${k}`, QUOTE.includes(k) ? 'quota' : 'num', { passo: 0.5, aiuto, classe: 'disteso' })).join('')}</section>`).join('')}
     <section class="scheda"><h2>Multe</h2>${Object.entries(dati.INFRAZIONI).map(([k, i]) => `<div class="riga">${campo('Infrazione', `INFRAZIONI.${k}.testo`, 'testo', { classe: 'largo' })}${campo('Franchi', `INFRAZIONI.${k}.multa`, 'num')}${campo('Sequestro totale', `INFRAZIONI.${k}.tutto`, 'si')}</div>`).join('')}</section>`],
@@ -199,6 +214,14 @@ async function calcolaGadget() {
   }
 }
 
+function disegnaRadure() {
+  setTimeout(() => {
+    if (!$('#radure') || controlla(dati).length) return;
+    const pc = x => `${num(x * 100)}%`;
+    $('#radure').innerHTML = `<table class="tabella"><thead><tr><th>Umore</th><th>Kg buoni</th><th>Funghi cattivi presi</th><th>Kg del Renzo</th><th>Raccoglie più del Renzo</th><th>Fermi della guardia</th><th>Finisce al buio</th></tr></thead><tbody>${Object.entries(UMORI).map(([u, t]) => { const r = simulaRadure(u); return `<tr><th>${t}</th><td>${num(r.kg, 2)}</td><td>${num(r.cattivi, 1)}</td><td>${num(r.renzo, 2)}</td><td>${pc(r.meglio)}</td><td>${num(r.controlli, 2)}</td><td>${pc(r.buio)}</td></tr>`; }).join('')}</tbody></table>`;
+  });
+}
+
 // ---- Stato, salvataggio, azioni ----
 const impronta = () => JSON.stringify(dati);
 let salvato = impronta(), puoSalvare = false, timer;
@@ -219,6 +242,7 @@ function aggiorna(messaggio) {
     if (ultimaPagina === 'domenica') mostraRiuscite();
     $('#polso').innerHTML = `<b>${num(r.punti)}</b> punti medi<br>del giocatore tipico${d ? `<br><strong>${segno(d)}</strong> con le modifiche` : ''}`;
     if (ultimaPagina === 'simulatore') disegnaBarre();
+    if (ultimaPagina === 'radura') disegnaRadure();
   }, 350);
 }
 function mostra() {

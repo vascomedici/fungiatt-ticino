@@ -75,6 +75,8 @@
 .effetto .togli { margin-bottom: 8px; }
 .usi { margin-top: 8px; font-size: 14px; color: var(--tenue); }
 
+#pagina #radure { overflow-x: auto; }
+#pagina .comandi a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
 .tabella { width: 100%; border-collapse: collapse; background: #fff6e6; border-radius: 4px; font-variant-numeric: tabular-nums; }
 .tabella th, .tabella td { padding: 9px 12px; text-align: right; border-top: 1px solid var(--riga); }
 .tabella thead th { border: 0; font-size: 13px; color: var(--tenue); vertical-align: bottom; }
