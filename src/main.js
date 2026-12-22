@@ -2,10 +2,10 @@ import { VALLI, PAESI, CONTROLLO, MOSSE, INFRAZIONI, DOMENICA, INTOSSICAZIONI, C
 import * as g from './gioco.js';
 import { rivali, classificaGrotto } from './simula.js';
 import { leggiRecord, registra, salvaRecord, serie } from './record.js';
-import { scena, cartina, posizione, icona, fungo } from './disegni.js';
+import { scena, cartina, posizione, icona, fungo, primoPiano } from './disegni.js';
 
 const radice = document.getElementById('gioco');
-let p, scelta, avversari;
+let p, scelta, avversari, scheda;
 
 const num = x => x.toLocaleString('it-CH', { maximumFractionDigits: 1 });
 const segno = x => (x > 0 ? '+' : '−') + num(Math.abs(x));
@@ -25,7 +25,7 @@ function mostra(html, { ora } = {}) {
 
 const testata = () => `<header class="testata"><span class="marchio">Fungiatt Ticino</span>
   <ol class="sabati" aria-label="Sabato ${Math.min(p.turno + 1, g.SABATI)} di ${g.SABATI}">${Array.from({ length: g.SABATI }, (_, i) => `<li class="${i < p.turno ? 'fatto' : i === p.turno ? 'oggi' : ''}"></li>`).join('')}</ol>
-  <dl class="conti"><div><dd>${num(p.kg)}</dd><dt>kg</dt></div><div><dd>${meno(p.franchi)}</dd><dt>franchi</dt></div><div><dd>${meno(p.rep)}</dd><dt>reputazione</dt></div></dl></header>`;
+  <dl class="conti"><div><dd>${num(p.kg)}</dd><dt>kg</dt></div><div><dd>${meno(p.franchi)}</dd><dt data-corto="fr.">franchi</dt></div><div><dd>${meno(p.rep)}</dd><dt data-corto="rep.">reputazione</dt></div></dl></header>`;
 
 // azioni: [{ testo, nota, vai, principale, chiusa, rischio, etichetta }]. prato: i funghi da toccare, sopra al disegno.
 function affiche({ immagine, titolo, testo = '', extra = '', azioni, ora, prato = '', cupo, classe = '' }) {
@@ -65,6 +65,7 @@ function inizia(seme) {
   p = g.nuovaPartita(seme);
   avversari = rivali(seme);
   scelta = { valle: 'leventina', ora: 'alba', patentino: false };
+  scheda = 'valle';
   incarico();
 }
 
@@ -91,7 +92,7 @@ const GIUDIZI = { cattivo: ['✗', 'cattivo'], buono: ['✓', 'buono'], ignoto: 
 function taccuino() {
   const di = id => p.taccuino[id] ?? 'ignoto', ordine = ['cattivo', 'ignoto', 'buono'];
   return `<ul class="taccuino">${Object.keys(SEGNI).sort((a, b) => ordine.indexOf(di(a)) - ordine.indexOf(di(b))).map(id =>
-    `<li class="${di(id)}" title="${SEGNI[id].nome}: ${GIUDIZI[di(id)][1]}">${fungo(null, [id])}<b aria-hidden="true">${GIUDIZI[di(id)][0]}</b><span>${SEGNI[id].nome}<i>: ${GIUDIZI[di(id)][1]}</i></span></li>`).join('')}</ul>`;
+    `<li class="${di(id)}" title="${SEGNI[id].nome}: ${GIUDIZI[di(id)][1]}">${primoPiano(id)}<b aria-hidden="true">${GIUDIZI[di(id)][0]}</b><span>${SEGNI[id].nome}<i>: ${GIUDIZI[di(id)][1]}</i></span></li>`).join('')}</ul>`;
 }
 const scoperti = segni => segni.length ? `<ul class="effetti">${segni.map(s => chip([p.taccuino[s] === 'buono', `${GIUDIZI[p.taccuino[s]][0]} ${SEGNI[s].nome}: segno ${GIUDIZI[p.taccuino[s]][1]}`])).join('')}</ul>` : '';
 const conosciuti = () => Object.keys(p.storie).filter(chi => p.storie[chi].legame);
@@ -146,12 +147,21 @@ function sabato() {
   mostra(`${testata()}<section class="tavola"><div class="riquadro">
     <div class="foglio">${cartina({ pioggia: s.pioggia, favonio: s.favonio })}${Object.entries(VALLI).map(([id, v]) =>
       `<button type="button" class="pin ${v.paese}${p.dritte.includes(id) ? ' dritta' : ''}" data-valle="${id}" style="${posizione(id)}"><span>${v.nome}</span>${s.eventi[id] ? `<i class="segnale">${icona(s.eventi[id])}</i>` : ''}</button>`).join('')}</div>
-    <p class="legenda"><span><i style="background:var(--rosso)"></i>Ticino</span><span><i style="background:var(--giallo)"></i>Grigioni italiano</span><span><i style="background:var(--verde);border-radius:2px"></i>Oltre confine</span>${p.dritte.length ? '<span>★ dritta affidabile</span>' : ''}<span>Nuvola: ha piovuto in settimana</span><span>Cerchio giallo: succede qualcosa</span></p></div>
+    <details class="legenda"${matchMedia('(max-width: 900px), (max-height: 500px)').matches ? '' : ' open'}><summary>Legenda</summary><p><span><i style="background:var(--rosso)"></i>Ticino</span><span><i style="background:var(--giallo)"></i>Grigioni italiano</span><span><i style="background:var(--verde);border-radius:2px"></i>Oltre confine</span>${p.dritte.length ? '<span>★ dritta affidabile</span>' : ''}<span>Nuvola: ha piovuto in settimana</span><span>Cerchio giallo: succede qualcosa</span></p></details></div>
+    <div class="schede" role="group" aria-label="Prima di partire">${Object.entries({ valle: 'Valle', voci: 'Voci', zaino: 'Zaino', appunti: 'Appunti', ...(p.turno && { grotto: 'Grotto' }) }).map(([id, nome]) => `<button type="button" data-apri="${id}">${nome}</button>`).join('')}</div>
     <div class="sotto"><div class="voci"></div><div class="zaino"><h3>Nello zaino</h3>${posti()}<button type="button">Apri la bottega</button>${vantaggi()}</div>
     <div class="incarico"><h3>Commissione</h3>${statoCommissione()}</div><div class="appunti"><h3>Taccuino dei segni</h3>${taccuino()}<p class="nota">Un segno cattivo basta a rovinare il fungo. Cambiano a ogni stagione.</p></div>
     ${p.turno ? `<div class="grotto"><h3>Classifica del grotto</h3>${grotto()}</div>` : ''}</div><form class="bollettino"></form></section>`, { ora: scelta.ora });
   radice.querySelector('.zaino button').addEventListener('click', bottega);
-  radice.querySelectorAll('.pin').forEach(b => b.addEventListener('click', () => { scelta.valle = b.dataset.valle; bollettino(); }));
+  radice.querySelectorAll('[data-apri]').forEach(b => b.addEventListener('click', () => {
+    apri(b.dataset.apri);
+    // Se tra le schede e la partenza resta poco posto, la cartina scorre via e il testo si legge.
+    const schede = b.parentElement.getBoundingClientRect();
+    if (schede.top > 0 && radice.querySelector('.parti').getBoundingClientRect().top - schede.bottom < 220)
+      scrollBy({ top: schede.top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }));
+  apri(scheda);
+  radice.querySelectorAll('.pin').forEach(b => b.addEventListener('click', () => { scelta.valle = b.dataset.valle; apri('valle'); bollettino(); }));
   const modulo = radice.querySelector('.bollettino');
   modulo.addEventListener('change', e => {
     if (e.target.name === 'ora') scelta.ora = document.body.dataset.ora = e.target.value;
@@ -162,6 +172,13 @@ function sabato() {
   });
   modulo.addEventListener('submit', e => { e.preventDefault(); partenza(); });
   bollettino();
+}
+
+// Sul telefono cartina e partenza restano ferme, il resto si guarda una scheda alla volta
+function apri(id) {
+  scheda = id;
+  radice.querySelector('.tavola').dataset.scheda = id;
+  radice.querySelectorAll('[data-apri]').forEach(b => b.setAttribute('aria-pressed', b.dataset.apri === id));
 }
 
 // Una voce di paese, con quante volte la fonte ci ha preso finora
@@ -176,9 +193,9 @@ function bollettino() {
   const { valle, ora } = scelta, v = VALLI[valle], s = p.stagione.sabati[p.turno], paese = PAESI[v.paese];
   const estero = v.paese === 'IT', patentino = estero && scelta.patentino, [scorsa, questa] = s.pioggia[valle], evento = g.eventoIn(p, valle);
   radice.querySelectorAll('.pin').forEach(b => b.setAttribute('aria-pressed', b.dataset.valle === valle));
-  radice.querySelector('.voci').innerHTML = `<h3>Voci di paese</h3><ul><li>${s.luna}</li>${s.voci.map(voce).join('')}
-    <li>Posteggio in ${v.nome}, sabato scorso: ${s.auto[valle] > 0 ? s.auto[valle] : 'nessuna'} auto.</li>${p.turno - p.battuto[valle] <= 2 ? '<li>Qui ci sei stato da poco: il bosco deve ancora riprendersi.</li>' : ''}</ul>${p.turno ? '' : '<p class="nota">Ogni stagione qualcuno ha la vena giusta e qualcuno la luna storta. Tieni d’occhio chi ci azzecca.</p>'}`;
-  radice.querySelector('.bollettino').innerHTML = `
+  radice.querySelector('.voci').innerHTML = `<h3>Voci di paese</h3><ul><li>${s.luna}</li>${s.voci.map(voce).join('')}</ul>${p.turno ? '' : '<p class="nota">Ogni stagione qualcuno ha la vena giusta e qualcuno la luna storta. Tieni d’occhio chi ci azzecca.</p>'}`;
+  const arrivo = id => { const h = g.arrivo(p, valle, id, patentino); return `arrivi alle ${orario(h)}${g.alBuio(p, h) ? ', al buio' : ''}`; };
+  radice.querySelector('.bollettino').innerHTML = `<div class="valle">
     <p class="data">${data(p.turno, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
     <h2 tabindex="-1" aria-live="polite">${v.nome}</h2><p class="motto">${v.motto}</p>
     ${evento ? `<div class="evento">${icona(evento.id)}<div><h3>${evento.nome}</h3><p>${evento.testo}</p><ul class="effetti">${Object.entries(evento.effetti).map(([k, x]) => chip(g.EFFETTI_EVENTO[k].dice(x))).join('')}</ul></div></div>` : ''}
@@ -189,14 +206,17 @@ function bollettino() {
       <div><dt>Nel bosco</dt><dd>${s.gradi[valle]} °C, favonio ${s.favonio ? 'forte: asciuga tutto' : 'assente'}</dd></div>
       ${g.effetto(p, 'umidita') ? `<div><dt>${nomeGadget('umidita')}</dt><dd>${Math.round(g.abbondanza(p.stagione, p.turno, valle).acqua * 100)}% dell’umidità ideale</dd></div>` : ''}
       <div><dt>Quota e piante</dt><dd>${v.quota} m, ${v.bosco}</dd></div>
-    </dl>
+      <div><dt>Posteggio, sabato scorso</dt><dd>${s.auto[valle] > 0 ? s.auto[valle] : 'Nessuna'} auto${p.turno - p.battuto[valle] <= 2 ? '. Ci sei stato da poco: il bosco deve riprendersi' : ''}</dd></div>
+    </dl></div><div class="parti">
     <fieldset class="ore"><legend>A che ora parti da Bellinzona?</legend>${Object.entries(ORE).map(([id, nome]) =>
-      `<label><input type="radio" name="ora" value="${id}"${id === ora ? ' checked' : ''}><b>${orario(g.PARTENZE[id])}</b> ${nome}<small>arrivi alle ${orario(g.arrivo(p, valle, id, patentino))}${g.alBuio(p, g.arrivo(p, valle, id, patentino)) ? ', al buio' : ''}</small></label>`).join('')}
+      `<label><input type="radio" name="ora" value="${id}"${id === ora ? ' checked' : ''}><b>${orario(g.PARTENZE[id])}</b> <span>${nome}</span><small>${arrivo(id)}</small></label>`).join('')}
     ${estero ? `<label><input type="checkbox" name="patentino"${patentino ? ' checked' : ''}> Fai il patentino<small>${PARAMETRI.costoPatentino} franchi, ${PARAMETRI.orePatentino} ore: vuole lo SPID</small></label>` : ''}</fieldset>
-    <button class="bottone">Parti per ${v.nome}</button>`;
+    <p class="in-breve">${ORE[ora]}: ${arrivo(ora)}.</p>
+    <button class="bottone">Parti per ${v.nome}</button></div>`;
 }
 
 function partenza() {
+  scheda = 'valle';
   g.parti(p, { ...scelta, patentino: VALLI[scelta.valle].paese === 'IT' && scelta.patentino });
   const i = g.imprevistoOra(p, 'strada'), { evento: e } = p.uscita;
   if (i) imprevisto(i, bosco);
@@ -228,7 +248,7 @@ function pannello(presi = 0) {
   const u = { ...p.uscita, kg: p.uscita.kg + presi }, { limite } = PAESI[u.paese], kg = g.stima(u);
   return `<div class="gerla${u.pesato ? '' : ' occhio'}${g.sembraTroppo(u) ? ' troppa' : ''}">
       <div class="misura" style="--pieno:${Math.min(100, kg / limite * 66.7).toFixed(1)}%"><i></i><u></u></div>
-      <p>${!u.kg ? '<b>Gerla vuota.</b>' : `<b>${quanto(u)}</b> nella gerla.`} Il limite è ${limite} kg.</p></div>`;
+      <p>${u.kg ? `<b>${quanto(u)}</b> in gerla` : '<b>Gerla vuota</b>'}, limite ${limite} kg</p></div>`;
 }
 function terreno() {
   const u = p.uscita, { mm, gradi } = u.bosco;
@@ -258,7 +278,7 @@ function bosco({ immagine, titolo, testo, extra = '' }, saltaAvviso) {
   affiche({
     classe: 'tappa', immagine, titolo, testo, cupo: Math.min(1, u.tappe / PARAMETRI.tappeMassime),
     prato: quanti ? `<div class="prato" role="group" aria-label="Funghi trovati">${u.prato.map(carta).join('')}</div>` : '',
-    extra: `${quanti ? `<p class="istruzione">${p.turno ? 'Tocca quelli da lasciare lì.' : 'Sono già nella gerla. Guardali bene e tocca quelli che vuoi lasciare lì: quelli con un segno cattivo fanno male.'}</p>${taccuino()}` : ''}${extra}<div class="peso-gerla"></div>${terreno()}<h3 class="domanda">${avviso ? 'Qualcosa si muove.' : u.finito ? 'Si è fatto tardi: basta così.' : u.tappe ? 'Ancora una tappa?' : 'Da dove cominci?'}</h3>`,
+    extra: `${quanti ? `<p class="istruzione">${p.turno || u.tappe > 1 ? 'Tocca quelli da lasciare lì.' : 'Sono già nella gerla. Guardali bene e tocca quelli che vuoi lasciare lì: quelli con un segno cattivo fanno male.'}</p>${taccuino()}` : ''}${extra}<div class="peso-gerla"></div>${terreno()}<h3 class="domanda${vie.length ? ' ovvia' : ''}">${avviso ? 'Qualcosa si muove.' : u.finito ? 'Si è fatto tardi: basta così.' : u.tappe ? 'Ancora una tappa?' : 'Da dove cominci?'}</h3>`,
     azioni: avviso ? [{ testo: 'Fermo. Che cos’è?', principale: true, vai: poi(() => imprevisto(avviso, r => bosco(r, true))) }] : [...vie, u.tappe && { testo: 'Torna alla macchina', principale: true, vai: poi(raccolto) }].filter(Boolean),
   });
   const pesa = () => { radice.querySelector('.peso-gerla').innerHTML = pannello(presi().reduce((s, i) => s + u.prato[i].kg, 0)); };
@@ -406,7 +426,7 @@ function finale() {
   salvaRecord(dopo);
   const giorni = serie(dopo.sfide, p.seme);
   affiche({
-    ora: 'alba', immagine: 'finale', titolo: nome, testo: motto,
+    classe: 'chiusura', ora: 'alba', immagine: 'finale', titolo: nome, testo: motto,
     extra: `<p class="peso">${totale.toLocaleString('it-CH')}<small> punti</small></p>
       <ul class="effetti">${[nuovo && chip([true, 'Nuovo record']), !nuovo && dopo.record !== null && `<li>Record: ${dopo.record.toLocaleString('it-CH')}</li>`, giorni > 1 && chip([true, `${giorni} giorni di fila`]), ripetuta && `<li>Sfida già giocata: vale il primo risultato, ${dopo.sfide[p.seme].toLocaleString('it-CH')}</li>`].filter(Boolean).join('')}</ul>
       <h3 class="domanda">Classifica del grotto</h3>${grotto(true)}

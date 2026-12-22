@@ -148,6 +148,12 @@ test('commissione: premio una volta sola, malus se scade', () => {
   for (const [id, [ok, n]] of Object.entries(incarichi)) assert.ok(n > 0 && ok > 0 && ok / n < 0.95, `${id}: ${ok} su ${n}`);
 });
 
+test('ogni segno e ogni specie hanno un disegno, e nel taccuino il segno è ingrandito', async () => {
+  const { fungo, primoPiano } = await import('../src/disegni.js');
+  for (const k of Object.keys(SEGNI)) { assert.notEqual(fungo(null, [k]), fungo(null, []), `${k} si vede`); assert.ok(!primoPiano(k).includes('0 -6 100 124'), `${k} è inquadrato`); }
+  for (const k of Object.keys(SPECIE)) assert.ok(fungo(k, []).includes(SPECIE[k].colore));
+});
+
 test('bottega: si compra solo coi soldi, lo zaino ha un limite, si può cambiare', () => {
   const p = g.nuovaPartita('b'); p.franchi = 1000;
   const [a, b, c, d] = Object.keys(dati.GADGET);

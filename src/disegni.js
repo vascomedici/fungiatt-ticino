@@ -1,5 +1,5 @@
 // Tutte le illustrazioni: SVG a campiture piatte. I colori var(--…) cambiano con l'ora (vedi stile.css).
-import { VALLI, SPECIE } from './dati.js';
+import { VALLI, SPECIE, SEGNI } from './dati.js';
 import { proietta, TERRITORI, RESTO_CH, LAGHI } from './mappa.js';
 
 const metti = (x, y, s, dentro, specchia) => `<g transform="translate(${x} ${y}) scale(${specchia ? -s : s} ${s})">${dentro}</g>`;
@@ -174,6 +174,10 @@ export function fungo(specie, segni = []) {
   <path d="${cappello}" fill="${colore}"/><g clip-path="url(#cappello-${forma})"><path d="M60 0H110V90H50Q72 48 60 0Z" fill="#000" opacity=".2"/><ellipse cx="32" cy="${y + 16}" rx="13" ry="6" transform="rotate(-28 32 ${y + 16})" fill="#fff" opacity=".3"/>${strato('cappello')}</g>${strato('davanti')}</svg>`;
 }
 
+// Nel taccuino conta il segno, non il fungo: si inquadra solo la zona in cui sta
+const INQUADRA = { cappello: '2 6 96 72', testa: '2 -8 96 72', gambo: '10 52 80 60', lato: '2 20 96 72' };
+export const primoPiano = id => fungo(null, [id]).replace('0 -6 100 124', INQUADRA[SEGNI[id].zona] ?? '0 -6 100 124');
+
 // ---- Cartina ----
 const monte = (x, y, s = 1) => metti(x, y, s, '<path d="M-22 0L0-30L22 0Z" fill="var(--m1)"/><path d="M0-30L22 0H4Z" fill="var(--m2)"/><path d="M0-30L-7-20L0-22L7-20Z" fill="#fff"/>');
 const nuvola = (x, y, mm) => metti(x, y, mm > 60 ? 1.15 : .85, `<g class="pioggia" stroke="var(--goccia)" stroke-width="3" stroke-linecap="round">${(mm > 60 ? [-16, -6, 4, 14] : [-8, 6]).map(d => `<path d="M${d} 8l-4 11"/>`).join('')}</g><path d="M-24 6Q-32-8-16-11Q-10-26 5-19Q22-23 23-8Q34 4 20 6Z" fill="var(--nuvola)"/>`);
@@ -191,5 +195,5 @@ export function cartina({ pioggia, favonio }) {
   ${favonio ? '<g class="vento" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"><path d="M330 60q-40 60-20 120t-20 110"/><path d="M200 50q-34 60-14 116t-18 104"/><path d="M470 120q-34 50-16 100t-14 90"/></g>' : ''}
   ${Object.entries(VALLI).filter(([id]) => pioggia[id][1] > 28).map(([id, v]) => { const [x, y] = proietta(...v.pos); return nuvola(x + 26, y - 34, pioggia[id][1]); }).join('')}</svg>`;
 }
-export const posizione = id => { const [x, y] = proietta(...VALLI[id].pos); return `left:${(x / 10).toFixed(1)}%;top:${(y / 6.6).toFixed(1)}%`; };
+export const posizione = id => { const [x, y] = proietta(...VALLI[id].pos); return `left:${(x / 10).toFixed(1)}%;top:${(y / 6.6).toFixed(1)}%;--x:${(x / 1000).toFixed(3)}`; };
 export const NOMI_SCENE = Object.keys(SCENE);
