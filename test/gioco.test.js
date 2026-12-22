@@ -1,41 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VALLI, IMPREVISTI } from '../src/dati.js';
+import * as dati from '../src/dati.js';
 import * as g from '../src/gioco.js';
+import { gioca, simula, rivali, classificaGrotto, STRATEGIE } from '../src/simula.js';
+import { registra, serie, vuoto } from '../src/record.js';
+import { controlla } from '../src/controlla.js';
+import { testoDati } from '../strumenti/scrivi-dati.mjs';
+import { creaServer } from '../strumenti/server.mjs';
 
-const conUscita = (scelta, turno = 0) => { const p = g.nuovaPartita('prova'); p.turno = turno; g.parti(p, scelta); return p; };
-
-// Gioca una stagione intera; la strategia decide valle, orario e rischi
-function gioca(seme, s) {
-  const p = g.nuovaPartita(seme);
-  for (let vivo = true; vivo;) {
-    if (p.convalescenza) { vivo = g.saltaSabato(p); continue; }
-    g.parti(p, s.dove(p));
-    const i = g.pescaImprevisto(p);
-    g.scegli(p, i.scelte[s.scelta?.(p) ?? 0]);
-    g.raccogli(p);
-    if (!s.ingordo) g.lasciaEccesso(p);
-    if (g.arrivaControllo(p)) g.affrontaControllo(p, s.mossa ?? 'dichiara');
-    g.portaACasa(p);
-    const a = p.uscita.dubbi ? (s.dubbi ?? 'controllo') : 'grotto';
-    g.domenica(p, a);
-    vivo = g.prossimoSabato(p);
-  }
-  return p;
-}
-const ids = Object.keys(VALLI), svizzere = ids.filter(i => VALLI[i].paese !== 'IT');
-const attento = filtro => ({ dove: p => {
-  const giorno = p.stagione.sabati[p.turno].data.getDate();
-  const valle = g.classifica(p.stagione, p.turno, p.battuto).find(i => filtro(VALLI[i], giorno));
-  const patentino = VALLI[valle].paese === 'IT';
-  return { valle, patentino, ora: VALLI[valle].paese === 'TI' ? 'alba' : 'notte' };
-} });
-const STRATEGIE = {
-  aCaso: { dove: p => ({ valle: svizzere[Math.floor(p.caso() * svizzere.length)], ora: ['notte', 'alba', 'giorno'][Math.floor(p.caso() * 3)] }), scelta: p => Math.floor(p.caso() * 3) },
-  onesto: attento((v, giorno) => !(v.paese === 'GR' && giorno <= 10)),
-  bandito: { dove: p => ({ valle: g.classifica(p.stagione, p.turno, p.battuto)[0], ora: 'notte' }), ingordo: true, mossa: 'nascondi', dubbi: 'risotto' },
-};
-const media = s => { let t = 0; for (let i = 0; i < 400; i++) t += g.punti(gioca('s' + i, s)); return t / 400; };
+const { VALLI, PARAMETRI: P, INFRAZIONI, GUAI, FONTI, EVENTI } = dati;
+// eventi: di base nessuno, così gli orari di arrivo sono quelli della tabella
+const conUscita = (scelta, turno = 0, zaino = [], eventi = {}) => { const p = g.nuovaPartita('prova'); p.stagione.sabati.forEach(s => { s.eventi = eventi; }); p.turno = turno; p.gadget = [...zaino]; p.zaino = [...zaino]; g.parti(p, scelta); return p; };
+const copia = () => structuredClone({ ...dati });
 
 test('stesso seme, stessa stagione e stessa partita', () => {
   assert.deepEqual(g.creaStagione('2027-09-04'), g.creaStagione('2027-09-04'));
@@ -61,13 +37,15 @@ test('infrazioni per paese', () => {
   assert.deepEqual(g.infrazioni(p), ['peso']);
 });
 
-test('sequestro: tutto senza patentino, solo l’eccesso se è il peso', () => {
+test('sequestro: tutto senza patentino, solo l’eccesso se è il peso; il recidivo paga di più', () => {
   const it = conUscita({ valle: 'vigezzo', ora: 'notte' }); it.uscita.kg = 2;
   g.affrontaControllo(it, 'dichiara');
-  assert.equal(it.uscita.kg, 0); assert.equal(it.franchi, -160);
+  assert.equal(it.uscita.kg, 0); assert.equal(it.franchi, P.budget - INFRAZIONI.patentino.multa);
   const ti = conUscita({ valle: 'leventina', ora: 'alba' }); ti.uscita.kg = 4.2;
-  g.affrontaControllo(ti, 'dichiara');
-  assert.equal(ti.uscita.kg, 3); assert.equal(ti.franchi, -100);
+  const prima = g.affrontaControllo(ti, 'dichiara');
+  assert.equal(ti.uscita.kg, 3); assert.equal(prima.franchi, -INFRAZIONI.peso.multa);
+  ti.uscita.kg = 4.2;
+  assert.equal(g.affrontaControllo(ti, 'dichiara').franchi, -INFRAZIONI.peso.multa * (1 + P.recidiva));
 });
 
 test('funghi dubbi: il controllo salva, il risotto tossico brucia un sabato, il compost non rende', () => {
@@ -80,17 +58,181 @@ test('funghi dubbi: il controllo salva, il risotto tossico brucia un sabato, il 
   assert.equal(con(false, 'grotto').kg, 0);
 });
 
+test('bottega: si compra solo coi soldi, lo zaino ha un limite, si può cambiare', () => {
+  const p = g.nuovaPartita('b'); p.franchi = 1000;
+  const [a, b, c, d] = Object.keys(dati.GADGET);
+  [a, b, c, d].forEach(id => assert.ok(g.compra(p, id)));
+  assert.equal(g.compra(p, a), false, 'non due volte');
+  assert.deepEqual(p.zaino, [a, b, c].slice(0, P.postiZaino));
+  g.cambiaZaino(p, d); assert.ok(!p.zaino.includes(d), 'zaino pieno');
+  g.cambiaZaino(p, a); g.cambiaZaino(p, d);
+  assert.ok(p.zaino.includes(d) && !p.zaino.includes(a));
+  const povero = g.nuovaPartita('b'); povero.franchi = 0;
+  assert.equal(g.compra(povero, a), false); assert.equal(povero.franchi, 0);
+});
+
+test('i gadget cambiano davvero le probabilità', () => {
+  const scelta = { esiti: [{ resa: 1.5 }, { resa: 0.5 }] };
+  assert.deepEqual(g.probabilita(scelta), [0.5, 0.5]);
+  assert.deepEqual(g.probabilita(scelta, 3), [0.75, 0.25]);
+  const senza = conUscita({ valle: 'leventina', ora: 'notte' }), con = conUscita({ valle: 'leventina', ora: 'notte' }, 0, ['thermos', 'lampada', 'bassotto']);
+  assert.ok(g.riuscita(con, 'nascondi') > g.riuscita(senza, 'nascondi'));
+  assert.ok(senza.uscita.buio && !con.uscita.buio);
+  assert.ok(con.uscita.resa > senza.uscita.resa && g.rischioControllo(con) > g.rischioControllo(senza));
+  const conferma = zaino => { let giusti = 0, tot = 0; for (let i = 0; i < 3000; i++) { const p = conUscita({ valle: 'blenio', ora: 'alba' }, 0, zaino); p.caso = g.creaCaso('v' + i); const { dubbi } = g.avanza(p, g.proposte(p)[0]); if (dubbi?.verdetto) { tot++; giusti += dubbi.verdetto.tossico === dubbi.tossico; } } return giusti / tot; };
+  assert.ok(Math.abs(conferma(['app']) - dati.GADGET.app.effetti.riconosce) < 0.04, 'l’app sbaglia quanto dichiarato');
+});
+
+test('senza bilancino il peso è una stima, con il bilancino è esatto', () => {
+  const pesa = zaino => { const { uscita: u } = conUscita({ valle: 'blenio', ora: 'alba' }, 0, zaino); u.kg = 2.3; return Array.from({ length: 20 }, (_, i) => g.stima({ ...u, occhio: 0.8 + i * 0.02 })); };
+  assert.ok(pesa(['bilancino']).every(x => x === 2.3));
+  assert.ok(pesa([]).some(x => x !== 2.3));
+});
+
+test('bosco: due sentieri mai visti, la prima tappa è sicura, poi il rischio cresce e c’è un massimo', () => {
+  const p = conUscita({ valle: 'blenio', ora: 'alba' }), visti = [];
+  p.caso = () => 0.999; // nessun guaio, nessuna sorpresa
+  assert.ok(Object.keys(dati.LUOGHI).every(id => g.rischioTappa(p, id) === 0));
+  let prima = 0;
+  while (!p.uscita.finito) {
+    const vie = g.proposte(p);
+    assert.equal(new Set(vie).size, 2); assert.ok(vie.every(v => !visti.includes(v)));
+    assert.deepEqual(g.proposte(p), vie, 'riguardare non cambia le proposte');
+    if (p.uscita.tappe) { const r = g.rischioTappa(p, 'sentiero'); assert.ok(r > prima); prima = r; }
+    const resto = p.uscita.resto;
+    g.avanza(p, vie[0]); visti.push(vie[0]);
+    assert.ok(p.uscita.resto < resto, 'il bosco si svuota');
+  }
+  assert.equal(p.uscita.tappe, P.tappeMassime);
+});
+
+test('un guaio costa una parte della gerla e chiude la giornata, il gadget giusto salva', () => {
+  const i = GUAI.findIndex(x => x.salva);
+  const prova = zaino => {
+    const p = conUscita({ valle: 'blenio', ora: 'alba' }, 0, zaino), via = g.proposte(p)[0];
+    p.uscita.tappe = 1; p.uscita.kg = 2;
+    const tiri = [0, (i + 0.5) / GUAI.length]; p.caso = () => tiri.shift() ?? 0.999;
+    return { r: g.avanza(p, via), u: p.uscita };
+  };
+  const male = prova([]), bene = prova([GUAI[i].salva]);
+  assert.equal(male.r.guaio, GUAI[i]); assert.ok(male.u.finito && male.u.incidente);
+  assert.equal(male.u.kg, Math.round((2 - male.r.perso) * 10) / 10); assert.ok(male.r.perso > 0);
+  assert.ok(bene.r.salvo && !bene.u.finito && bene.u.kg >= 2);
+});
+
+test('fermarsi al momento giusto conta: né alla prima tappa né all’ultima', () => {
+  const fisso = n => simula({ ...STRATEGIE.tipico, continua: p => p.uscita.tappe < n }, 300).punti;
+  const tutti = Array.from({ length: P.tappeMassime }, (_, i) => fisso(i + 1)), migliore = tutti.indexOf(Math.max(...tutti)) + 1;
+  assert.ok(migliore > 1 && migliore < P.tappeMassime, `conviene fermarsi a ${migliore}`);
+});
+
+test('eventi di valle: cambiano folla, controlli, orario, soldi e dubbi', () => {
+  const con = id => conUscita({ valle: 'leventina', ora: 'alba' }, 1, [], id ? { leventina: id } : {}), prima = EVENTI.length;
+  EVENTI.push({ id: 'prova', nome: 'x', testo: 'x', valli: ['leventina'], effetti: { folla: 0.5, controllo: 2, ritardo: 1, franchi: 40, rep: 3, esperti: true } });
+  try {
+    const a = con(), b = con('prova');
+    assert.equal(b.uscita.arrivo, a.uscita.arrivo + 1);
+    assert.equal(b.franchi, a.franchi + 40); assert.equal(b.rep, a.rep + 3);
+    assert.ok(g.rischioControllo(b) > g.rischioControllo(a));
+    b.caso = () => 0; const r = g.avanza(b, g.proposte(b)[0]);
+    assert.ok(r.identificati && !b.uscita.dubbi, 'gli esperti risolvono i dubbi sul posto');
+  } finally { EVENTI.length = prima; }
+});
+
+test('voci di paese: valle esistente, e la verità segue l’affidabilità della stagione', () => {
+  const conta = {};
+  for (let i = 0; i < 400; i++) {
+    const s = g.creaStagione('v' + i);
+    for (const sab of s.sabati) {
+      assert.equal(new Set(sab.voci.map(v => v.fonte)).size, P.vociSabato, 'fonti diverse');
+      for (const v of sab.voci) { assert.ok(v.valle in VALLI); (conta[v.fonte] ??= { vere: 0, attese: 0, n: 0 }).n++; conta[v.fonte].vere += v.vera; conta[v.fonte].attese += s.fonti[v.fonte]; }
+      for (const [valle, e] of Object.entries(sab.eventi)) assert.ok(EVENTI.find(x => x.id === e).valli.includes(valle));
+    }
+  }
+  for (const f of FONTI) assert.ok(Math.abs(conta[f.id].vere - conta[f.id].attese) / conta[f.id].n < 0.04, f.nome);
+});
+
+test('classifica del grotto: i rivali sono gli stessi per lo stesso seme, a parità passi avanti tu', () => {
+  const r = rivali('2027-09-04');
+  assert.deepEqual(r.map(x => x.storia), rivali('2027-09-04').map(x => x.storia));
+  assert.ok(r.every(x => x.storia.length === g.SABATI && x.storia.every(Number.isFinite)));
+  assert.equal(new Set(r.map(x => x.storia.join())).size, r.length, 'ognuno ha la sua fortuna');
+  const altro = r.find(x => !x.primo), c = classificaGrotto(r, 3, altro.storia[2]);
+  assert.equal(c.length, r.length + 1);
+  assert.ok(c.findIndex(x => x.id === 'tu') < c.findIndex(x => x.id === altro.id));
+  for (const tuoi of [-500, 0, 99999]) for (let t = 1; t <= g.SABATI; t++) assert.equal(classificaGrotto(r, t, tuoi)[0].id, 'rezz', 'il Rezz è sempre primo');
+  assert.equal(classificaGrotto(r, 8, 99999)[1].id, 'tu');
+  assert.ok(c.every((x, i) => !i || c[i - 1].punti >= x.punti));
+});
+
+test('record: nella sfida del giorno vale il primo tentativo, la serie conta i giorni di fila', () => {
+  let { dopo, nuovo } = registra(vuoto(), '2026-12-30', 1000); assert.ok(nuovo);
+  ({ dopo } = registra(dopo, '2026-12-31', 900)); assert.equal(dopo.record, 1000);
+  const bis = registra(dopo, '2026-12-31', 5000);
+  assert.ok(bis.ripetuta && !bis.nuovo); assert.equal(bis.dopo.record, 1000); assert.equal(bis.dopo.sfide['2026-12-31'], 900);
+  assert.equal(registra(dopo, 'abc', 1200).dopo.record, 1200);
+  ({ dopo } = registra(dopo, '2027-01-01', -50));
+  assert.equal(serie(dopo.sfide, '2027-01-01'), 3);
+  assert.equal(serie(dopo.sfide, '2027-01-02'), 3, 'oggi si può ancora giocare');
+  assert.equal(serie(dopo.sfide, '2027-01-03'), 0);
+  assert.equal(serie(dopo.sfide, 'abc'), 0, 'la partita libera non ha serie');
+});
+
 test('c’è sempre un imprevisto disponibile, in ogni valle e a ogni ora', () => {
-  for (const valle of ids) for (const ora of Object.keys(g.PARTENZE)) {
+  for (const valle of Object.keys(VALLI)) for (const ora of Object.keys(g.PARTENZE)) {
     const p = g.nuovaPartita('i');
     for (let t = 0; t < g.SABATI; t++) { p.turno = t; g.parti(p, { valle, ora }); assert.ok(g.pescaImprevisto(p)); }
   }
-  assert.equal(new Set(IMPREVISTI.map(i => i.id)).size, IMPREVISTI.length);
 });
 
-test('bilanciamento: leggere gli indizi paga, delinquere sempre no', () => {
-  const m = Object.fromEntries(Object.entries(STRATEGIE).map(([n, s]) => [n, Math.round(media(s))]));
-  console.log('punti medi', m);
-  assert.ok(m.onesto > m.aCaso * 1.5, 'gli indizi devono contare');
-  assert.ok(m.onesto > m.bandito, 'il bandito non deve vincere in media');
+test('i dati pubblicati sono validi e il controllo trova gli errori', () => {
+  assert.deepEqual(controlla(copia()), []);
+  const rotto = cambia => { const d = copia(); cambia(d); return controlla(d).length > 0; };
+  assert.ok(rotto(d => { d.PARAMETRI.dubbi = 1.4; }));
+  assert.ok(rotto(d => { d.IMPREVISTI[0].scelte[0].esiti[0].testo = ''; }));
+  assert.ok(rotto(d => { d.IMPREVISTI[0].scelte[0].esiti[0].testo = '<img src=x>'; }));
+  assert.ok(rotto(d => { d.IMPREVISTI[0].scelte[0].serve = 'jetpack'; }));
+  assert.ok(rotto(d => { d.IMPREVISTI = d.IMPREVISTI.filter(i => i.quando.paesi?.includes('TI')); }), 'valli senza imprevisti');
+  assert.ok(rotto(d => { d.GADGET.app.effetti.riconosce = null; }));
+  assert.ok(rotto(d => { delete d.VALLI; }));
+  assert.ok(rotto(d => { delete d.IMPREVISTI[0].momento; }));
+  assert.ok(rotto(d => { d.EVENTI[0].valli = []; }));
+  assert.ok(rotto(d => { d.EVENTI[0].effetti.folla = null; }));
+  assert.ok(rotto(d => { d.FONTI[0].frasi[0] = 'Senza segnaposto'; }));
+  assert.ok(rotto(d => { d.PARAMETRI.tappeMassime = 20; }), 'più tappe che sentieri');
+  assert.ok(rotto(d => { d.GUAI[0].perdi = 1.5; }));
+  assert.ok(rotto(d => { d.RIVALI[0].strategia = 'baro'; }));
+  assert.ok(rotto(d => { d.RIVALI.forEach(r => { r.primo = true; }); }), 'due sempre primi');
+  assert.ok(controlla(null).length && controlla({}).length);
+});
+
+test('il file generato dall’admin restituisce gli stessi dati', async () => {
+  const riletto = await import('data:text/javascript,' + encodeURIComponent(testoDati(copia())));
+  assert.deepEqual({ ...riletto }, copia());
+});
+
+test('server locale: salva solo dalla propria pagina e solo dati validi', async t => {
+  const salvati = [], server = creaServer({ salva: d => salvati.push(d) });
+  await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const invia = (corpo, origin = base, tipo = 'application/json') => fetch(base + '/api/dati', { method: 'POST', headers: { 'Content-Type': tipo, Origin: origin }, body: JSON.stringify(corpo) }).then(r => r.status);
+  assert.equal(await invia(copia(), 'https://esempio.test'), 403);
+  assert.equal(await invia(copia(), base, 'text/plain'), 403);
+  assert.equal(await invia({ PARAMETRI: {} }), 422);
+  assert.equal(salvati.length, 0);
+  assert.equal(await invia(copia()), 200);
+  assert.deepEqual(salvati[0], copia());
+  const stato = percorso => fetch(base + percorso).then(r => r.status);
+  assert.equal(await stato('/'), 200);
+  assert.equal(await stato('/src/dati.js'), 200);
+  for (const no of ['/.git/config', '/.storico/', '/%2e%2e/%2e%2e/etc/hosts', '/package.json', '/manca.js', '/%']) assert.equal(await stato(no), 404, no);
+});
+
+test('bilanciamento: leggere gli indizi paga, delinquere no, nessun gadget è obbligatorio', () => {
+  const punti = Object.fromEntries(Object.keys(STRATEGIE).map(s => [s, Math.round(simula(s, 300).punti)]));
+  console.log('punti medi', punti);
+  assert.ok(punti.onesto > punti.aCaso * 1.5, 'gli indizi devono contare');
+  assert.ok(punti.onesto > punti.bandito, 'il bandito non deve vincere in media');
+  for (const id of Object.keys(dati.GADGET)) assert.ok(simula('tipico', 300, [id]).punti < punti.tipico * 1.15, `${id} è troppo forte`);
 });

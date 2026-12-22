@@ -4,24 +4,41 @@ Otto sabati, una gerla e nessuna vergogna. Un gioco goliardico nel browser: sceg
 
 **Gioca:** https://vascomedici.github.io/fungiatt-ticino/
 
+## Come funziona
+
+1. **Cartina.** Oltre alla meteo ci sono eventi di valle (derby, polentata, rally, pranzo dalla zia) e voci di paese. Ogni stagione qualcuno ha la vena giusta e qualcuno la luna storta: il gioco tiene il conto di chi ci azzecca.
+2. **Bosco a tappe.** A ogni tappa scegli fra due sentieri o torni alla macchina. La prima è sicura, poi il rischio sale. Un guaio ti costa una parte della gerla e chiude la giornata.
+3. **Controllo e domenica.** Peso, orari e patentino contano. I funghi dubbi si fanno controllare, oppure si rischia il risotto.
+4. **Classifica del grotto.** I personaggi giocano la tua stessa stagione. Il Rezz è sempre primo.
+
+Record e giorni di fila restano nel browser di chi gioca. Il gioco non raccoglie né invia dati.
+
 ## In locale
 
-Servono Python 3 per il server e Node per i test. Non c'è nulla da installare o compilare.
+Serve solo Node, versione 18 o successiva. Non c'è nulla da installare o compilare.
 
 ```bash
-npm start   # http://localhost:8137
+npm start   # gioco: http://localhost:8137, admin: http://localhost:8137/admin.html
 npm test
 ```
 
+L'**admin** modifica domande, risposte, probabilità, gadget, bosco, eventi, voci, rivali, valli e testi, con un simulatore che mostra l'effetto sul punteggio. Salva in `src/dati.js` e tiene le versioni precedenti in `.storico/`. Il salvataggio funziona solo in locale: online l'admin serve per provare.
+
 | Cosa | File |
 |---|---|
-| Valli, regole, imprevisti e testi | `src/dati.js` |
-| Formule e probabilità | `src/gioco.js` |
-| Illustrazioni e cartina | `src/disegni.js` |
-| Schermate | `src/main.js` |
+| Tutti i contenuti e le probabilità | `src/dati.js`, scritto dall'admin |
+| Formule, gadget, eventi, bosco, controlli | `src/gioco.js` |
+| Validità dei dati | `src/controlla.js` |
+| Giocatori automatici, rivali e classifica | `src/simula.js` |
+| Record e giorni di fila | `src/record.js` |
+| Illustrazioni, icone e cartina | `src/disegni.js` |
+| Schermate del gioco e dell'admin | `src/main.js`, `src/admin.js` |
+| Server locale | `strumenti/server.mjs` |
 | Confini, rigenerabili | `strumenti/genera-mappa.mjs` |
 
-## Avvertenze
+## Licenza e avvertenze
+
+Tutti i diritti riservati agli autori. Si gioca sotto la propria responsabilità, senza garanzie: vedi [LICENSE](LICENSE).
 
 È un gioco: multe e probabilità sono inventate e le regole sulla raccolta sono semplificate. I funghi veri falli controllare da un esperto.
 

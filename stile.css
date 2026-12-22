@@ -47,6 +47,7 @@ svg { display: block; }
 .copertina h1 { font-size: clamp(56px, min(11vw, 17vh), 132px); letter-spacing: -.02em; color: var(--ink); padding: clamp(28px, 6vh, 64px) 24px 0 clamp(24px, 6vw, 88px); }
 .copertina .motto { font: 600 clamp(20px, 2.4vw, 28px)/1.25 var(--titoli); color: var(--ink); padding: 8px 24px 0 clamp(24px, 6vw, 88px); }
 .copertina .inizio { display: flex; flex-wrap: wrap; gap: 12px; padding: 22px clamp(24px, 6vw, 88px); }
+.avvertenza a, .nota a { color: inherit; }
 .avvertenza { font-size: 13px; line-height: 1.45; color: #e8dcc6; padding: 4px clamp(24px, 6vw, 88px) 18px; }
 
 /* Testata */
@@ -65,7 +66,7 @@ svg { display: block; }
 .tavola { display: grid; grid-template: 'mappa bollettino' auto 'voci bollettino' 1fr / minmax(0, 1fr) 380px; gap: 18px 28px; max-width: 1360px; margin: 0 auto; padding: 20px clamp(16px, 3vw, 32px) 32px; align-items: start; }
 .foglio { position: relative; border: 10px solid #fff6e6; outline: 2px solid var(--inchiostro); }
 .riquadro { grid-area: mappa; }
-.voci { grid-area: voci; }
+.sotto { grid-area: voci; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; }
 .bollettino { grid-area: bollettino; }
 .mappa { width: 100%; height: auto; }
 .scritta { font: 600 30px var(--titoli); fill: var(--scritte); opacity: .6; }
@@ -92,7 +93,7 @@ svg { display: block; }
 .indizi dd { margin: 0; font-weight: 600; }
 .barra { display: grid; grid-template-columns: 1fr 66px; align-items: center; gap: 8px; white-space: nowrap; }
 .barra::before { content: ''; height: 10px; border-radius: 2px; background: linear-gradient(#3a7f9c 0 0) 0 / calc(var(--mm) * .8%) 100% no-repeat, #e8d8b5; }
-.voci h3 { font-size: 24px; margin-bottom: 6px; }
+.voci h3, .zaino h3 { font-size: 24px; margin-bottom: 6px; }
 .voci ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .ore { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ore legend { font: 700 20px/1.1 var(--titoli); padding: 6px 0 8px; }
@@ -102,6 +103,81 @@ svg { display: block; }
 .ore b { font: 700 19px/1 var(--titoli); padding-top: 4px; min-width: 42px; }
 .ore small { margin-left: auto; font-size: 13px; color: var(--tenue); white-space: nowrap; }
 .bollettino .bottone { width: 100%; margin-top: 14px; }
+
+/* Zaino e bottega */
+.icona { width: 100%; height: 100%; }
+.posti { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.posti li { flex: 0 1 96px; min-width: 0; font-size: 13px; line-height: 1.2; text-align: center; }
+.posti .icona, .posti .libero::before { display: block; width: 64px; height: 64px; margin: 0 auto 4px; padding: 6px; border-radius: 4px; background: #fff6e6; }
+.posti .libero { color: var(--tenue); }
+.posti .libero::before { content: ''; box-sizing: border-box; background: none; border: 2px dashed #b9a57c; }
+.zaino button, .scaffale button { min-height: 44px; padding: 8px 14px; border: 2px solid var(--inchiostro); border-radius: 4px; background: none; font-weight: 600; }
+.zaino button { margin-top: 10px; }
+.zaino button:hover, .scaffale button:not(:disabled):hover { background: #f7e3b2; }
+button:disabled { cursor: not-allowed; color: var(--tenue); border-color: var(--riga) !important; }
+.bottega { max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 32px) 48px; }
+.bottega h2 { font-size: clamp(36px, 6vw, 58px); letter-spacing: -.01em; }
+.bottega header p { margin-top: 8px; font-size: 18px; max-width: 64ch; }
+.banco { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin: 18px 0 22px; padding: 12px 18px; background: #efdcb4; border-radius: 4px; }
+.banco h3 { font-size: 22px; padding-top: 4px; }
+.banco .bottone { margin-left: auto; }
+.scaffale { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+.scaffale > li { display: flex; flex-direction: column; gap: 8px; padding: 14px; background: #fff6e6; border-radius: 4px; }
+.scaffale > .dentro { outline: 3px solid var(--verde); }
+.scaffale h3 { font-size: 23px; }
+.scaffale p { font-size: 15px; }
+.scaffale .effetti { margin: 0; gap: 5px; }
+.scaffale .effetti li { padding: 3px 8px; font-size: 14px; }
+.scaffale button { margin-top: auto; }
+.vetrina { position: relative; height: 128px; padding: 10px; background: #f2b48a; border-radius: 3px; }
+.scaffale > :nth-child(3n + 2) .vetrina { background: #a9c7a4; }
+.scaffale > :nth-child(3n) .vetrina { background: #f3d27a; }
+.vetrina b { position: absolute; right: 0; bottom: 0; padding: 8px 12px 4px; background: var(--inchiostro); color: #fff6e6; font: 700 21px/1 var(--titoli); }
+
+/* Eventi e voci */
+.segnale { position: absolute; left: calc(50% + 7px); top: -13px; width: 28px; height: 28px; padding: 4px; border-radius: 50%; background: #f9d868; box-shadow: 0 0 0 2px var(--ink); }
+.evento { display: grid; grid-template-columns: 64px 1fr; gap: 14px; margin: 0 0 12px; padding: 12px; background: #f9d868; border-radius: 4px; }
+.evento h3 { font-size: 21px; padding-top: 3px; }
+.evento p { font-size: 15px; }
+.evento .effetti { margin-top: 8px; gap: 5px; }
+.evento .effetti li { padding: 3px 8px; font-size: 14px; }
+.voci small { padding: 1px 6px; border-radius: 3px; font-weight: 600; white-space: nowrap; }
+.voci .bene { background: #d5e4c3; color: #234a1d; }
+.voci .male { background: #f3cfc4; color: #7a1f17; }
+.voci .nota { margin-top: 8px; }
+
+/* Classifica */
+.grotto { grid-column: 1 / -1; }
+.grotto h3 { font-size: 24px; margin-bottom: 6px; }
+.classifica { list-style: none; counter-reset: posto; margin: 8px 0 0; padding: 0; }
+.classifica li { counter-increment: posto; display: grid; grid-template-columns: 26px 1fr auto; gap: 0 10px; padding: 7px 10px; border-top: 1px solid var(--riga); font-variant-numeric: tabular-nums; }
+.classifica li::before { content: counter(posto); font: 700 19px/1.3 var(--titoli); }
+.classifica span { font-weight: 600; }
+.classifica small { grid-column: 2 / -1; color: var(--tenue); font-size: 14px; }
+.classifica .tu { background: #f9d868; border-radius: 4px; border-color: transparent; }
+.primati { padding: 0 24px 0 clamp(24px, 6vw, 88px); font-weight: 600; color: var(--ink); }
+
+/* Bosco a tappe */
+.gerla { margin-top: 18px; }
+.misura { position: relative; height: 20px; border-radius: 3px; background: #e8d8b5; overflow: hidden; }
+.misura i { position: absolute; inset: 0 auto 0 0; width: var(--pieno); background: #a4552b; transition: width .6s; }
+.occhio .misura i { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 34px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 34px), transparent); }
+.troppa .misura i { background: var(--rosso); }
+.misura u { position: absolute; left: 66.7%; top: 0; bottom: 0; width: 3px; background: var(--inchiostro); }
+.gerla p { margin-top: 5px; }
+.terreno { font-size: 15px !important; color: var(--tenue); margin-top: 2px !important; }
+.domanda { font-size: 26px; margin-top: 20px; }
+.domanda + .azioni, .domanda ~ .azioni { margin-top: 10px; }
+/* Le due strade una accanto all'altra e il disegno più basso: la scelta deve stare nello schermo */
+.affiche.tappa .quadro { max-height: 32vh; }
+.affiche.tappa h2 { font-size: clamp(28px, 5vw, 40px); }
+.affiche.tappa .fascia { padding-top: 18px; }
+.tappa .gerla { margin-top: 14px; }
+.tappa .domanda { margin-top: 14px; }
+@media (min-width: 700px) { .tappa .azioni { grid-template-columns: 1fr 1fr; } .tappa .azioni .bottone { grid-column: 1 / -1; } }
+.azioni button:has(.rischio) { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 2px 12px; }
+.azioni button:has(.rischio) small { grid-column: 1 / -1; }
+.rischio { grid-area: 1 / 2; align-self: start; padding: 3px 9px; border-radius: 3px; font: 600 14px/1.4 var(--testo); background: color-mix(in srgb, #e58a6b calc(var(--r) * 2%), #d5e4c3); color: var(--inchiostro); }
 
 /* Affiche: imprevisti, raccolto, domenica */
 .affiche { max-width: 860px; margin: 22px auto 40px; border: 10px solid #fff6e6; outline: 2px solid var(--inchiostro); background: #fff6e6; }
@@ -124,22 +200,42 @@ svg { display: block; }
 .perche li { padding: 7px 0; border-top: 1px solid var(--riga); }
 .diario { width: 100%; margin-top: 18px; border-collapse: collapse; font-size: 15px; }
 .diario td { padding: 6px 4px; border-top: 1px solid var(--riga); }
+.diario td:first-child, .diario td:last-child { white-space: nowrap; }
 .diario td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .nota { font-size: 13px !important; color: var(--tenue); }
 
 @media (max-width: 900px) {
-  .tavola { grid-template: 'mappa' 'voci' 'bollettino' / minmax(0, 1fr); gap: 16px; }
+  /* cartina, voci e subito il bollettino: zaino e classifica possono aspettare */
+  .tavola { grid-template: none / minmax(0, 1fr); gap: 16px; }
+  .tavola > *, .sotto > * { grid-area: auto; }
+  .sotto { display: contents; }
+  .bollettino { order: 1; }
+  .zaino { order: 2; }
+  .grotto { order: 3; }
 }
 @media (max-width: 620px) {
   .conti { margin: 0; width: 100%; justify-content: space-between; gap: 8px; }
-  .foglio { border-width: 5px; margin: 0 -8px; }
+  .foglio { border-width: 5px; margin: 0 -8px; overflow: clip; overflow-clip-margin: 6px; }
   .pin { padding: 9px; transform: translate(-50%, -18px); }
   .pin::before { width: 18px; height: 18px; }
   .pin:not([aria-pressed=true]):not(.dritta) span { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .pin span { font-size: 12px; pointer-events: none; }
+  .pin[data-valle=poschiavo] span { translate: -34px; }
+  .segnale { width: 21px; height: 21px; padding: 3px; left: calc(50% + 3px); top: -5px; }
+  .ore { min-width: 0; }
+  .ore label { flex-wrap: wrap; }
   .affiche { margin: 12px 10px 28px; border-width: 5px; }
   .affiche .quadro { aspect-ratio: 680 / 400; }
   .azioni .bottone { justify-self: stretch; }
+  .banco { padding: 8px 12px; gap: 8px 12px; }
+  .banco h3, .banco .posti span { display: none; }
+  .banco .posti { flex: 1; }
+  .banco .posti li { flex: 0 0 auto; }
+  .banco .posti .icona, .banco .posti .libero::before { width: 46px; height: 46px; margin: 0; padding: 4px; }
+  .scaffale { grid-template-columns: 1fr; }
+  .scaffale > li { display: grid; grid-template-columns: 96px 1fr; column-gap: 14px; }
+  .scaffale > li > * { grid-column: 2; }
+  .vetrina { grid-column: 1 !important; grid-row: 1 / 6; height: 124px; padding: 8px 8px 34px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

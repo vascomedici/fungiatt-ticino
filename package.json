@@ -1,1 +1,1 @@
-{ "name": "fungiatt-ticino", "private": true, "type": "module", "scripts": { "start": "python3 -m http.server 8137", "test": "node --test" } }
+{ "name": "fungiatt-ticino", "private": true, "license": "SEE LICENSE IN LICENSE", "type": "module", "scripts": { "start": "node strumenti/server.mjs", "test": "node --test" } }
