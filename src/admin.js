@@ -1,7 +1,7 @@
 // Dashboard: modifica in memoria gli stessi oggetti che usa la logica di gioco, quindi il simulatore vede subito le modifiche.
 // Il salvataggio passa dal server locale (npm start). Online si può solo provare.
 import * as modulo from './dati.js';
-import { EFFETTI, EFFETTI_EVENTO, CONDIZIONI, MOMENTI, TRAGUARDI, probabilita, valore, valoreAtteso } from './gioco.js';
+import { EFFETTI, EFFETTI_EVENTO, CONDIZIONI, MOMENTI, MESI, SABATI, TRAGUARDI, probabilita, valore, valoreAtteso } from './gioco.js';
 import { scena, icona, fungo, NOMI_SCENE, NOMI_FORME } from './disegni.js';
 import { STRATEGIE, simula, simulaRadure } from './simula.js';
 import { controlla, SEZIONI, QUOTE, SPIEGATI } from './controlla.js';
@@ -46,7 +46,7 @@ const PARAM = {
     cattiviOspedale: ['Funghi cattivi a cena per finire in ospedale', 'Con meno è solo mal di pancia. Con il risotto ne basta uno'], repPancia: ['Reputazione persa col mal di pancia'], repOspedale: ['Reputazione persa in ospedale'],
     kgRisotto: ['Chili che servono per il risotto'], repRisotto: ['Reputazione dal risotto riuscito'], kgVisita: ['Chili che porti in visita'],
   },
-  'Personaggi e commissioni': { seguito: ['Una storia già cominciata va avanti', 'Ogni sabato in cui è possibile'], repMancata: ['Reputazione persa se manchi la commissione'] },
+  'Personaggi e commissioni': { seguito: ['Una storia già cominciata va avanti', 'Ogni sabato in cui è possibile'], secondo: ['Capita anche un secondo imprevisto', 'Mai di una storia, e in un altro momento della giornata'], repMancata: ['Reputazione persa se manchi la commissione'] },
   'Bosco a tappe': {
     kgMassimi: ['Chili nel bosco in una giornata perfetta'], quotaTappa: ['Parte che raccogli a ogni tappa'], affinita: ['Raccolto nel posto giusto', 'Moltiplicatore quando il sentiero è adatto a pioggia o temperatura'], fuoriPosto: ['Raccolto nella giornata sbagliata', 'Quando al sentiero serve un altro tempo'],
     rischioTappa: ['Rischio in più a ogni tappa', 'La prima è sempre sicura'], tappeMassime: ['Tappe al massimo'], sorpresa: ['Sorpresa, a ogni tappa'],
@@ -60,6 +60,7 @@ const PARAM = {
     costoPatentino: ['Costo del patentino'], orePatentino: ['Ore perse per il patentino'], puntiKg: ['Punti per chilo'], puntiRep: ['Punti per reputazione'],
   },
 };
+const mesi = MESI.map(m => [m, new Date(2027, m - 1).toLocaleDateString('it-CH', { month: 'long' })]);
 const UMORI = { neutro: 'La Pierina non sa niente', amico: 'La Pierina ti è amica', nemico: 'La Pierina ce l’ha con te' };
 const REGOLE_RADURA = {
   dal: ['Dal sabato numero', '0 vuol dire mai'], al: ['Al sabato numero', 'Se ne sceglie uno a caso fra i due'], passi: ['Passi prima del buio'], funghi: ['Funghi'], cattivi: ['Di cui cattivi'], kgFungo: ['Peso medio di un fungo, kg'],
@@ -86,7 +87,7 @@ const PAGINE = {
     <div class="scheda"><div class="anteprima">${scena(i.scena)}</div>
       ${campo('Titolo', `${v}.titolo`)}${campo('Domanda', `${v}.testo`, 'area')}
       <div class="riga">${campo('Scena', `${v}.scena`, 'uno', { voci: NOMI_SCENE.map(n => [n, n]) })}${campo('Momento', `${v}.momento`, 'uno', { voci: Object.entries(MOMENTI) })}${campo('Dalle ore', `${v}.quando.dalle`, 'num', { passo: 0.5, facoltativo: true, vuoto: '0' })}${campo('Prima delle', `${v}.quando.prima`, 'num', { passo: 0.5, facoltativo: true, vuoto: '24' })}</div>
-      <div class="riga"><div class="campo"><span>Dove (nessuno: ovunque)</span>${fra(`${v}.quando.paesi`, Object.entries(dati.PAESI).map(([k, p]) => [k, p.nome]))}</div><div class="campo"><span>Quando (nessuno: sempre)</span>${fra(`${v}.quando.mesi`, [[8, 'agosto'], [9, 'settembre'], [10, 'ottobre']])}</div></div>
+      <div class="riga"><div class="campo"><span>Dove (nessuno: ovunque)</span>${fra(`${v}.quando.paesi`, Object.entries(dati.PAESI).map(([k, p]) => [k, p.nome]))}</div><div class="campo"><span>Quando (nessuno: sempre)</span>${fra(`${v}.quando.mesi`, mesi)}</div></div>
       <div class="riga">${campo('Storia di', `${v}.storia`, 'uno', { voci: [['', 'Nessuno, è un imprevisto qualunque'], ...Object.entries(dati.PERSONAGGI).map(([k, c]) => [k, c.nome])] })}${i.storia ? campo('Puntata', `${v}.puntata`, 'num') + campo('Capita se', `${v}.tono`, 'uno', { voci: [['', 'In ogni caso'], ['amico', 'Ti è amico'], ['nemico', 'Ce l’ha con te']] }) : ''}</div>
       <h2>Risposte</h2>${i.scelte.map((s, n) => { const w = `${v}.scelte.${n}`; return `<fieldset class="risposta"><legend>Risposta ${n + 1}</legend>
         <div class="riga">${campo('Testo', `${w}.testo`, 'testo', { classe: 'largo' })}${campo('Gadget', `${w}.serve`, 'uno', { voci: gadget })}</div>
@@ -121,7 +122,7 @@ const PAGINE = {
 
   domenica: ['Commissioni e domenica', () => { const attivita = Object.entries(dati.DOMENICA).map(([k, a]) => [k, a.testo]); return `<h1>Commissioni e domenica</h1><p class="intro">All’inizio il giocatore sceglie una commissione fra tre. {quanto} nel testo diventa la quantità richiesta.</p>
     <div class="griglia">${dati.COMMISSIONI.map((c, i) => { const v = `COMMISSIONI.${i}`; return `<section class="scheda">${campo('Nome', `${v}.nome`)}${campo('Richiesta', `${v}.testo`, 'area')}<div class="riga">${campo('Che cosa si conta', `${v}.tipo`, 'uno', { voci: Object.entries(TRAGUARDI).map(([k, t]) => [k, t.nome]) })}${c.tipo === 'specie' ? campo('Specie', `${v}.quale`, 'uno', { voci: Object.entries(dati.SPECIE).map(([k, s]) => [k, s.nome]) }) : ''}</div>
-      <div class="riga">${campo('Quanto', `${v}.quanto`, 'num', { passo: 0.1 })}${campo('Entro il sabato n.', `${v}.entro`, 'num', { facoltativo: true, vuoto: '8' })}${campo('Reputazione', `${v}.premio.rep`, 'num', { facoltativo: true, vuoto: '0' })}${campo('Franchi', `${v}.premio.franchi`, 'num', { facoltativo: true, vuoto: '0' })}</div>${campo('Ringraziamento', `${v}.grazie`, 'area')}<p class="usi" data-riuscita="${c.id}"></p><p class="comandi">${azione('via', 'Elimina commissione', v, 'togli')}</p></section>`; }).join('')}</div><p class="comandi">${azione('aggiungi', 'Nuova commissione', 'COMMISSIONI', 'forte')}</p>
+      <div class="riga">${campo('Quanto', `${v}.quanto`, 'num', { passo: 0.1 })}${campo('Entro il sabato n.', `${v}.entro`, 'num', { facoltativo: true, vuoto: String(SABATI) })}${campo('Reputazione', `${v}.premio.rep`, 'num', { facoltativo: true, vuoto: '0' })}${campo('Franchi', `${v}.premio.franchi`, 'num', { facoltativo: true, vuoto: '0' })}</div>${campo('Ringraziamento', `${v}.grazie`, 'area')}<p class="usi" data-riuscita="${c.id}"></p><p class="comandi">${azione('via', 'Elimina commissione', v, 'togli')}</p></section>`; }).join('')}</div><p class="comandi">${azione('aggiungi', 'Nuova commissione', 'COMMISSIONI', 'forte')}</p>
     <section class="scheda"><h2>Le attività della domenica</h2>${Object.keys(dati.DOMENICA).map(k => `<fieldset class="risposta"><legend>${esc(dati.DOMENICA[k].testo)}</legend>${foglie(`DOMENICA.${k}`)}<h3>Effetti sul sabato dopo</h3>${editorEffetti(`DOMENICA.${k}`, EFFETTI, 'domani')}</fieldset>`).join('')}</section>
     <section class="scheda"><h2>Occasioni</h2><p>Ogni domenica ne capita una e rende speciale un’attività.</p>${dati.OCCASIONI.map((o, i) => { const v = `OCCASIONI.${i}`; return `<fieldset class="risposta"><legend>${esc(o.nome)}</legend><div class="riga">${campo('Nome', `${v}.nome`)}${campo('Attività', `${v}.attivita`, 'uno', { voci: attivita })}</div>${campo('Testo', `${v}.testo`, 'area')}<div class="riga">${campo('Reputazione', `${v}.premio.rep`, 'num', { facoltativo: true, vuoto: '0' })}${campo('Franchi', `${v}.premio.franchi`, 'num', { facoltativo: true, vuoto: '0' })}${campo('Segni insegnati', `${v}.premio.segni`, 'num', { facoltativo: true, vuoto: '0' })}</div>${editorEffetti(v, EFFETTI)}<p class="comandi">${azione('via', 'Elimina occasione', v, 'togli')}</p></fieldset>`; }).join('')}<p class="comandi">${azione('aggiungi', 'Nuova occasione', 'OCCASIONI', 'forte')}</p></section>`; }, mostraRiuscite],
 
@@ -138,7 +139,7 @@ const PAGINE = {
 
   eventi: ['Eventi e voci', () => `<h1>Eventi e voci</h1><p class="intro">Quello che si vede e si sente sulla cartina prima di partire, oltre alla meteo.</p>
     <div class="griglia">${dati.EVENTI.map((e, i) => { const v = `EVENTI.${i}`; return `<section class="scheda"><div class="testa">${icona(e.id)}<div>${campo('Nome', `${v}.nome`)}${campo('Testo', `${v}.testo`, 'area')}</div></div>
-      ${editorEffetti(v, EFFETTI_EVENTO)}<div class="campo"><span>Valli possibili</span>${fra(`${v}.valli`, Object.entries(dati.VALLI).map(([k, x]) => [k, x.nome]))}</div><div class="campo"><span>Mesi (nessuno: sempre)</span>${fra(`${v}.mesi`, [[8, 'agosto'], [9, 'settembre'], [10, 'ottobre']])}</div>
+      ${editorEffetti(v, EFFETTI_EVENTO)}<div class="campo"><span>Valli possibili</span>${fra(`${v}.valli`, Object.entries(dati.VALLI).map(([k, x]) => [k, x.nome]))}</div><div class="campo"><span>Mesi (nessuno: sempre)</span>${fra(`${v}.mesi`, mesi)}</div>
       <p class="comandi">${azione('via', 'Elimina evento', v, 'togli')}</p></section>`; }).join('')}</div><p class="comandi">${azione('aggiungi', 'Nuovo evento', 'EVENTI', 'forte')}</p>
     <section class="scheda"><h2>Voci di paese</h2><p>Una buona valle è fra le prime tre del sabato, una cattiva nella metà peggiore. Ogni stagione una fonte a caso sale al 95% e un’altra scende al 10%.</p>${dati.FONTI.map((f, i) => { const v = `FONTI.${i}`; return `<fieldset class="risposta"><legend>${esc(f.nome)}</legend><div class="riga">${campo('Nome', `${v}.nome`)}${campo('Parla di', `${v}.dice`, 'uno', { voci: [['bene', 'valli buone'], ['male', 'valli da evitare']] })}</div>${campo('Dice la verità', `${v}.verita`, 'quota')}${frasi(`${v}.frasi`)}<p class="comandi">${azione('via', 'Elimina fonte', v, 'togli')}</p></fieldset>`; }).join('')}<p class="comandi">${azione('aggiungi', 'Nuova fonte', 'FONTI', 'forte')}</p></section>
     <section class="scheda"><h2>Rivali al grotto</h2>${dati.RIVALI.map((_, i) => { const v = `RIVALI.${i}`; return `<div class="riga">${campo('Nome', `${v}.nome`)}${campo('Come gioca', `${v}.strategia`, 'uno', { voci: Object.entries(STRATEGIE).map(([k, s]) => [k, s.nome]) })}${campo('Sempre primo', `${v}.primo`, 'si')}${campo('Battuta', `${v}.battuta`, 'testo', { classe: 'largo' })}${azione('via', 'Togli', v, 'togli')}</div>`; }).join('')}<p class="comandi">${azione('aggiungi', 'Nuovo rivale', 'RIVALI', 'forte')}</p></section>`],

@@ -1,16 +1,24 @@
 // Record e serie di giorni, solo su questo dispositivo. Se il browser non permette di salvare, il gioco va avanti lo stesso.
+import { SABATI } from './gioco.js';
+
 const CHIAVE = 'fungiatt';
-export const vuoto = () => ({ record: null, sfide: {} });
+export const vuoto = () => ({ sabati: SABATI, record: null, sfide: {} });
+// Con un altro numero di sabati i punti non si confrontano: il record riparte e la sfida di oggi si può rifare. I giorni di fila restano.
+export function aggiorna(salvato, oggi) {
+  if (!salvato || salvato.sabati === SABATI) return { ...vuoto(), ...salvato };
+  const { [oggi]: _, ...sfide } = salvato.sfide ?? {};
+  return { ...vuoto(), sfide };
+}
 
 export function leggiRecord() {
-  try { return { ...vuoto(), ...JSON.parse(localStorage.getItem(CHIAVE)) }; } catch { return vuoto(); }
+  try { return aggiorna(JSON.parse(localStorage.getItem(CHIAVE)), new Date().toLocaleDateString('sv')); } catch { return vuoto(); }
 }
 const eSfida = seme => /^\d{4}-\d\d-\d\d$/.test(seme); // il seme della sfida è la data, quello della partita libera no
 // Nella sfida del giorno conta il primo tentativo: rigiocarla sapendo già tutto sarebbe troppo comodo
 export function registra(r, seme, punti) {
   const sfida = eSfida(seme), ripetuta = sfida && seme in r.sfide;
   const nuovo = !ripetuta && (r.record === null || punti > r.record);
-  const dopo = { record: nuovo ? punti : r.record, sfide: sfida && !ripetuta ? { ...r.sfide, [seme]: punti } : r.sfide };
+  const dopo = { ...r, record: nuovo ? punti : r.record, sfide: sfida && !ripetuta ? { ...r.sfide, [seme]: punti } : r.sfide };
   return { dopo, nuovo, ripetuta };
 }
 // Giorni consecutivi di sfida fino a oggi, o fino a ieri se oggi non hai ancora giocato

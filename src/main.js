@@ -53,7 +53,7 @@ const AVVERTENZA = 'È un gioco: multe e probabilità sono inventate e le regole
 function copertina() {
   const oggi = new Date().toLocaleDateString('sv'), r = leggiRecord(), giorni = serie(r.sfide, oggi); // AAAA-MM-GG
   mostra(`<section class="copertina"><div class="paesaggio">${scena('home')}<h1 tabindex="-1">Fungiatt<br>Ticino</h1>
-    <p class="motto">Otto sabati, una gerla<br>e nessuna vergogna.</p>
+    <p class="motto">Quattro sabati, una gerla<br>e nessuna vergogna.</p>
     <div class="inizio"><button type="button" class="bottone">Sfida del giorno</button><button type="button" class="bottone chiaro">Partita libera</button></div>
     ${r.record === null ? '' : `<p class="primati">Record: ${r.record.toLocaleString('it-CH')} punti.${giorni > 1 ? ` Serie: ${giorni} giorni.` : ''}${oggi in r.sfide ? ` Sfida di oggi: ${r.sfide[oggi].toLocaleString('it-CH')}.` : ''}</p>`}</div>
     <p class="avvertenza">Nella sfida del giorno la stagione è uguale per tutti. ${AVVERTENZA}</p></section>`, { ora: 'alba' });

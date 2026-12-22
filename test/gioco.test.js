@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as dati from '../src/dati.js';
 import * as g from '../src/gioco.js';
 import { gioca, simula, rivali, classificaGrotto, STRATEGIE } from '../src/simula.js';
-import { registra, serie, vuoto } from '../src/record.js';
+import { aggiorna, registra, serie, vuoto } from '../src/record.js';
 import { controlla } from '../src/controlla.js';
 import { testoDati } from '../strumenti/scrivi-dati.mjs';
 import { creaServer } from '../strumenti/server.mjs';
@@ -19,18 +19,19 @@ test('stesso seme, stessa stagione e stessa partita', () => {
   assert.equal(g.punti(gioca('x', STRATEGIE.aCaso)), g.punti(gioca('x', STRATEGIE.aCaso)));
 });
 
-test('i turni cadono di sabato, da fine agosto a metà ottobre', () => {
+test('quattro sabati di fila, da metà settembre al primo d’ottobre', () => {
   const { sabati } = g.creaStagione('a');
   assert.ok(sabati.every(s => s.data.getDay() === 6));
-  assert.equal(sabati[0].data.getMonth(), 7);
-  assert.equal(sabati.at(-1).data.getMonth(), 9);
+  assert.equal(sabati.length, 4);
+  assert.deepEqual(sabati.map(s => s.data.getDate()), [11, 18, 25, 2]);
+  assert.deepEqual(g.MESI, [9, 10]);
 });
 
 test('infrazioni per paese', () => {
   assert.deepEqual(g.infrazioni(conUscita({ valle: 'leventina', ora: 'notte' })), ['notte']);
   assert.deepEqual(g.infrazioni(conUscita({ valle: 'leventina', ora: 'alba' })), []); // arrivo alle 7 in punto
-  assert.deepEqual(g.infrazioni(conUscita({ valle: 'calanca', ora: 'notte' }, 0)), []); // 28 agosto
-  assert.deepEqual(g.infrazioni(conUscita({ valle: 'calanca', ora: 'notte' }, 1)), ['divieto']); // 4 settembre
+  assert.deepEqual(g.infrazioni(conUscita({ valle: 'calanca', ora: 'notte' }, 0)), []); // 11 settembre
+  assert.deepEqual(g.infrazioni(conUscita({ valle: 'calanca', ora: 'notte' }, 3)), ['divieto']); // 2 ottobre
   assert.deepEqual(g.infrazioni(conUscita({ valle: 'vigezzo', ora: 'notte' })), ['patentino']);
   assert.deepEqual(g.infrazioni(conUscita({ valle: 'vigezzo', ora: 'notte', patentino: true })), []);
   const p = conUscita({ valle: 'calanca', ora: 'alba' }); p.uscita.kg = 2.4;
@@ -120,11 +121,21 @@ test('la domenica cambia il sabato dopo, e solo quello', () => {
   assert.equal(con('grotto'), P.repGrotto + o.premio.rep); assert.equal(con('riposo'), 0);
 });
 
+test('secondo imprevisto: qualche volta, in un altro momento e mai di una storia', () => {
+  let doppi = 0;
+  for (let i = 0; i < 300; i++) {
+    const p = g.nuovaPartita('due' + i); g.parti(p, { valle: 'blenio', ora: 'alba' });
+    const [primo, secondo] = p.uscita.imprevisti; assert.ok(primo);
+    if (secondo) { doppi++; assert.notEqual(secondo.momento, primo.momento); assert.ok(!secondo.storia && !secondo.subito && secondo.id !== primo.id); }
+  }
+  assert.ok(Math.abs(doppi / 300 - P.secondo) < 0.1, `${doppi} su 300`);
+});
+
 test('personaggi: una puntata alla volta, la versione dipende da come li hai trattati', () => {
   const p = conUscita({ valle: 'blenio', ora: 'alba' }), ep = (chi, n, tono) => IMPREVISTI.find(i => i.storia === chi && i.puntata === n && (!tono || i.tono === tono));
   const escono = () => { const visti = new Set(); for (let i = 0; i < 300; i++) { p.caso = g.creaCaso('p' + i); const x = g.pescaImprevisto(p); if (x.storia === 'renzo') visti.add(x.id); } return [...visti]; };
   assert.deepEqual(escono(), [ep('renzo', 1).id]);
-  p.uscita.imprevisto = { ...ep('renzo', 1), momento: 'strada' };
+  p.uscita.imprevisti = [{ ...ep('renzo', 1), momento: 'strada' }];
   const i = g.imprevistoOra(p, 'strada'); g.scegli(p, i.scelte.find(s => s.esiti.every(e => e.legame > 0)));
   assert.equal(g.tono(p, 'renzo'), 'amico');
   assert.deepEqual(escono(), [], 'non due puntate lo stesso sabato');
@@ -259,7 +270,7 @@ test('classifica del grotto: i rivali sono gli stessi per lo stesso seme, a pari
   assert.equal(c.length, r.length + 1);
   assert.ok(c.findIndex(x => x.id === 'tu') < c.findIndex(x => x.id === altro.id));
   for (const tuoi of [-500, 0, 99999]) for (let t = 1; t <= g.SABATI; t++) assert.equal(classificaGrotto(r, t, tuoi)[0].id, 'rezz', 'il Rezz è sempre primo');
-  assert.equal(classificaGrotto(r, 8, 99999)[1].id, 'tu');
+  assert.equal(classificaGrotto(r, g.SABATI, 99999)[1].id, 'tu');
   assert.ok(c.every((x, i) => !i || c[i - 1].punti >= x.punti));
 });
 
@@ -274,6 +285,11 @@ test('record: nella sfida del giorno vale il primo tentativo, la serie conta i g
   assert.equal(serie(dopo.sfide, '2027-01-02'), 3, 'oggi si può ancora giocare');
   assert.equal(serie(dopo.sfide, '2027-01-03'), 0);
   assert.equal(serie(dopo.sfide, 'abc'), 0, 'la partita libera non ha serie');
+  // chi ha giocato con le stagioni da otto sabati: record da capo, giorni di fila salvi, sfida di oggi da rifare
+  const vecchio = { record: 2900, sfide: { '2026-12-30': 2100, '2026-12-31': 2400 } }, nuova = aggiorna(vecchio, '2026-12-31');
+  assert.deepEqual(nuova, { sabati: g.SABATI, record: null, sfide: { '2026-12-30': 2100 } });
+  const poi = registra(nuova, '2026-12-31', 900); assert.ok(poi.nuovo && !poi.ripetuta); assert.equal(serie(poi.dopo.sfide, '2026-12-31'), 2);
+  assert.deepEqual(aggiorna(poi.dopo, '2026-12-31'), poi.dopo, 'e poi resta com’è'); assert.deepEqual(aggiorna(null, 'x'), vuoto());
 });
 
 test('c’è sempre un imprevisto disponibile, in ogni valle e a ogni ora', () => {

@@ -15,7 +15,7 @@ export const PARAMETRI = {
   "multaNascondi": 2,
   "multaChiacchiera": 1.5,
   "recidiva": 0.5,
-  "tossici": 0.3,
+  "tossici": 0.35,
   "quotaTappa": 0.22,
   "affinita": 1.6,
   "rischioTappa": 0.06,
@@ -30,7 +30,7 @@ export const PARAMETRI = {
   "favonio": 0.25,
   "eventiSabato": 4,
   "vociSabato": 3,
-  "budget": 150,
+  "budget": 100,
   "postiZaino": 3,
   "prezzoKg": 130,
   "costoGrotto": 25,
@@ -41,13 +41,14 @@ export const PARAMETRI = {
   "puntiRep": 25,
   "dueSegni": 0.5,
   "segniCattivi": 4,
-  "segniNoti": 1,
-  "cambioSegni": 6,
-  "lezione": 3,
+  "segniNoti": 2,
+  "cambioSegni": 3,
+  "lezione": 4,
   "cattiviOspedale": 3,
   "repPancia": 2,
   "repOspedale": 5,
-  "seguito": 0.8,
+  "seguito": 0.9,
+  "secondo": 0.4,
   "fuoriPosto": 0.65,
   "kgRisotto": 0.5,
   "repRisotto": 6,
@@ -58,7 +59,7 @@ export const PARAMETRI = {
 export const GADGET = {
   "libro": {
     "nome": "Libro sui funghi",
-    "prezzo": 30,
+    "prezzo": 15,
     "testo": "Edizione 1974, macchie di risotto a pagina 83. Conosce metà dei funghi, ma su quelli non sbaglia.",
     "effetti": {
       "identifica": 0.5
@@ -66,7 +67,7 @@ export const GADGET = {
   },
   "app": {
     "nome": "Porcin-AI",
-    "prezzo": 20,
+    "prezzo": 10,
     "testo": "Dà un parere su ogni fungo, direttamente dal natel. È sempre sicurissima. Non sempre ha ragione.",
     "effetti": {
       "riconosce": 0.85
@@ -74,7 +75,7 @@ export const GADGET = {
   },
   "bilancino": {
     "nome": "Bilancino",
-    "prezzo": 35,
+    "prezzo": 20,
     "testo": "Senza, il peso lo stimi a occhio. E il tuo occhio è ottimista.",
     "effetti": {
       "pesa": true
@@ -82,7 +83,7 @@ export const GADGET = {
   },
   "lampada": {
     "nome": "Lampada frontale",
-    "prezzo": 30,
+    "prezzo": 15,
     "testo": "Forte come i bilux. Prima dell’alba raccogli funghi, invece di pigne.",
     "effetti": {
       "luce": true
@@ -90,7 +91,7 @@ export const GADGET = {
   },
   "thermos": {
     "nome": "Thermos a doppio fondo",
-    "prezzo": 50,
+    "prezzo": 25,
     "testo": "La gabola più vecchia del bosco: sopra caffè, sotto porcini. Mai invertire.",
     "effetti": {
       "nascondi": 0.15
@@ -98,7 +99,7 @@ export const GADGET = {
   },
   "nocino": {
     "nome": "Nocino dell’Alfio",
-    "prezzo": 25,
+    "prezzo": 15,
     "testo": "Scioglie la lingua. La tua, e quella di chi dovrebbe farti il verbale.",
     "effetti": {
       "chiacchiera": 0.3
@@ -106,7 +107,7 @@ export const GADGET = {
   },
   "gilet": {
     "nome": "Gilet arancione",
-    "prezzo": 30,
+    "prezzo": 15,
     "testo": "I cacciatori ti vedono. I controllori anche.",
     "effetti": {
       "controllo": 1.05
@@ -114,7 +115,7 @@ export const GADGET = {
   },
   "campanaccio": {
     "nome": "Campanaccio",
-    "prezzo": 30,
+    "prezzo": 15,
     "testo": "Appartenuto alla Bruna, tre volte reginetta. Gli animali lo rispettano.",
     "effetti": {
       "rischio": 0.8
@@ -122,13 +123,13 @@ export const GADGET = {
   },
   "ombrello": {
     "nome": "Ombrello della nonna",
-    "prezzo": 15,
+    "prezzo": 10,
     "testo": "Pesa due chili e ha visto più temporali di te.",
     "effetti": {}
   },
   "igrometro": {
     "nome": "Igrometro",
-    "prezzo": 50,
+    "prezzo": 25,
     "testo": "Misura quanto è umido il bosco. Il cugino lo odia.",
     "effetti": {
       "umidita": true
@@ -136,7 +137,7 @@ export const GADGET = {
   },
   "bassotto": {
     "nome": "Ugo, bassotto da funghi",
-    "prezzo": 50,
+    "prezzo": 30,
     "testo": "Fiuto da campione, voce da allarme. Ti dice da che parte andare, e lo dice a tutta la valle.",
     "effetti": {
       "resa": 1.1,
@@ -146,7 +147,7 @@ export const GADGET = {
   },
   "ferro": {
     "nome": "Ferro di cavallo",
-    "prezzo": 30,
+    "prezzo": 15,
     "testo": "Trovato in un prato. Il cavallo non era d’accordo.",
     "effetti": {
       "fortuna": 2
@@ -2804,11 +2805,11 @@ export const COMMISSIONI = [
     "nome": "Il menu del grotto",
     "testo": "Al grotto hanno scritto «funghi freschi» sul menu prima di averli. Ne servono {quanto} kg entro fine settembre.",
     "tipo": "kg",
-    "quanto": 6,
-    "entro": 5,
+    "quanto": 3,
+    "entro": 3,
     "premio": {
-      "rep": 6,
-      "franchi": 100
+      "rep": 5,
+      "franchi": 60
     },
     "grazie": "Il cuoco ti abbraccia con il mestolo ancora in mano."
   },
@@ -2818,10 +2819,10 @@ export const COMMISSIONI = [
     "testo": "La zia Dolores vuole {quanto} Finferli della zia. Solo quelli. Gli altri funghi, dice, sono invidiosi.",
     "tipo": "specie",
     "quale": "zia",
-    "quanto": 5,
+    "quanto": 3,
     "premio": {
-      "rep": 7,
-      "franchi": 80
+      "rep": 6,
+      "franchi": 50
     },
     "grazie": "La zia li conta due volte. Poi ti dà la mancia, come quando avevi otto anni."
   },
@@ -2831,9 +2832,9 @@ export const COMMISSIONI = [
     "testo": "Arriva il Monsignore e il parroco ha promesso {quanto} Ovoli del Monsignore. Dice che è un caso.",
     "tipo": "specie",
     "quale": "monsignore",
-    "quanto": 5,
+    "quanto": 3,
     "premio": {
-      "rep": 9
+      "rep": 7
     },
     "grazie": "Il Monsignore benedice la gerla, il parroco si asciuga la fronte."
   },
@@ -2843,10 +2844,10 @@ export const COMMISSIONI = [
     "testo": "Il sindaco taglia il nastro della rotonda e vuole {quanto} Porcini del Lüis sul palco. Il Lüis non è stato informato.",
     "tipo": "specie",
     "quale": "luis",
-    "quanto": 5,
+    "quanto": 2,
     "premio": {
       "rep": 5,
-      "franchi": 120
+      "franchi": 70
     },
     "grazie": "Applausi, fanfara e un Lüis molto arrabbiato in terza fila."
   },
@@ -2855,10 +2856,10 @@ export const COMMISSIONI = [
     "nome": "Il dépliant",
     "testo": "L’ente turistico vuole un dépliant «autentico». Vai a funghi in {quanto} valli diverse e racconta com’è andata, senza le parolacce.",
     "tipo": "valli",
-    "quanto": 6,
+    "quanto": 3,
     "premio": {
-      "rep": 5,
-      "franchi": 120
+      "rep": 4,
+      "franchi": 60
     },
     "grazie": "In copertina c’è uno stambecco. Di te si vede un gomito."
   },
@@ -2867,10 +2868,10 @@ export const COMMISSIONI = [
     "nome": "Il plastico del museo",
     "testo": "Il museo etnografico rifà il plastico del bosco e nessuno si ricorda com’è. Esplora {quanto} posti diversi.",
     "tipo": "luoghi",
-    "quanto": 8,
+    "quanto": 6,
     "premio": {
-      "rep": 6,
-      "franchi": 60
+      "rep": 5,
+      "franchi": 40
     },
     "grazie": "Nel plastico ci sei anche tu, alto due centimetri e già di spalle."
   },
@@ -2880,10 +2881,10 @@ export const COMMISSIONI = [
     "testo": "Al corso serale manca il docente, e hanno fatto il tuo nome. Si comincia a metà settembre: per allora devi conoscere {quanto} segni cattivi.",
     "tipo": "segni",
     "quanto": 4,
-    "entro": 3,
+    "entro": 2,
     "premio": {
-      "rep": 8,
-      "franchi": 40
+      "rep": 6,
+      "franchi": 30
     },
     "grazie": "Dodici iscritti e un applauso. Uno era il Renzo, coi baffi finti."
   },
@@ -2892,9 +2893,9 @@ export const COMMISSIONI = [
     "nome": "La foto sul giornale",
     "testo": "Il giornale cerca una gerla da prima pagina: {quanto} kg in un solo sabato. Buoni, perché poi li mangia la redazione.",
     "tipo": "gerla",
-    "quanto": 2.8,
+    "quanto": 2.4,
     "premio": {
-      "rep": 8
+      "rep": 7
     },
     "grazie": "Prima pagina, sotto al traffico sull’A2. Meglio di così non si può."
   },
@@ -2903,10 +2904,10 @@ export const COMMISSIONI = [
     "nome": "La promessa al parroco",
     "testo": "Hai promesso al parroco {quanto} sabati senza verbali, incidenti e ospedali. Lui ha scommesso contro.",
     "tipo": "puliti",
-    "quanto": 6,
+    "quanto": 3,
     "premio": {
-      "rep": 5,
-      "franchi": 80
+      "rep": 4,
+      "franchi": 50
     },
     "grazie": "Il parroco paga la scommessa in monetine. Vengono dalla cassetta, ma non lo dice."
   },
@@ -2915,9 +2916,9 @@ export const COMMISSIONI = [
     "nome": "Le gomme invernali",
     "testo": "Il garagista ti tiene le gomme invernali in ostaggio. Metti da parte {quanto} franchi e te le ridà.",
     "tipo": "franchi",
-    "quanto": 300,
+    "quanto": 180,
     "premio": {
-      "rep": 9
+      "rep": 7
     },
     "grazie": "Te le monta anche, gratis. In settembre, ma il pensiero conta."
   }
@@ -3131,8 +3132,8 @@ export const RADURA = {
     2709000,
     1125500
   ],
-  "dal": 4,
-  "al": 6,
+  "dal": 2,
+  "al": 3,
   "passi": 30,
   "funghi": 8,
   "cattivi": 3,
@@ -3470,22 +3471,22 @@ export const LUNE = [
 
 export const TITOLI = [
   [
-    2900,
+    1450,
     "Leggenda del grotto",
     "Quando entri si fa silenzio. Poi qualcuno ti offre da bere."
   ],
   [
-    2400,
+    1150,
     "Re del porcino",
     "Hai un posto segreto e tre persone che ti pedinano."
   ],
   [
-    1800,
+    850,
     "Fungiatt di valle",
     "Rispettato, temuto e con le ginocchia che fanno rumore."
   ],
   [
-    1100,
+    500,
     "Raccoglitore di russole",
     "L’importante è stare all’aria aperta. Così dicono."
   ],

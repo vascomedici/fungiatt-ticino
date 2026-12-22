@@ -1,8 +1,10 @@
 import { PARAMETRI as P, VALLI, PAESI, GADGET, SPECIE, SEGNI, IMPREVISTI, PERSONAGGI, EVENTI, FONTI, LUOGHI, GUAI, SORPRESE, RITROVI, INFRAZIONI, COMMISSIONI, DOMENICA, OCCASIONI, LUNE, TITOLI, RADURA } from './dati.js';
 
-export const SABATI = 8;
+export const SABATI = 4;
+const giorno = t => new Date(2027, 8, 11 + 7 * t); // da metà settembre
+export const MESI = [...new Set(Array.from({ length: SABATI }, (_, t) => giorno(t).getMonth() + 1))];
 // Parametri che sono probabilità o quote: da 0 a 1
-export const QUOTE = ['controlloInRegola', 'controlloInfrazione', 'controlloExtra', 'nascondi', 'chiacchiera', 'tossici', 'dueSegni', 'seguito', 'fuoriPosto', 'erroreOcchio', 'resaBuio', 'settimanaPiovosa', 'favonio', 'quotaTappa', 'rischioTappa', 'controlloTappa', 'sorpresa'];
+export const QUOTE = ['secondo', 'controlloInRegola', 'controlloInfrazione', 'controlloExtra', 'nascondi', 'chiacchiera', 'tossici', 'dueSegni', 'seguito', 'fuoriPosto', 'erroreOcchio', 'resaBuio', 'settimanaPiovosa', 'favonio', 'quotaTappa', 'rischioTappa', 'controlloTappa', 'sorpresa'];
 export const PARTENZE = { notte: 4.5, alba: 6.25, giorno: 8.5 };
 const decimo = x => Math.round(x * 10) / 10;
 const traZeroEUno = x => Math.min(1, Math.max(0, x));
@@ -62,10 +64,10 @@ export function creaStagione(seme) {
   const sabati = Array.from({ length: SABATI }, (_, t) => {
     const favonio = caso() < P.favonio;
     return {
-      data: new Date(2027, 7, 28 + 7 * t),
+      data: giorno(t),
       favonio,
       pioggia: Object.fromEntries(valli.map(([id]) => [id, [piogge[t][id], piogge[t + 1][id]]])),
-      gradi: Object.fromEntries(valli.map(([id, v]) => [id, Math.round(24.5 - 0.0062 * v.quota - 1.25 * t + tra(-1.5, 1.5) + (favonio ? 3 : 0))])),
+      gradi: Object.fromEntries(valli.map(([id, v]) => [id, Math.round(23.5 - 0.0062 * v.quota - 2.25 * t + tra(-1.5, 1.5) + (favonio ? 3 : 0))])),
       luna: LUNE[Math.floor(caso() * LUNE.length)],
     };
   });
@@ -207,7 +209,9 @@ export function parti(p, { valle, ora, patentino = false }) {
   };
   const u = p.uscita;
   u.resto = u.bosco.kg * (1 - u.concorrenza) * (0.85 + 0.3 * p.caso());
-  u.imprevisto = pescaImprevisto(p);
+  u.imprevisti = [pescaImprevisto(p)];
+  const altro = p.caso() < P.secondo && secondoImprevisto(p, u.imprevisti[0]);
+  if (altro) u.imprevisti.push(altro);
   u.dopoTappa = 1 + Math.floor(p.caso() * 2);
   if (patentino) p.franchi -= P.costoPatentino;
   p.rep += daEvento(evento, 'rep');
@@ -233,16 +237,22 @@ export function pescaImprevisto(p) {
   const adatti = nuovi.length ? nuovi : possibili; // finiti quelli nuovi, si ripetono
   const subito = adatti.find(i => i.subito), seguiti = adatti.filter(i => i.puntata > 1), inizi = adatti.filter(i => i.puntata === 1), altri = adatti.filter(i => !(i.puntata > 1));
   if (subito) return subito;
-  // il primo sabato comincia sempre una storia, così c'è il tempo di finirla
-  if (!p.turno && inizi.length) return pesca(p, inizi);
+  // una storia comincia appena può, così c'è il tempo di finirla
+  if (!Object.keys(p.storie).length && inizi.length) return pesca(p, inizi);
   return pesca(p, seguiti.length && (!altri.length || p.caso() < P.seguito) ? seguiti : altri);
+}
+// La stagione è corta: certi sabati capita anche un secondo imprevisto, mai di una storia e mai nello stesso momento del primo
+export function secondoImprevisto(p, primo) {
+  const { paese, arrivo } = p.uscita, mese = p.stagione.sabati[p.turno].data.getMonth() + 1;
+  const l = IMPREVISTI.filter(i => !i.storia && !i.subito && i.momento !== primo.momento && !p.visti.includes(i.id) && adatto(i, { paese, arrivo, mese }));
+  return l.length ? pesca(p, l) : null;
 }
 // Ogni imprevisto ha il suo momento: per strada, nel bosco (dopo la prima o la seconda tappa) o al ritorno
 export const MOMENTI = { strada: 'Per strada', bosco: 'Nel bosco', ritorno: 'Al ritorno' };
 export function imprevistoOra(p, momento) {
-  const u = p.uscita, i = u.imprevisto;
-  if (i?.momento !== momento || (momento === 'bosco' && u.tappe < u.dopoTappa) || (momento === 'ritorno' && !u.kg)) return null;
-  u.imprevisto = null;
+  const u = p.uscita, i = u.imprevisti.find(x => x.momento === momento);
+  if (!i || (momento === 'bosco' && u.tappe < u.dopoTappa) || (momento === 'ritorno' && !u.kg)) return null;
+  u.imprevisti = u.imprevisti.filter(x => x !== i);
   u.storia = i.storia;
   if (i.storia) p.storie[i.storia] = { legame: p.storie[i.storia]?.legame ?? 0, puntata: i.puntata, turno: p.turno };
   p.visti.push(i.id);

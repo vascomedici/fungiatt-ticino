@@ -1,5 +1,5 @@
 // Controlla che i dati del gioco stiano in piedi. Lo usano l'admin, il server locale e i test.
-import { QUOTE, EFFETTI, EFFETTI_EVENTO, CONDIZIONI, MOMENTI, PARTENZE, SABATI, TRAGUARDI, adatto } from './gioco.js';
+import { QUOTE, EFFETTI, EFFETTI_EVENTO, CONDIZIONI, MOMENTI, PARTENZE, SABATI, MESI, TRAGUARDI, adatto } from './gioco.js';
 import { RADURE } from './radura.js';
 import { STRATEGIE } from './simula.js';
 import { NOMI_SCENE, NOMI_FORME, SEGNI_DISEGNATI } from './disegni.js';
@@ -111,7 +111,7 @@ export function controlla(d) {
   if (Array.isArray(d.RIVALI)) for (const r of d.RIVALI) serve(r.strategia in STRATEGIE, `${r.nome}: modo di giocare sconosciuto.`);
   for (const [id, v] of Object.entries(d.VALLI)) {
     if (!serve(v.paese in d.PAESI && numero(v.viaggio) && v.folla >= 0 && v.folla <= 1 && v.habitat > 0, `${v.nome ?? id}: valori non validi.`)) continue;
-    for (const [ora, h] of Object.entries(PARTENZE)) for (const mese of [8, 9, 10]) serve(d.IMPREVISTI.some(i => !i.storia && adatto(i, { paese: v.paese, arrivo: h + v.viaggio, mese })), `Nessun imprevisto possibile in ${v.nome}, partenza ${ora}, mese ${mese}.`);
+    for (const [ora, h] of Object.entries(PARTENZE)) for (const mese of MESI) serve(d.IMPREVISTI.some(i => !i.storia && adatto(i, { paese: v.paese, arrivo: h + v.viaggio, mese })), `Nessun imprevisto possibile in ${v.nome}, partenza ${ora}, mese ${mese}.`);
   }
   serve(Array.isArray(d.LUNE) && d.LUNE.length > 0, 'Serve almeno un detto sulla luna.');
   serve(Array.isArray(d.TITOLI) && d.TITOLI.length > 1 && d.TITOLI.every(([s], i) => numero(s) && (!i || s < d.TITOLI[i - 1][0])), 'I titoli finali devono avere soglie decrescenti.');

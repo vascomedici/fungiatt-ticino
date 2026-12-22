@@ -124,7 +124,7 @@ test('spiegazioni e posto segreto: senza segnaposto rimasti, e il controllo trov
   for (const [k, a] of Object.entries(AIUTI)) assert.doesNotMatch(riempi(a.testo), /[{}]|undefined|NaN/, k);
   const prova = cambia => { const d = structuredClone(Object.fromEntries(SEZIONI.map(s => [s, dati[s]]))); cambia(d); return controlla(d).length; };
   assert.equal(prova(() => {}), 0);
-  for (const cambia of [d => { d.RADURA.funghi = 99; }, d => { d.RADURA.passi = null; }, d => { d.RADURA.al = 2; }, d => { d.RADURA.segnati = 7; }, d => { d.RADURA.nemico.nota = ''; }, d => { delete d.AIUTI.ora; }, d => { d.AIUTI.ora.testo = 'Dopo le {boh}'; }]) assert.ok(prova(cambia), String(cambia));
+  for (const cambia of [d => { d.RADURA.funghi = 99; }, d => { d.RADURA.passi = null; }, d => { d.RADURA.al = d.RADURA.dal - 1; }, d => { d.RADURA.segnati = 7; }, d => { d.RADURA.nemico.nota = ''; }, d => { delete d.AIUTI.ora; }, d => { d.AIUTI.ora.testo = 'Dopo le {boh}'; }]) assert.ok(prova(cambia), String(cambia));
   assert.equal(prova(d => { d.RADURA.dal = 0; }), 0, 'zero vuol dire mai');
 });
 
