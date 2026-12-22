@@ -1,5 +1,5 @@
 // Giocatori automatici: servono ai test e al simulatore dell'admin
-import { GIOCATORI, VALLI, PAESI, IMPREVISTI, COMMISSIONI, RIVALI } from './dati.js';
+import { PARAMETRI, GIOCATORI, VALLI, PAESI, IMPREVISTI, COMMISSIONI, RIVALI } from './dati.js';
 import * as g from './gioco.js';
 import * as q from './radura.js';
 
@@ -12,6 +12,11 @@ const limite = p => PAESI[p.uscita.paese].limite;
 // Senza taccuino si va a memoria: ogni sabato qualche segno sfugge fino a sera
 const dimentica = (p, memoria) => new Set(g.effetto(p, 'appunti') ? [] : Object.keys(p.taccuino).filter(() => p.caso() >= memoria));
 const ricorda = p => ({ taccuino: Object.fromEntries(Object.entries(p.taccuino).filter(([s]) => !p.scordati.has(s))) });
+// A che ora partire per una valle: chi abita lontano deve muoversi prima. In regola, e contando il buio e chi è già arrivato.
+const oraGiusta = (p, valle, patentino) => {
+  const vale = ora => { const c = g.conseguenze(p, valle, ora, patentino); return c.vietato ? -1 : (1 - c.presi) * (c.buio ? PARAMETRI.resaBuio : 1); };
+  return massimo(Object.keys(g.PARTENZE), vale);
+};
 // Quali funghi prende: occhio è quanto spesso si accorge di un segno cattivo che conosce
 const coglie = occhio => p => { const sa = ricorda(p); return p.uscita.prato.flatMap((f, i) => {
   if (f.parere?.certo) return f.parere.cattivo ? [] : [i];
@@ -42,7 +47,8 @@ export const STRATEGIE = {
     dove: p => {
       const giorno = p.stagione.sabati[p.turno].data.getDate();
       const valle = g.classifica(p.stagione, p.turno, p.battuto).find(i => !(VALLI[i].paese === 'GR' && giorno <= 10));
-      return { valle, patentino: VALLI[valle].paese === 'IT' && !passaConfine(p), ora: VALLI[valle].paese === 'TI' ? 'alba' : 'notte' };
+      const patentino = VALLI[valle].paese === 'IT' && !passaConfine(p);
+      return { valle, patentino, ora: oraGiusta(p, valle, patentino) };
     },
     sentiero: (p, vie) => massimo(vie, id => g.guadagnoAtteso(p, id)),
     continua: (p, id) => g.stima(p.uscita) < limite(p) * 0.9 && g.guadagnoAtteso(p, id) > 0,

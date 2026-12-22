@@ -91,7 +91,9 @@ const PAGINE = {
   giocatori: ['Chi va a funghi', () => `<h1>Chi va a funghi</h1><p class="intro">I tre personaggi fra cui si sceglie all’inizio. Maschio o femmina cambia solo disegni e testi. ${VARIANTI}</p>
     <div class="griglia">${Object.keys(dati.GIOCATORI).map(k => { const v = `GIOCATORI.${k}`; return `<section class="scheda"><div class="anteprima">${scena('manifesto', { chi: { tipo: k, sesso: 'm' } })}</div>
       ${campo('Nome', `${v}.nome`)}${campo('Descrizione', `${v}.testo`, 'area')}<div class="riga">${campo('Pulsante', `${v}.parti`, 'testo', { classe: 'largo' })}${campo('Franchi', `${v}.budget`, 'num', { facoltativo: true, vuoto: String(dati.PARAMETRI.budget) })}</div>
-      <h3>Pregi e difetti</h3>${editorEffetti(v, EFFETTI)}</section>`; }).join('')}</div>`],
+      <h3>Pregi e difetti</h3>${editorEffetti(v, EFFETTI)}</section>`; }).join('')}</div>
+    <section class="scheda"><h2>Da dove partono</h2><p>Ogni stagione ne esce una a caso fra quelle del personaggio. I numeri sono le ore di strada fino a ogni valle: chi arriva tardi trova meno funghi.</p>${Object.entries(dati.GIOCATORI).map(([k, o]) => `<h3>${nudo(o.nome)}</h3>${o.partenze.map((c, i) => { const v = `GIOCATORI.${k}.partenze.${i}`; return `<fieldset class="risposta"><legend>${esc(c.citta)}</legend><div class="riga">${campo('Città', `${v}.citta`)}${campo('Si trova in', `${v}.paese`, 'uno', { voci: [['CH', 'Svizzera'], ['IT', 'Italia']] })}</div>
+      <div class="ore-viaggio">${Object.entries(dati.VALLI).map(([id, x]) => campo(esc(x.nome), `${v}.viaggio.${id}`, 'num', { passo: 0.25 })).join('')}</div>${o.partenze.length > 1 ? `<p class="comandi">${azione('via', 'Elimina partenza', v, 'togli')}</p>` : ''}</fieldset>`; }).join('')}<p class="comandi">${azione('nuovaPartenza', 'Nuova partenza', `GIOCATORI.${k}.partenze`)}</p>`).join('')}</section>`],
 
   imprevisti: ['Imprevisti', () => {
     const i = dati.IMPREVISTI[aperto], v = `IMPREVISTI.${aperto}`;
@@ -101,7 +103,7 @@ const PAGINE = {
     <div class="scheda"><div class="anteprima">${scena(i.scena)}</div>
       ${campo('Titolo', `${v}.titolo`)}${campo('Domanda', `${v}.testo`, 'area')}
       <div class="riga">${campo('Scena', `${v}.scena`, 'uno', { voci: NOMI_SCENE.map(n => [n, n]) })}${campo('Momento', `${v}.momento`, 'uno', { voci: Object.entries(MOMENTI) })}${campo('Dalle ore', `${v}.quando.dalle`, 'num', { passo: 0.5, facoltativo: true, vuoto: '0' })}${campo('Prima delle', `${v}.quando.prima`, 'num', { passo: 0.5, facoltativo: true, vuoto: '24' })}</div>
-      <div class="riga"><div class="campo"><span>Dove (nessuno: ovunque)</span>${fra(`${v}.quando.paesi`, Object.entries(dati.PAESI).map(([k, p]) => [k, p.nome]))}</div><div class="campo"><span>Quando (nessuno: sempre)</span>${fra(`${v}.quando.mesi`, mesi)}</div></div>
+      <div class="riga"><div class="campo"><span>Dove (nessuno: ovunque)</span>${fra(`${v}.quando.paesi`, Object.entries(dati.PAESI).map(([k, p]) => [k, p.nome]))}</div><div class="campo"><span>Quando (nessuno: sempre)</span>${fra(`${v}.quando.mesi`, mesi)}</div>${campo('Solo a chi torna passando la dogana', `${v}.quando.confine`, 'si')}</div>
       <div class="riga">${campo('Storia di', `${v}.storia`, 'uno', { voci: [['', 'Nessuno, è un imprevisto qualunque'], ...Object.entries(dati.PERSONAGGI).map(([k, c]) => [k, c.nome])] })}${i.storia ? campo('Puntata', `${v}.puntata`, 'num') + campo('Capita se', `${v}.tono`, 'uno', { voci: [['', 'In ogni caso'], ['amico', 'Ti è amico'], ['nemico', 'Ce l’ha con te']] }) : ''}</div>
       <h2>Risposte</h2>${i.scelte.map((s, n) => { const w = `${v}.scelte.${n}`; return `<fieldset class="risposta"><legend>Risposta ${n + 1}</legend>
         <div class="riga">${campo('Testo', `${w}.testo`, 'testo', { classe: 'largo' })}${campo('Gadget', `${w}.serve`, 'uno', { voci: gadget })}</div>
@@ -186,7 +188,7 @@ const PAGINE = {
     ${Object.entries(voci).map(([k, [nome, aiuto]]) => campo(nome, `PARAMETRI.${k}`, QUOTE.includes(k) ? 'quota' : 'num', { passo: 0.5, aiuto, classe: 'disteso' })).join('')}</section>`).join('')}
     <section class="scheda"><h2>Multe</h2>${Object.entries(dati.INFRAZIONI).map(([k, i]) => `<div class="riga">${campo('Infrazione', `INFRAZIONI.${k}.testo`, 'testo', { classe: 'largo' })}${campo('Franchi', `INFRAZIONI.${k}.multa`, 'num')}${campo('Sequestro totale', `INFRAZIONI.${k}.tutto`, 'si')}</div>`).join('')}</section>`],
 
-  valli: ['Valli', () => `<h1>Valli</h1><p class="intro">Folla: quanta gente ci va, da 0 a 100%. Bosco: quanto è generoso, 1 è la norma.</p><section class="scheda">${Object.entries(dati.VALLI).map(([k, x]) => `<div class="riga valle">${campo('Nome', `VALLI.${k}.nome`)}${campo('Motto', `VALLI.${k}.motto`, 'testo', { classe: 'largo' })}${campo('Quota', `VALLI.${k}.quota`, 'num', { passo: 50 })}${campo('Ore di viaggio', `VALLI.${k}.viaggio`, 'num', { passo: 0.25 })}${campo('Folla', `VALLI.${k}.folla`, 'num', { passo: 0.05 })}${campo('Bosco', `VALLI.${k}.habitat`, 'num', { passo: 0.05 })}</div>`).join('')}</section>
+  valli: ['Valli', () => `<h1>Valli</h1><p class="intro">Folla: quanta gente ci va, da 0 a 100%. Bosco: quanto è generoso, 1 è la norma.</p><section class="scheda">${Object.entries(dati.VALLI).map(([k, x]) => `<div class="riga valle">${campo('Nome', `VALLI.${k}.nome`)}${campo('Motto', `VALLI.${k}.motto`, 'testo', { classe: 'largo' })}${campo('Quota', `VALLI.${k}.quota`, 'num', { passo: 50 })}${campo('Folla', `VALLI.${k}.folla`, 'num', { passo: 0.05 })}${campo('Bosco', `VALLI.${k}.habitat`, 'num', { passo: 0.05 })}</div>`).join('')}</section>
     <section class="scheda"><h2>Regole mostrate</h2>${Object.keys(dati.PAESI).map(k => `<div class="riga">${campo('Paese', `PAESI.${k}.nome`)}${campo('Limite, kg', `PAESI.${k}.limite`, 'num', { passo: 0.5 })}${campo('Regola', `PAESI.${k}.regola`, 'testo', { classe: 'largo' })}</div>`).join('')}</section>`],
 
   testi: ['Altri testi', () => `<h1>Altri testi</h1><p class="intro">Un parametro fra graffe, come {costoGrotto}, diventa il suo valore nel gioco. ${VARIANTI}</p>
@@ -320,6 +322,7 @@ const FAI = {
     }[via]?.() ?? (via.startsWith('FONTI') ? '«Vai in {valle}».' : 'Una frase nuova.'));
     mostra();
   },
+  nuovaPartenza: via => { const l = leggi(via); l.push({ ...structuredClone(l[0]), citta: 'Nuova città' }); mostra(); },
   nuovoLuogo: () => { dati.LUOGHI[codice('sentiero', Object.keys(dati.LUOGHI))] = { nome: 'Nuovo sentiero', indizio: 'Che cosa si nota da qui?', scena: 'raccolto', resa: 1, rischio: 0 }; mostra(); },
   nuovoGadget: () => { dati.GADGET[codice('gadget', Object.keys(dati.GADGET))] = { nome: 'Nuovo gadget', prezzo: 30, testo: 'A che cosa serve?', effetti: {} }; mostra(); scrollTo(0, document.body.scrollHeight); },
   togliEffetto: via => { scrivi(via); mostra(); },
@@ -338,7 +341,7 @@ pagina.addEventListener('input', e => {
   }
   if (!via) return;
   if (tipo === 'lista') { const v = [...pagina.querySelectorAll(`[data-via="${via}"]:checked`)].map(x => /^\d+$/.test(x.value) ? +x.value : x.value); scrivi(via, v.length ? v : /^EVENTI.*\.valli$|\.dove$/.test(via) ? [] : undefined); }
-  else if (tipo === 'si') scrivi(via, c.checked || (/\.(dritta|primo|segno)$/.test(via) ? undefined : false));
+  else if (tipo === 'si') scrivi(via, c.checked || (/\.(dritta|primo|segno|confine)$/.test(via) ? undefined : false));
   else if (tipo === 'uno') {
     scrivi(via, c.value || undefined);
     // un guaio con un gadget che salva ha bisogno anche del suo racconto

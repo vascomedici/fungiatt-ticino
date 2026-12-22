@@ -7,7 +7,7 @@ Quattro sabati, una gerla e nessuna vergogna. Un gioco goliardico nel browser: s
 ## Come funziona
 
 1. **Chi va a funghi.** Ticinese con l'Impreza, Frontaliere con la Panda o Svizzero tedesco col macchinone, maschio o femmina. Ognuno ha i suoi pregi, i suoi difetti e il suo record. Maschio o femmina cambia solo disegni e testi.
-2. **Commissione.** Qualcuno ti chiede qualcosa: chili per il grotto, chanterelles per la zia, tre valli per l'ente turistico. Ne scegli una fra tre: due sono del tuo personaggio, una è del paese. Le storie cambiano, premi e difficoltà sono uguali per tutti.
+2. **Commissione.** Qualcuno ti chiede qualcosa: chili per il grotto, chanterelles per la zia, tre valli per l'ente turistico. Ne scegli una fra tre: due sono del tuo personaggio, una è del paese. Le storie cambiano, premi e difficoltà sono uguali per tutti. Cambia anche la partenza: ogni personaggio ha le sue città, una a caso ogni stagione, e chi abita lontano arriva più tardi.
 3. **Cartina.** Oltre alla meteo ci sono eventi di valle (derby, polentata, rally, pranzo dalla zia) e voci di paese. Ogni stagione qualcuno ha la vena giusta e qualcuno la luna storta: il gioco tiene il conto di chi ci azzecca.
 4. **Bosco a tappe.** A ogni tappa scegli fra due sentieri o torni alla macchina. La prima è sicura, poi il rischio sale. Un guaio ti costa una parte della gerla e chiude la giornata.
 5. **Funghi da riconoscere.** Ogni fungo ha uno o due segni: baffi, cravatta, calze a righe. Alcuni segni sono cattivi, cambiano a ogni stagione e il primo freddo ne aggiunge uno. Quelli che hai scoperto li ripassi la domenica sera, poi nel bosco vai a memoria. Oppure compri il taccuino. Specie e segni sono inventati e non servono a riconoscere i funghi veri.

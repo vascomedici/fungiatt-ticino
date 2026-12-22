@@ -3,7 +3,8 @@
 // TI: 3 kg a testa, divieto 20-7, sequestro totale fuori orario (legge cantonale 30.5.2005, tio.ch)
 // GR: 2 kg a testa, raccolta chiusa dal 1° al 10 del mese (gr-lex.gr.ch)
 // IT: titolo a pagamento, giornaliero 5 euro in Piemonte (regione.piemonte.it); 3 kg (legge 352/1993)
-// VALLI: pos = coordinate svizzere LV95, viaggio = ore da Bellinzona, folla 0-1, habitat = generosità del bosco
+// GIOCATORI: partenze = una a caso ogni stagione, viaggio = ore di strada fino a ogni valle (differenze fra le città da OpenStreetMap)
+// VALLI: pos = coordinate svizzere LV95, folla 0-1, habitat = generosità del bosco
 
 export const PARAMETRI = {
   "controlloInRegola": 0.12,
@@ -61,6 +62,80 @@ export const GIOCATORI = {
     "nome": "{Il|La} Ticinese",
     "testo": "Conosce tutti da Airolo a Chiasso. Purtroppo è vero anche il contrario.",
     "parti": "Sali sull’Impreza",
+    "partenze": [
+      {
+        "citta": "Bellinzona",
+        "paese": "CH",
+        "viaggio": {
+          "leventina": 0.75,
+          "blenio": 0.75,
+          "vallemaggia": 1.25,
+          "onsernone": 1.25,
+          "malcantone": 0.75,
+          "muggio": 1,
+          "calanca": 0.75,
+          "bregaglia": 2.25,
+          "poschiavo": 3.25,
+          "vigezzo": 1.5,
+          "cavargna": 1.25,
+          "chiavenna": 2
+        }
+      },
+      {
+        "citta": "Locarno",
+        "paese": "CH",
+        "viaggio": {
+          "leventina": 1,
+          "blenio": 1,
+          "vallemaggia": 0.75,
+          "onsernone": 0.75,
+          "malcantone": 1,
+          "muggio": 1.25,
+          "calanca": 1,
+          "bregaglia": 2.5,
+          "poschiavo": 3.5,
+          "vigezzo": 1,
+          "cavargna": 1.5,
+          "chiavenna": 2.25
+        }
+      },
+      {
+        "citta": "Lugano",
+        "paese": "CH",
+        "viaggio": {
+          "leventina": 1,
+          "blenio": 1,
+          "vallemaggia": 1.5,
+          "onsernone": 1.5,
+          "malcantone": 0.5,
+          "muggio": 0.75,
+          "calanca": 1,
+          "bregaglia": 2.25,
+          "poschiavo": 3.25,
+          "vigezzo": 1.75,
+          "cavargna": 1,
+          "chiavenna": 2
+        }
+      },
+      {
+        "citta": "Chiasso",
+        "paese": "CH",
+        "viaggio": {
+          "leventina": 1.25,
+          "blenio": 1.25,
+          "vallemaggia": 1.75,
+          "onsernone": 1.75,
+          "malcantone": 0.75,
+          "muggio": 0.5,
+          "calanca": 1.25,
+          "bregaglia": 2.5,
+          "poschiavo": 3.25,
+          "vigezzo": 2,
+          "cavargna": 1.25,
+          "chiavenna": 2.25
+        }
+      }
+    ],
     "effetti": {
       "anticipo": 0.5,
       "chiacchiera": 0.2,
@@ -71,6 +146,80 @@ export const GIOCATORI = {
     "nome": "{Il Frontaliere|La Frontaliera}",
     "testo": "In settimana lavora in Ticino e ai colleghi racconta che i funghi buoni sono in Italia. Il sabato, però, viene a prenderli in Svizzera.",
     "parti": "Sali sulla Panda",
+    "partenze": [
+      {
+        "citta": "Porlezza",
+        "paese": "IT",
+        "viaggio": {
+          "leventina": 1.5,
+          "blenio": 1.5,
+          "vallemaggia": 1.75,
+          "onsernone": 1.75,
+          "malcantone": 1,
+          "muggio": 1.25,
+          "calanca": 1.5,
+          "bregaglia": 1.75,
+          "poschiavo": 2.75,
+          "vigezzo": 2,
+          "cavargna": 0.5,
+          "chiavenna": 1.5
+        }
+      },
+      {
+        "citta": "Luino",
+        "paese": "IT",
+        "viaggio": {
+          "leventina": 1.25,
+          "blenio": 1.25,
+          "vallemaggia": 1.5,
+          "onsernone": 1.5,
+          "malcantone": 0.75,
+          "muggio": 1.25,
+          "calanca": 1.5,
+          "bregaglia": 2.75,
+          "poschiavo": 3.5,
+          "vigezzo": 1.75,
+          "cavargna": 1.25,
+          "chiavenna": 2.5
+        }
+      },
+      {
+        "citta": "Como",
+        "paese": "IT",
+        "viaggio": {
+          "leventina": 1.5,
+          "blenio": 1.5,
+          "vallemaggia": 2,
+          "onsernone": 2,
+          "malcantone": 1,
+          "muggio": 0.75,
+          "calanca": 1.5,
+          "bregaglia": 2.25,
+          "poschiavo": 3,
+          "vigezzo": 2.25,
+          "cavargna": 1.5,
+          "chiavenna": 2
+        }
+      },
+      {
+        "citta": "Usmate Carate",
+        "paese": "IT",
+        "viaggio": {
+          "leventina": 2,
+          "blenio": 2,
+          "vallemaggia": 2.5,
+          "onsernone": 2.5,
+          "malcantone": 1.5,
+          "muggio": 1.25,
+          "calanca": 2,
+          "bregaglia": 2.25,
+          "poschiavo": 3,
+          "vigezzo": 2.5,
+          "cavargna": 2,
+          "chiavenna": 2
+        }
+      }
+    ],
     "effetti": {
       "patentino": true,
       "sentieri": 1,
@@ -81,6 +230,80 @@ export const GIOCATORI = {
     "nome": "{Lo Svizzero tedesco|La Svizzera tedesca}",
     "testo": "Ha un appartamento di vacanza sopra il Renzo e un cestino mai usato. Nel bosco ci va in ciabatte: era segnato come sentiero facile.",
     "parti": "Sali sul macchinone",
+    "partenze": [
+      {
+        "citta": "Zurigo",
+        "paese": "CH",
+        "viaggio": {
+          "leventina": 2,
+          "blenio": 2.5,
+          "vallemaggia": 3.5,
+          "onsernone": 3.5,
+          "malcantone": 3,
+          "muggio": 3.25,
+          "calanca": 2.75,
+          "bregaglia": 3,
+          "poschiavo": 3.5,
+          "vigezzo": 3.75,
+          "cavargna": 3.5,
+          "chiavenna": 3
+        }
+      },
+      {
+        "citta": "Zugo",
+        "paese": "CH",
+        "viaggio": {
+          "leventina": 2,
+          "blenio": 2.25,
+          "vallemaggia": 3.25,
+          "onsernone": 3.25,
+          "malcantone": 2.75,
+          "muggio": 3,
+          "calanca": 2.75,
+          "bregaglia": 3.25,
+          "poschiavo": 3.5,
+          "vigezzo": 3.5,
+          "cavargna": 3.25,
+          "chiavenna": 3
+        }
+      },
+      {
+        "citta": "Lucerna",
+        "paese": "CH",
+        "viaggio": {
+          "leventina": 1.5,
+          "blenio": 2,
+          "vallemaggia": 3,
+          "onsernone": 3,
+          "malcantone": 2.5,
+          "muggio": 2.75,
+          "calanca": 2.25,
+          "bregaglia": 3.5,
+          "poschiavo": 4,
+          "vigezzo": 3.25,
+          "cavargna": 3,
+          "chiavenna": 3.5
+        }
+      },
+      {
+        "citta": "San Gallo",
+        "paese": "CH",
+        "viaggio": {
+          "leventina": 3.25,
+          "blenio": 2.75,
+          "vallemaggia": 4,
+          "onsernone": 4,
+          "malcantone": 3.5,
+          "muggio": 3.75,
+          "calanca": 3,
+          "bregaglia": 2.75,
+          "poschiavo": 3.25,
+          "vigezzo": 4.25,
+          "cavargna": 4,
+          "chiavenna": 2.75
+        }
+      }
+    ],
     "budget": 200,
     "effetti": {
       "turista": true,
@@ -481,7 +704,7 @@ export const IMPREVISTI = [
         ]
       },
       {
-        "testo": "Rispondi solo in dialetto{|| di Zurigo}",
+        "testo": "Rispondi solo in dialetto{|| svizzero tedesco}",
         "esiti": [
           {
             "testo": "{Trova tutto «mega authentisch» e ti filma per un quarto d’ora.|Trova tutto «mega authentisch» e ti filma per un quarto d’ora.|Abitate a due fermate di tram. Un quarto d’ora di fotografie del gatto.}",
@@ -1292,9 +1515,7 @@ export const IMPREVISTI = [
     "scena": "dogana",
     "momento": "ritorno",
     "quando": {
-      "paesi": [
-        "IT"
-      ]
+      "confine": true
     },
     "scelte": [
       {
@@ -1508,7 +1729,7 @@ export const IMPREVISTI = [
     "storia": "renzo",
     "puntata": 3,
     "tono": "nemico",
-    "testo": "{Il Renzo ti blocca in garage con una raccolta firme: i tuoi funghi secchi in lavanderia «profumano il bucato». Ha firmato anche il gatto.|Il Renzo ti blocca nel posteggio della ditta con una raccolta firme: i tuoi funghi secchi nell’armadietto «profumano lo spogliatoio». Ha firmato anche il capo.|Il Renzo ti blocca in garage con una raccolta firme: i tuoi funghi secchi in lavanderia «profumano il bucato». Ha firmato anche il gatto.}",
+    "testo": "{Il Renzo ti blocca in garage con una raccolta firme: i tuoi funghi secchi in lavanderia «profumano il bucato». Ha firmato anche il gatto.|Il Renzo ti blocca nel posteggio della ditta con una raccolta firme: i tuoi funghi secchi nell’armadietto «profumano lo spogliatoio». Ha firmato anche il capo.|Passi dall’appartamento a prendere la gerla e il Renzo ti blocca in garage con una raccolta firme: i tuoi funghi secchi in lavanderia «profumano il bucato». Ha firmato anche il gatto.}",
     "scelte": [
       {
         "testo": "Regalagli due vasetti di porcini",
@@ -2780,7 +3001,7 @@ export const CONTROLLO = {
   "CH": {
     "titolo": "Il controllore",
     "testo": "Sbuca da dietro un larice con la bilancia già in mano. «{Bella giornata. Vediamo la gerla?|Ho visto la targa. Cioè, la gerla. Vediamo?|Bella giornata. Vediamo la gerla?}»",
-    "terza": "Attacca bottone in dialetto{|| di Zurigo}",
+    "terza": "Attacca bottone in dialetto{|| svizzero tedesco}",
     "terzaBene": "{Scoprite di avere fatto {il militare|le elementari} insieme.|Anche sua moglie è di Luino, stessa via.|Ha fatto il militare a Thun e si commuove.} «Per stavolta non ho visto niente».",
     "terzaMale": "«Bel dialetto. {Anche il verbale lo scrivo in dialetto?»|La targa, però, parla italiano».|Il verbale glielo faccio bilingue».}"
   },
@@ -3003,7 +3224,7 @@ export const COMMISSIONI = [
     "id": "fondue",
     "chi": "svizzero",
     "nome": "La fondue con gli amici",
-    "testo": "Arrivano dodici amici da Zurigo e hai promesso la fondue ai funghi. Servono {quanto} kg entro fine settembre.",
+    "testo": "Arrivano dodici amici da oltre Gottardo e hai promesso la fondue ai funghi. Servono {quanto} kg entro fine settembre.",
     "tipo": "kg",
     "quanto": 3,
     "entro": 3,
@@ -3045,7 +3266,7 @@ export const COMMISSIONI = [
     "id": "vicina",
     "chi": "svizzero",
     "nome": "La signora Bünzli",
-    "testo": "La signora Bünzli, tua vicina a Zurigo, non crede ai tuoi racconti. Vuole vedere {quanto} kg in un solo sabato, con la foto.",
+    "testo": "La signora Bünzli, tua vicina di casa, non crede ai tuoi racconti. Vuole vedere {quanto} kg in un solo sabato, con la foto.",
     "tipo": "gerla",
     "quanto": 2.4,
     "premio": {
@@ -3603,7 +3824,7 @@ export const QUIZ = {
       "momento": "ritorno",
       "scena": "radio",
       "titolo": "In diretta alla radio",
-      "testo": "Mancano tre ore a casa e la radio prende un canale solo, quello del quiz. Suona il natel, accosti. {Il|La} concorrente di oggi sei tu: ti ha iscritt{o|a} la Carmela. Le domande le mandano gli ascoltatori.",
+      "testo": "A casa mancano ancora ore e la radio prende un canale solo, quello del quiz. Suona il natel, accosti. {Il|La} concorrente di oggi sei tu: ti ha iscritt{o|a} la Carmela. Le domande le mandano gli ascoltatori.",
       "chi": [
         "carmela",
         "renzo",
@@ -5166,7 +5387,7 @@ export const AIUTI = {
   },
   "ora": {
     "titolo": "Che cosa cambia con l’ora",
-    "testo": "Chi arriva presto trova il bosco intero: più tardi arrivi, più funghi si sono già presi gli altri. Però prima delle {luceDalle} è buio e senza lampada raccogli solo il {resaBuio}, e in Ticino prima delle 7 raccogliere è vietato. Cambia anche chi incontri."
+    "testo": "Chi arriva presto trova il bosco intero: più tardi arrivi, più funghi si sono già presi gli altri. Però prima delle {luceDalle} è buio e senza lampada raccogli solo il {resaBuio}, e in Ticino prima delle 7 raccogliere è vietato. Cambia anche chi incontri. La città da cui parti dipende dal tuo personaggio e cambia a ogni stagione."
   },
   "pioggia": {
     "titolo": "Quanta pioggia ci vuole",
@@ -5272,7 +5493,6 @@ export const VALLI = {
     ],
     "quota": 1500,
     "bosco": "abete rosso",
-    "viaggio": 0.75,
     "folla": 0.7,
     "habitat": 1,
     "motto": "Sotto passa il mondo in galleria. Sopra, si spera, i porcini."
@@ -5286,7 +5506,6 @@ export const VALLI = {
     ],
     "quota": 1300,
     "bosco": "abete e faggio",
-    "viaggio": 0.75,
     "folla": 0.6,
     "habitat": 1,
     "motto": "La valle del sole. Per i funghi, a dipendenza della meteo."
@@ -5300,7 +5519,6 @@ export const VALLI = {
     ],
     "quota": 1400,
     "bosco": "larice e abete",
-    "viaggio": 1.25,
     "folla": 0.5,
     "habitat": 1.05,
     "motto": "Più tornanti che abitanti."
@@ -5314,7 +5532,6 @@ export const VALLI = {
     ],
     "quota": 900,
     "bosco": "castagno e faggio",
-    "viaggio": 1.25,
     "folla": 0.4,
     "habitat": 1,
     "motto": "Se soffri l’auto, i funghi li guadagni due volte."
@@ -5328,7 +5545,6 @@ export const VALLI = {
     ],
     "quota": 700,
     "bosco": "castagno",
-    "viaggio": 0.75,
     "folla": 0.9,
     "habitat": 1.05,
     "motto": "Il posteggio è pieno dal 1987."
@@ -5342,7 +5558,6 @@ export const VALLI = {
     ],
     "quota": 850,
     "bosco": "faggio",
-    "viaggio": 1,
     "folla": 0.7,
     "habitat": 1,
     "motto": "Male che vada, torni a casa col formaggino."
@@ -5356,7 +5571,6 @@ export const VALLI = {
     ],
     "quota": 1350,
     "bosco": "abete rosso",
-    "viaggio": 0.75,
     "folla": 0.35,
     "habitat": 1.1,
     "motto": "Nessuno ne parla. Un motivo ci sarà."
@@ -5370,7 +5584,6 @@ export const VALLI = {
     ],
     "quota": 1050,
     "bosco": "castagno e abete",
-    "viaggio": 2.25,
     "folla": 0.3,
     "habitat": 1.1,
     "motto": "Castagni, granito e gente che ti ha già visto."
@@ -5384,7 +5597,6 @@ export const VALLI = {
     ],
     "quota": 1600,
     "bosco": "larice e abete",
-    "viaggio": 3.25,
     "folla": 0.25,
     "habitat": 1.15,
     "motto": "Svizzera italiana anche questa. Porta il pranzo."
@@ -5398,7 +5610,6 @@ export const VALLI = {
     ],
     "quota": 1100,
     "bosco": "faggio e abete",
-    "viaggio": 1.5,
     "folla": 0.45,
     "habitat": 1.3,
     "motto": "La valle dei pittori. E dei controlli."
@@ -5412,7 +5623,6 @@ export const VALLI = {
     ],
     "quota": 1200,
     "bosco": "faggio e larice",
-    "viaggio": 1.25,
     "folla": 0.4,
     "habitat": 1.25,
     "motto": "Di là dalla ramina, terra di contrabbandieri: sei in buona compagnia."
@@ -5426,7 +5636,6 @@ export const VALLI = {
     ],
     "quota": 1350,
     "bosco": "abete e castagno",
-    "viaggio": 2,
     "folla": 0.4,
     "habitat": 1.3,
     "motto": "Mal che vada, pizzoccheri."

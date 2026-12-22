@@ -157,7 +157,7 @@ test('commissione: premio una volta sola, malus se scade', () => {
   for (let i = 0; i < 50; i++) assert.equal(new Set(g.creaStagione('c' + i).commissioni).size, 3);
   // ogni commissione è possibile, ma nessuna è regalata
   for (const chi of Object.keys(GIOCATORI)) {
-    const { incarichi } = simula('tipico', 600, [], chi);
+    const { incarichi } = simula('tipico', 1500, [], chi); // tante, perché mettere da parte franchi riesce di rado a chi non ci pensa
     for (const c of COMMISSIONI) {
       const [ok, n] = incarichi[c.id];
       if (c.chi && c.chi !== chi) assert.equal(n, 0, `${c.id} non è per ${chi}`); else assert.ok(n > 0 && ok > 0 && ok / n < 0.95, `${chi}, ${c.id}: ${ok} su ${n}`);
@@ -321,7 +321,7 @@ test('personaggi: a ognuno i suoi pregi e i suoi difetti', () => {
   const con = (chi, valle, ora = 'alba') => { const p = g.nuovaPartita('chi', '', chi); p.stagione.sabati.forEach(s => { s.eventi = {}; s.occasione = null; }); g.parti(p, { valle, ora }); return p; };
   assert.deepEqual(['ticinese', 'frontaliere', 'svizzero'].map(c => g.nuovaPartita('chi', '', c).franchi), [P.budget, P.budget, 200]);
   // il Ticinese arriva prima, ma non prima delle 7 in Ticino; chiacchiera meglio e le figuracce gli costano di più
-  const base = g.nuovaPartita('chi'), svelto = g.nuovaPartita('chi', '', 'ticinese'); [base, svelto].forEach(p => p.stagione.sabati.forEach(s => { s.eventi = {}; }));
+  const base = g.nuovaPartita('chi'), svelto = g.nuovaPartita('chi', '', 'ticinese'); svelto.partenza = base.partenza; [base, svelto].forEach(p => p.stagione.sabati.forEach(s => { s.eventi = {}; }));
   for (const valle of Object.keys(VALLI)) for (const ora of Object.keys(g.PARTENZE)) {
     const a = g.arrivo(base, valle, ora), b = g.arrivo(svelto, valle, ora);
     assert.ok(a - b >= 0 && a - b <= 0.5, valle); if (VALLI[valle].paese === 'TI' && a >= 7) assert.ok(b >= 7, `${valle}: mai in divieto per colpa della fretta`);
@@ -366,6 +366,9 @@ test('controlla: personaggi e varianti sbagliate si bloccano', () => {
   assert.equal(rompi(() => {}), 0);
   assert.ok(rompi(d => { delete d.GIOCATORI.svizzero; }));
   assert.ok(rompi(d => { d.GIOCATORI.ticinese.budget = 'tanti'; }));
+  assert.ok(rompi(d => { d.GIOCATORI.ticinese.partenze = []; }));
+  assert.ok(rompi(d => { d.GIOCATORI.svizzero.partenze[0].citta = ''; }));
+  assert.ok(rompi(d => { delete d.GIOCATORI.svizzero.partenze[1].viaggio.blenio; }));
   assert.ok(rompi(d => { d.GIOCATORI.frontaliere.effetti.sentieri = 0.5; }));
   assert.ok(rompi(d => { d.COMMISSIONI = d.COMMISSIONI.filter(c => c.chi); }));
   assert.ok(rompi(d => { d.COMMISSIONI = d.COMMISSIONI.filter(c => c.chi !== 'svizzero'); }));
@@ -463,6 +466,28 @@ test('taccuino: si compra, e i segni restano in vista solo se è nello zaino', (
   assert.equal(g.effetto(p, 'appunti'), false);
   assert.ok(g.compra(p, id)); assert.equal(g.effetto(p, 'appunti'), true);
   g.cambiaZaino(p, id); assert.equal(g.effetto(p, 'appunti'), false);
+});
+
+test('partenze: ognuno parte da una sua città, sempre la stessa nella stessa stagione, e chi abita lontano arriva dopo', () => {
+  const semi = Array.from({ length: 200 }, (_, i) => 'da' + i);
+  for (const [chi, o] of Object.entries(GIOCATORI)) {
+    const citta = semi.map(s => g.nuovaPartita(s, '', chi).partenza.citta);
+    assert.deepEqual(citta, semi.map(s => g.nuovaPartita(s, '', chi).partenza.citta));
+    assert.deepEqual([...new Set(citta)].sort(), o.partenze.map(c => c.citta).sort(), `${chi}: escono tutte`);
+  }
+  const tutte = Object.values(GIOCATORI).flatMap(o => o.partenze.map(c => c.citta)); assert.equal(new Set(tutte).size, tutte.length, 'nessuna città in comune');
+  assert.ok(GIOCATORI.frontaliere.partenze.every(c => c.paese === 'IT') && GIOCATORI.frontaliere.partenze.some(c => c.citta === 'Usmate Carate'));
+  const p = g.nuovaPartita('da'); p.stagione.sabati.forEach(s => { s.eventi = {}; });
+  const da = (chi, citta) => { p.partenza = GIOCATORI[chi].partenze.find(c => c.citta === citta); return g.conseguenze(p, 'leventina', 'giorno'); };
+  const vicino = da('ticinese', 'Bellinzona'), lontano = da('svizzero', 'San Gallo'); assert.ok(lontano.alle > vicino.alle && lontano.presi > vicino.presi);
+});
+
+test('dogana: la passa solo chi per tornare a casa cambia paese', () => {
+  const dogana = IMPREVISTI.find(i => i.quando.confine), puo = (chi, valle) => { const paese = VALLI[valle].paese; return g.adatto(dogana, { paese, arrivo: 8, mese: 9, confine: g.oltreConfine(GIOCATORI[chi].partenze[0], paese) }); };
+  assert.deepEqual(['ticinese', 'frontaliere', 'svizzero'].map(chi => [puo(chi, 'cavargna'), puo(chi, 'blenio')]), [[true, false], [false, true], [true, false]]);
+  let visto = 0;
+  for (let i = 0; i < 400; i++) { const p = g.nuovaPartita('dog' + i, '', 'frontaliere'); g.parti(p, { valle: i % 2 ? 'cavargna' : 'blenio', ora: 'alba' }); if (p.uscita.imprevisti.includes(dogana)) { visto++; assert.equal(i % 2, 0); } }
+  assert.ok(visto > 0);
 });
 
 test('c’è sempre un imprevisto disponibile, in ogni valle e a ogni ora', () => {

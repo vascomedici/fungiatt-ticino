@@ -143,7 +143,7 @@ const conosciuti = () => Object.keys(p.storie).filter(chi => p.storie[chi].legam
 function vantaggi() {
   const righe = [[null, p.oggi], ...conosciuti().map(chi => [PERSONAGGI[chi], PERSONAGGI[chi][g.tono(p, chi)].effetti ?? {}, PERSONAGGI[chi][g.tono(p, chi)].nota])].filter(([chi, e]) => chi || Object.keys(e).length);
   const { nome, effetti: suoi } = GIOCATORI[p.giocatore];
-  return `<ul class="legami"><li><p><b>${nome}.</b></p><ul class="effetti">${Object.entries(suoi).map(([k, v]) => chip(g.EFFETTI[k].dice(v))).join('')}</ul></li>${righe.map(([chi, e, nota]) => `<li><p><b>${chi ? `${chi.nome}.` : 'Dalla settimana scorsa.'}</b> ${nota ?? ''}</p><ul class="effetti">${Object.entries(e).map(([k, v]) => chip(g.EFFETTI[k].dice(v))).join('')}</ul></li>`).join('')}</ul>`;
+  return `<ul class="legami"><li><p><b>${nome}.</b> Quest’anno parti da ${p.partenza.citta}.</p><ul class="effetti">${Object.entries(suoi).map(([k, v]) => chip(g.EFFETTI[k].dice(v))).join('')}</ul></li>${righe.map(([chi, e, nota]) => `<li><p><b>${chi ? `${chi.nome}.` : 'Dalla settimana scorsa.'}</b> ${nota ?? ''}</p><ul class="effetti">${Object.entries(e).map(([k, v]) => chip(g.EFFETTI[k].dice(v))).join('')}</ul></li>`).join('')}</ul>`;
 }
 
 // ---- Bottega ----
@@ -269,19 +269,19 @@ function bollettino() {
       <div><dt>Quota e piante</dt><dd>${v.quota} m, ${v.bosco}</dd></div>
       <div><dt>Sabato scorso ${aiuto('posteggio')}</dt><dd>${s.auto[valle] > 0 ? s.auto[valle] : 'Nessuna'} auto al posteggio${p.turno - p.battuto[valle] <= 2 ? '. Ci sei stat{o|a} da poco: il bosco deve riprendersi' : ''}</dd></div>
     </dl></div><div class="parti">
-    <fieldset class="ore"><legend>A che ora parti da Bellinzona? ${aiuto('ora')}</legend>${Object.entries(ORE).map(([id, nome]) =>
+    <fieldset class="ore"><legend>A che ora parti da ${p.partenza.citta}? ${aiuto('ora')}</legend>${Object.entries(ORE).map(([id, nome]) =>
       `<label><input type="radio" name="ora" value="${id}"${id === ora ? ' checked' : ''}><b>${orario(g.PARTENZE[id])}</b> <span>${nome}</span><small>${arrivo(id)}</small></label>`).join('')}
     ${estero && g.effetto(p, 'patentino') ? '<label><input type="checkbox" checked disabled> Hai il patentino<small>Fatto in primavera, valido fino a dicembre</small></label>' : estero ? `<label><input type="checkbox" name="patentino"${patentino ? ' checked' : ''}> Fai il patentino<small>${PARAMETRI.costoPatentino} franchi, ${PARAMETRI.orePatentino} ore: vuole lo SPID</small></label>` : ''}</fieldset>
-    <p class="in-breve">${ORE[ora]}: ${arrivo(ora)}. ${aiuto('ora')}</p>
+    <p class="in-breve">Da ${p.partenza.citta} ${arrivo(ora)}. ${aiuto('ora')}</p>
     <button class="bottone">Parti per ${v.nome}</button></div>`);
 }
 
 // Sotto alla spiegazione dell'ora, il conto per la valle scelta
 dettagli.ora = () => {
   const { valle } = scelta, patentino = VALLI[valle].paese === 'IT' && scelta.patentino;
-  return `<h4>${VALLI[valle].nome}, oggi</h4><ul>${Object.keys(ORE).map(id => {
+  return `<h4>Da ${p.partenza.citta} per ${VALLI[valle].nome}, oggi</h4><ul>${Object.keys(ORE).map(id => {
     const c = g.conseguenze(p, valle, id, patentino);
-    return `<li><b>${orario(g.PARTENZE[id])}</b> ${[`arrivi alle ${orario(c.alle)}`, c.buio && 'è buio', c.vietato && 'è vietato', `gli altri si sono già presi il ${Math.round(c.presi * 100)}%`].filter(Boolean).join(', ')}.</li>`;
+    return `<li><b>${orario(g.PARTENZE[id])}</b>, ${ORE[id].toLowerCase()}: ${[`arrivi alle ${orario(c.alle)}`, c.buio && 'è buio', c.vietato && 'è vietato', `gli altri si sono già presi il ${Math.round(c.presi * 100)}%`].filter(Boolean).join(', ')}.</li>`;
   }).join('')}</ul>`;
 };
 dettagli.punti = () => `<p><b>Adesso: ${g.punti(p).toLocaleString('it-CH')} punti.</b></p>`;

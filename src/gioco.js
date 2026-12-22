@@ -139,11 +139,16 @@ export const classifica = (stagione, turno, battuto) =>
 // storie: a che punto sei con ogni personaggio. oggi: gli effetti della settimana prima, dritte: le valli consigliate, promesse: le dritte per la prossima uscita.
 // taccuino: i segni che hai scoperto. Il giocatore li vede sempre solo se il taccuino ce l'ha nello zaino.
 // giocatore: uno di GIOCATORI. La stagione è la stessa per tutti, cambiano le commissioni, i franchi e gli effetti.
+// Da dove parte quest'anno: una delle sue città, sempre la stessa per lo stesso seme
+const partenzaDi = (seme, giocatore) => {
+  const { partenze } = GIOCATORI[giocatore] ?? Object.values(GIOCATORI)[0];
+  return partenze[giocatore ? Math.floor(creaCaso(`${seme}/partenza/${giocatore}`)() * partenze.length) : 0];
+};
 export function nuovaPartita(seme, chi = '', giocatore = null) {
   const stagione = creaStagione(seme);
   if (giocatore) stagione.commissioni = commissioniPer(seme, giocatore);
   return {
-    seme, stagione, giocatore, caso: creaCaso(seme + '/partita' + chi),
+    seme, stagione, giocatore, partenza: partenzaDi(seme, giocatore), caso: creaCaso(seme + '/partita' + chi),
     turno: 0, kg: 0, franchi: GIOCATORI[giocatore]?.budget ?? P.budget, rep: 0, gadget: [], zaino: [], storie: {}, oggi: {},
     taccuino: Object.fromEntries(stagione.segni.cattivi.slice(0, P.segniNoti).map(s => [s, 'cattivo'])), commissione: null,
     battuto: {}, dritte: [], visti: [], promesse: { effetti: {}, dritta: false }, radura: stagione.radura, quiz: stagione.quiz, serata: null, convalescenza: false, verbali: 0, diario: [], uscita: null,
@@ -219,7 +224,7 @@ export const eventoIn = (p, valle) => EVENTI.find(e => e.id === p.stagione.sabat
 const daEvento = (e, chiave) => e?.effetti[chiave] ?? EFFETTI_EVENTO[chiave].neutro;
 
 export function arrivo(p, id, ora, patentino) {
-  const { paese, viaggio } = VALLI[id], alle = PARTENZE[ora] + viaggio + (patentino && !effetto(p, 'patentino') ? P.orePatentino : 0) + daEvento(eventoIn(p, id), 'ritardo');
+  const { paese } = VALLI[id], alle = PARTENZE[ora] + p.partenza.viaggio[id] + (patentino && !effetto(p, 'patentino') ? P.orePatentino : 0) + daEvento(eventoIn(p, id), 'ritardo');
   // Chi va forte arriva prima, ma non prima che sia permesso e ci si veda: in quel caso aspetta in macchina
   const presto = alle - effetto(p, 'anticipo'), soglia = paese === 'TI' ? 7 : P.luceDalle;
   return alle >= soglia ? Math.max(soglia, presto) : presto;
@@ -260,8 +265,10 @@ export function parti(p, { valle, ora, patentino: chiesto = false }) {
 }
 
 // ---- Imprevisti ----
-export const adatto = ({ quando: q }, { paese, arrivo, mese }) =>
-  (!q.paesi || q.paesi.includes(paese)) && (!q.mesi || q.mesi.includes(mese)) && arrivo >= (q.dalle ?? 0) && arrivo < (q.prima ?? 24);
+// confine: capita solo a chi per tornare a casa passa la dogana
+export const oltreConfine = (partenza, paese) => (partenza.paese === 'IT') !== (paese === 'IT');
+export const adatto = ({ quando: q }, { paese, arrivo, mese, confine }) =>
+  (!q.confine || confine) && (!q.paesi || q.paesi.includes(paese)) && (!q.mesi || q.mesi.includes(mese)) && arrivo >= (q.dalle ?? 0) && arrivo < (q.prima ?? 24);
 
 // Le storie vanno avanti una puntata alla volta, e cambiano se il personaggio ti è amico oppure no
 const inStoria = (p, { storia, puntata, tono: serve }) => {
@@ -271,7 +278,7 @@ const inStoria = (p, { storia, puntata, tono: serve }) => {
 };
 export function pescaImprevisto(p) {
   const { paese, arrivo } = p.uscita, mese = p.stagione.sabati[p.turno].data.getMonth() + 1;
-  const possibili = IMPREVISTI.filter(i => adatto(i, { paese, arrivo, mese }) && inStoria(p, i));
+  const confine = oltreConfine(p.partenza, paese), possibili = IMPREVISTI.filter(i => adatto(i, { paese, arrivo, mese, confine }) && inStoria(p, i));
   const nuovi = possibili.filter(i => !p.visti.includes(i.id));
   const adatti = nuovi.length ? nuovi : possibili; // finiti quelli nuovi, si ripetono
   const subito = adatti.find(i => i.subito), seguiti = adatti.filter(i => i.puntata > 1), inizi = adatti.filter(i => i.puntata === 1), altri = adatti.filter(i => !(i.puntata > 1));
@@ -283,7 +290,7 @@ export function pescaImprevisto(p) {
 // La stagione è corta: certi sabati capita anche un secondo imprevisto, mai di una storia e mai nello stesso momento del primo
 export function secondoImprevisto(p, primo) {
   const { paese, arrivo } = p.uscita, mese = p.stagione.sabati[p.turno].data.getMonth() + 1;
-  const l = IMPREVISTI.filter(i => !i.storia && !i.subito && i.momento !== primo.momento && !p.visti.includes(i.id) && adatto(i, { paese, arrivo, mese }));
+  const l = IMPREVISTI.filter(i => !i.storia && !i.subito && i.momento !== primo.momento && !p.visti.includes(i.id) && adatto(i, { paese, arrivo, mese, confine: oltreConfine(p.partenza, paese) }));
   return l.length ? pesca(p, l) : null;
 }
 // Ogni imprevisto ha il suo momento: per strada, nel bosco (dopo la prima o la seconda tappa) o al ritorno

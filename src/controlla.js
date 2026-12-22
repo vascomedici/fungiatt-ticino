@@ -1,5 +1,5 @@
 // Controlla che i dati del gioco stiano in piedi. Lo usano l'admin, il server locale e i test.
-import { QUOTE, EFFETTI, EFFETTI_EVENTO, CONDIZIONI, MOMENTI, PARTENZE, SABATI, MESI, TRAGUARDI, adatto } from './gioco.js';
+import { QUOTE, EFFETTI, EFFETTI_EVENTO, CONDIZIONI, MOMENTI, PARTENZE, SABATI, MESI, TRAGUARDI, adatto, oltreConfine } from './gioco.js';
 import { STRATEGIE } from './simula.js';
 import { NOMI_SCENE, NOMI_FORME, SEGNI_DISEGNATI, NOMI_GIOCATORI } from './disegni.js';
 
@@ -52,6 +52,10 @@ export function controlla(d) {
     serve(o.budget === undefined || (Number.isInteger(o.budget) && o.budget >= 0), `${o.nome}: i franchi iniziali devono essere un numero intero.`);
     serve(Number.isInteger(o.effetti?.sentieri ?? 0) && (o.effetti?.sentieri ?? 0) >= 0, `${o.nome}: i sentieri in più devono essere un numero intero.`);
     effettiValidi(o.effetti, o.nome);
+    if (serve(Array.isArray(o.partenze) && o.partenze.length > 0, `${o.nome}: serve almeno una città di partenza.`)) for (const c of o.partenze) {
+      serve(pieno(c.citta) && ['CH', 'IT'].includes(c.paese), `${o.nome}: ogni partenza ha bisogno di una città e di un paese.`);
+      serve(Object.keys(d.VALLI).every(v => numero(c.viaggio?.[v]) && c.viaggio[v] > 0 && c.viaggio[v] <= 8), `${o.nome}, ${c.citta}: le ore di viaggio vanno da 0 a 8, per ogni valle.`);
+    }
   }
   for (const [id, o] of Object.entries(d.GADGET)) {
     serve(/^[a-z][a-z0-9]*$/.test(id), `Gadget ${id}: codice non valido.`);
@@ -141,8 +145,8 @@ export function controlla(d) {
   if (unici(d.RIVALI, 'Rivali')) serve(d.RIVALI.filter(r => r.primo).length <= 1, 'Rivali: solo uno può essere sempre primo.');
   if (Array.isArray(d.RIVALI)) for (const r of d.RIVALI) serve(r.strategia in STRATEGIE, `${r.nome}: modo di giocare sconosciuto.`);
   for (const [id, v] of Object.entries(d.VALLI)) {
-    if (!serve(v.paese in d.PAESI && numero(v.viaggio) && v.folla >= 0 && v.folla <= 1 && v.habitat > 0, `${v.nome ?? id}: valori non validi.`)) continue;
-    for (const [ora, h] of Object.entries(PARTENZE)) for (const mese of MESI) serve(d.IMPREVISTI.some(i => !i.storia && adatto(i, { paese: v.paese, arrivo: h + v.viaggio, mese })), `Nessun imprevisto possibile in ${v.nome}, partenza ${ora}, mese ${mese}.`);
+    if (!serve(v.paese in d.PAESI && v.folla >= 0 && v.folla <= 1 && v.habitat > 0, `${v.nome ?? id}: valori non validi.`)) continue;
+    for (const c of Object.values(d.GIOCATORI).flatMap(o => o.partenze ?? [])) for (const [ora, h] of Object.entries(PARTENZE)) for (const mese of MESI) serve(d.IMPREVISTI.some(i => !i.storia && adatto(i, { paese: v.paese, arrivo: h + c.viaggio?.[id], mese, confine: oltreConfine(c, v.paese) })), `Nessun imprevisto possibile in ${v.nome}, da ${c.citta}, partenza ${ora}, mese ${mese}.`);
   }
   serve(Array.isArray(d.LUNE) && d.LUNE.length > 0, 'Serve almeno un detto sulla luna.');
   serve(Array.isArray(d.TITOLI) && d.TITOLI.length > 1 && d.TITOLI.every(([s], i) => numero(s) && (!i || s < d.TITOLI[i - 1][0])), 'I titoli finali devono avere soglie decrescenti.');
