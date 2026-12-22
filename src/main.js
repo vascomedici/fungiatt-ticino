@@ -268,7 +268,6 @@ function bollettino() {
     <dl class="indizi">
       <div class="pioggia"><dt>Pioggia ${aiuto('pioggia')}</dt>${[['Settimana scorsa', scorsa], ['Questa settimana', questa]].map(([t, mm]) => `<dd class="barra" style="--mm:${Math.min(125, mm)}"><span>${t}</span><i></i>${mm} mm</dd>`).join('')}</div>
       <div><dt>Nel bosco ${aiuto('gradi')}</dt><dd>${s.gradi[valle]} °C, favonio ${s.favonio ? 'forte: asciuga tutto' : 'assente'}</dd></div>
-      ${g.effetto(p, 'umidita') ? `<div><dt>${nomeGadget('umidita')}</dt><dd>${Math.round(g.abbondanza(p.stagione, p.turno, valle).acqua * 100)}% dell’umidità ideale</dd></div>` : ''}
       <div><dt>Generosità del bosco</dt><dd>${generosita(v.habitat)}</dd></div>
       <div><dt>Sabato scorso ${aiuto('posteggio')}</dt><dd>${s.auto[valle] > 0 ? s.auto[valle] : 'Nessuna'} auto al posteggio${p.turno - p.battuto[valle] <= 2 ? '. Ci sei stat{o|a} da poco: il bosco deve riprendersi' : ''}</dd></div>
     </dl></div><div class="parti">

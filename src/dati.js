@@ -391,14 +391,6 @@ export const GADGET = {
     "testo": "Pesa due chili e ha visto più temporali di te.",
     "effetti": {}
   },
-  "igrometro": {
-    "nome": "Igrometro",
-    "prezzo": 25,
-    "testo": "Misura quanto è umido il bosco. Il cugino lo odia.",
-    "effetti": {
-      "umidita": true
-    }
-  },
   "bassotto": {
     "nome": "Ugo, bassotto da funghi",
     "prezzo": 30,

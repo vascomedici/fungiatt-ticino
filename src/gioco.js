@@ -25,7 +25,6 @@ export const EFFETTI = {
   pesa: { nome: 'Peso esatto', tipo: 'si', dice: () => [true, 'Peso esatto della gerla'] },
   luce: { nome: 'Raccolto pieno anche al buio', tipo: 'si', dice: () => [true, 'Raccolto pieno anche al buio'] },
   appunti: { nome: 'Segni conosciuti sempre in vista', tipo: 'si', dice: () => [true, 'Segni conosciuti sempre in vista'] },
-  umidita: { nome: 'Umidità del bosco', tipo: 'si', dice: () => [true, 'Umidità di ogni bosco in vista'] },
   figuracce: { nome: 'Reputazione persa, moltiplicatore', tipo: 'per', dice: v => [v < 1, `Costo delle figuracce ${piuMeno(v - 1)}`] },
   anticipo: { nome: 'Ore di anticipo sulla strada', tipo: 'piu', dice: v => [v > 0, v === 0.5 ? 'Mezz’ora di anticipo' : `${Math.round(v * 60)} minuti di anticipo`] },
   patentino: { nome: 'Patentino già in tasca', tipo: 'si', dice: () => [true, 'Patentino per l’Italia già in tasca'] },

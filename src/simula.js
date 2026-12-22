@@ -57,10 +57,10 @@ export const STRATEGIE = {
   tipico: {
     nome: 'Giocatore tipico', memoria: 0.7, quiz: 0.55, scelta: migliore, mossa: furbo, raccoglie: coglie(0.85),
     domenica: p => ignoti(p) > 1 ? 'controllo' : primaPossibile(p, p.turno % 2 ? ['riposo', 'grotto'] : ['risotto', 'grotto']),
-    // guarda solo la pioggia di questa settimana, a meno che non abbia l'igrometro
+    // guarda solo la pioggia di questa settimana
     dove: p => {
       const s = p.stagione.sabati[p.turno], giorno = s.data.getDate();
-      const umido = i => g.effetto(p, 'umidita') ? 90 * g.abbondanza(p.stagione, p.turno, i).acqua : s.pioggia[i][1];
+      const umido = i => s.pioggia[i][1];
       const evento = i => { const e = g.eventoIn(p, i)?.effetti ?? {}; return ((e.resa ?? 1) - 1) * 60 + (1 - (e.folla ?? 1)) * 20 + (e.rep ?? 0) * 6 + (e.franchi ?? 0) * 0.3 - ((e.controllo ?? 1) - 1) * 5; };
       const stima = i => umido(i) - Math.abs(s.gradi[i] - 14) * 5 - (p.battuto[i] === p.turno - 1 ? 40 : 0) + evento(i);
       const va = i => (VALLI[i].paese !== 'IT' || passaConfine(p)) && !(VALLI[i].paese === 'GR' && giorno <= 10), dritta = p.dritte.find(va);
