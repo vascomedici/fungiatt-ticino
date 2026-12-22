@@ -8,6 +8,7 @@ import { apriRadura, titoloFine } from './radura-vista.js';
 import { aiuto, dettagli, chiudi } from './aiuti.js';
 import { num, orario, riempi } from './formati.js';
 import { io, SESSI, impersona, declina } from './chi.js';
+import { cercaNovita } from './novita.js';
 
 const radice = document.getElementById('gioco');
 let p, scelta, avversari, scheda;
@@ -57,8 +58,9 @@ function copertina() {
     <p class="motto">Quattro sabati, una gerla<br>e nessuna vergogna.</p>
     <div class="inizio"><button type="button" class="bottone">Sfida del giorno</button><button type="button" class="bottone chiaro">Partita libera</button></div>
     ${r.record === null ? '' : `<p class="primati">Record: ${r.record.toLocaleString('it-CH')} punti.${giorni > 1 ? ` Serie: ${giorni} giorni.` : ''}${oggi in r.sfide ? ` Sfida di oggi: ${r.sfide[oggi].toLocaleString('it-CH')}.` : ''}</p>`}</div>
-    <p class="avvertenza">Nella sfida del giorno la stagione è uguale per tutti. ${AVVERTENZA}</p></section>`, { ora: 'alba' });
+    <p class="avvertenza">Nella sfida del giorno la stagione è uguale per tutti. ${AVVERTENZA}<span class="versione"></span></p></section>`, { ora: 'alba' });
   const [sfida, libera] = radice.querySelectorAll('.inizio button');
+  cercaNovita(); // se intanto è uscita una versione nuova, qui si può ricaricare senza perdere niente
   sfida.addEventListener('click', () => chiVa(oggi));
   libera.addEventListener('click', () => chiVa(Math.random().toString(36).slice(2)));
 }

@@ -41,6 +41,7 @@ Nei testi le graffe cambiano le parole a seconda di chi gioca: `{lui|lei}` per m
 | Chi gioca e testi che cambiano con lui | `src/chi.js` |
 | Validità dei dati | `src/controlla.js` |
 | Giocatori automatici, rivali e classifica | `src/simula.js` |
+| Aggiornamento automatico dopo una pubblicazione | `src/novita.js` |
 | Posto segreto: regole del rompicapo | `src/radura.js` |
 | Posto segreto: le schede, rigenerabili | `src/schede.js`, `strumenti/genera-schede.mjs` |
 | Posto segreto: disegno, istruzioni e comandi | `src/radura-vista.js`, `radura.css` |
