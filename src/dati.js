@@ -3732,7 +3732,7 @@ export const QUIZ = {
     },
     "cavargna": {
       "momento": "strada",
-      "scena": "grotto",
+      "scena": "grottoPierina",
       "titolo": "La parola d’ordine",
       "testo": "Al bar di Cavargna il sentiero buono lo conoscono in quattro, e non lo dicono. Al tavolo in fondo c’è la Pierina, che da queste parti chiamano Capitano. «Chi è dei nostri risponde a tre domande».",
       "chi": [
@@ -3804,7 +3804,7 @@ export const QUIZ = {
     },
     "muggio": {
       "momento": "ritorno",
-      "scena": "mercato",
+      "scena": "mercatoSignora",
       "titolo": "Il formaggino buono",
       "testo": "Ti fermi a comprare un formaggino. La signora guarda {gli scarponi|la targa|le calze}, poi te. «Quello dei turisti è qui davanti. Quello buono è in cantina, ma lo diamo solo a chi è di casa». E chiama i testimoni.",
       "chi": [
