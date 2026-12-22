@@ -3,7 +3,10 @@
 import * as modulo from './dati.js';
 import { EFFETTI, EFFETTI_EVENTO, CONDIZIONI, MOMENTI, MESI, SABATI, TRAGUARDI, probabilita, valore, valoreAtteso } from './gioco.js';
 import { scena, icona, fungo, NOMI_SCENE, NOMI_FORME } from './disegni.js';
-import { STRATEGIE, simula, simulaRadure } from './simula.js';
+import { STRATEGIE, simula } from './simula.js';
+import { leggiScheda } from './radura.js';
+import { SCHEDE } from './schede.js';
+import { tavola } from './radura-vista.js';
 import { declina } from './chi.js';
 import { controlla, SEZIONI, QUOTE, SPIEGATI, MOMENTI_QUIZ } from './controlla.js';
 
@@ -66,8 +69,8 @@ const mesi = MESI.map(m => [m, new Date(2027, m - 1).toLocaleDateString('it-CH',
 const QUANDO_QUIZ = { strada: 'All’andata', ritorno: 'Al ritorno' };
 const UMORI = { neutro: 'La Pierina non sa niente', amico: 'La Pierina ti è amica', nemico: 'La Pierina ce l’ha con te' };
 const REGOLE_RADURA = {
-  dal: ['Dal sabato numero', '0 vuol dire mai'], al: ['Al sabato numero', 'Se ne sceglie uno a caso fra i due'], passi: ['Passi prima del buio'], funghi: ['Funghi'], cattivi: ['Di cui cattivi'], kgFungo: ['Peso medio di un fungo, kg'],
-  repRenzo: ['Reputazione se raccogli più del Renzo'], pausaRenzo: ['Turni di pausa del Renzo dopo ogni fungo', 'Più sono, meno ne raccoglie'], vista: ['Caselle che la guardia vede davanti a sé'], fermo: ['Passi persi se ti ferma'], tregua: ['Turni in cui poi non ti guarda'], segnati: ['Funghi buoni segnati dalla Pierina', 'Solo se ti è amica. Il Renzo non li tocca'], pesoSegnati: ['Peso dei funghi segnati', 'Moltiplica il peso normale'],
+  dal: ['Dal sabato numero', '0 vuol dire mai'], al: ['Al sabato numero', 'Se ne sceglie uno a caso fra i due'], kg: ['Chili a chi lo risolve da solo'], rep: ['Reputazione a chi lo risolve da solo'],
+  kgAiuto: ['Chili persi per ogni aiuto'], kgAiutoNemico: ['Chili persi per ogni aiuto, se la Pierina ce l’ha con te'], kgRinuncia: ['Chili a chi rinuncia', 'È anche il minimo per chi chiede tanti aiuti'], kgFungo: ['Peso di un fungo, kg', 'Decide quanti funghi finiscono nella gerla'],
 };
 let aperto = 0, freq, ultimaPagina, giocatore = Object.keys(dati.GIOCATORI)[0]; // giocatore: chi usa il simulatore
 const VARIANTI = 'Se un testo cambia da un personaggio all’altro, scrivi le varianti fra graffe: {lui|lei} oppure {ticinese|frontaliere|svizzero tedesco}. Si possono mettere una dentro l’altra.';
@@ -79,7 +82,7 @@ function esitiBarra(via) {
 }
 
 const PAGINE = {
-  simulatore: ['Simulatore', () => `<h1>Simulatore</h1><p class="intro">Quattro giocatori automatici giocano 500 stagioni ciascuno, sempre le stesse. Così vedi subito l’effetto di una modifica, anche prima di salvarla.</p>
+  simulatore: ['Simulatore', () => `<h1>Simulatore</h1><p class="intro">I giocatori automatici giocano 500 stagioni ciascuno, sempre le stesse. Così vedi subito l’effetto di una modifica, anche prima di salvarla.</p>
     <label class="campo chi-gioca"><span>Con quale personaggio</span><select id="giocatore">${Object.entries(dati.GIOCATORI).map(([k, o]) => `<option value="${k}"${k === giocatore ? ' selected' : ''}>${nudo(o.nome)}</option>`).join('')}</select></label>
     <section><h2>Punti medi</h2><div id="barre">Calcolo…</div></section>
     <section><h2>Equilibrio fra i personaggi</h2><p>Punti medi senza gadget. Nessuno dei tre dovrebbe staccare gli altri.</p>${azione('equilibrio', 'Calcola', '', 'forte')}<div id="equilibrio"></div></section>
@@ -156,12 +159,14 @@ const PAGINE = {
     <section class="scheda"><h2>Voci di paese</h2><p>Una buona valle è fra le prime tre del sabato, una cattiva nella metà peggiore. Ogni stagione una fonte a caso sale al 95% e un’altra scende al 10%.</p>${dati.FONTI.map((f, i) => { const v = `FONTI.${i}`; return `<fieldset class="risposta"><legend>${esc(f.nome)}</legend><div class="riga">${campo('Nome', `${v}.nome`)}${campo('Parla di', `${v}.dice`, 'uno', { voci: [['bene', 'valli buone'], ['male', 'valli da evitare']] })}</div>${campo('Dice la verità', `${v}.verita`, 'quota')}${frasi(`${v}.frasi`)}<p class="comandi">${azione('via', 'Elimina fonte', v, 'togli')}</p></fieldset>`; }).join('')}<p class="comandi">${azione('aggiungi', 'Nuova fonte', 'FONTI', 'forte')}</p></section>
     <section class="scheda"><h2>Rivali al grotto</h2>${dati.RIVALI.map((_, i) => { const v = `RIVALI.${i}`; return `<div class="riga">${campo('Nome', `${v}.nome`)}${campo('Come gioca', `${v}.strategia`, 'uno', { voci: Object.entries(STRATEGIE).map(([k, s]) => [k, s.nome]) })}${campo('Sempre primo', `${v}.primo`, 'si')}${campo('Battuta', `${v}.battuta`, 'testo', { classe: 'largo' })}${azione('via', 'Togli', v, 'togli')}</div>`; }).join('')}<p class="comandi">${azione('aggiungi', 'Nuovo rivale', 'RIVALI', 'forte')}</p></section>`],
 
-  radura: ['Posto segreto', () => `<h1>Posto segreto</h1><p class="intro">Una volta a stagione il giocatore muove il suo personaggio in una radura vista dall’alto. Prende il posto dell’uscita di quel sabato. Quello che trova dipende da come sta con la Pierina.</p>
-    <section class="scheda"><h2>Come va in media</h2><p>Un giocatore tipico in 200 radure, col taccuino di prova: tre segni buoni e tre cattivi già noti.</p><div id="radure">Calcolo…</div>
-      <p class="comandi"><span>Provalo con le modifiche salvate:</span>${Object.entries({ neutro: 'Pierina neutra', amico: 'Pierina amica', nemico: 'Pierina arrabbiata' }).map(([u, t]) => `<a href="radura.html?pierina=${u}" target="fungiatt-radura">${t}</a>`).join('')}</p></section>
-    <section class="scheda"><h2>Regole</h2>${Object.entries(REGOLE_RADURA).map(([k, [nome, aiuto]]) => campo(nome, `RADURA.${k}`, 'num', { passo: /kg|peso/.test(k) ? 0.1 : 1, aiuto, classe: 'disteso' })).join('')}</section>
-    <section class="scheda"><h2>Testi</h2>${campo('Nome sulla cartina', 'RADURA.nome')}${campo('Motto', 'RADURA.motto')}${campo('Regola', 'RADURA.regola', 'area')}<div class="riga">${campo('Fumetto del Renzo', 'RADURA.battute.renzo')}${campo('Fumetto della guardia', 'RADURA.battute.guardia')}${campo('Fumetto della Pierina', 'RADURA.battute.pierina')}</div></section>
-    ${Object.entries(UMORI).map(([u, t]) => `<section class="scheda"><h2>${t}</h2>${campo('Titolo', `RADURA.${u}.titolo`)}${campo('Annuncio', `RADURA.${u}.testo`, 'area')}${campo('Nota nella radura', `RADURA.${u}.nota`, 'area')}${campo('Finale di stagione', `RADURA.${u}.finale`, 'area')}</section>`).join('')}`, disegnaRadure],
+  radura: ['Posto segreto', () => `<h1>Posto segreto</h1><p class="intro">Una volta a stagione, al posto dell’uscita, c’è un rompicapo: capire dove partono e dove arrivano il Renzo (3 passi), la Carmela (2) e la Pierina (1), e dove sta il porcino del giocatore. Ogni scheda ha una sola soluzione.</p>
+    <section class="scheda"><h2>Provalo</h2><p>Con le modifiche salvate. Se la Pierina è amica è già al suo posto, se è arrabbiata gli aiuti costano di più.</p>
+      <p class="comandi">${Object.entries({ neutro: 'Pierina neutra', amico: 'Pierina amica', nemico: 'Pierina arrabbiata' }).map(([u, t]) => `<a href="radura.html?pierina=${u}" target="fungiatt-radura">${t}</a>`).join('')}</p></section>
+    <section class="scheda"><h2>Regole</h2>${Object.entries(REGOLE_RADURA).map(([k, [nome, aiuto]]) => campo(nome, `RADURA.${k}`, 'num', { passo: /kg/.test(k) ? 0.1 : 1, aiuto, classe: 'disteso' })).join('')}</section>
+    <section class="scheda"><h2>Testi</h2>${campo('Nome sulla cartina', 'RADURA.nome')}${campo('Motto', 'RADURA.motto')}${campo('Regola', 'RADURA.regola', 'area')}${campo('Finale di chi lo risolve', 'RADURA.finaleRisolto', 'area')}${campo('Finale di chi rinuncia', 'RADURA.finaleRinuncia', 'area')}</section>
+    ${Object.entries(UMORI).map(([u, t]) => `<section class="scheda"><h2>${t}</h2>${campo('Titolo', `RADURA.${u}.titolo`)}${campo('Annuncio', `RADURA.${u}.testo`, 'area')}${campo('Nota nella radura', `RADURA.${u}.nota`, 'area')}${campo('Finale di stagione', `RADURA.${u}.finale`, 'area')}</section>`).join('')}
+    <section class="scheda"><h2>Le ${SCHEDE.length} schede</h2><p>Tocca una scheda per provarla. In partita possono uscire anche girate o allo specchio. Per rifarle da capo: <code>node strumenti/genera-schede.mjs</code></p>
+      <ul class="schede-radura">${SCHEDE.map((s, n) => `<li><a href="radura.html?scheda=${n}" target="fungiatt-radura" aria-label="Prova la scheda ${n + 1}">${tavola(leggiScheda(s))}<span>${n + 1}</span></a></li>`).join('')}</ul></section>`],
 
   quiz: ['Quiz', () => {
     const chi = Object.entries(dati.PERSONAGGI).map(([k, c]) => [k, c.nome]), scene = NOMI_SCENE.map(n => [n, n]), momenti = MOMENTI_QUIZ.map(m => [m, QUANDO_QUIZ[m]]), valli = Object.entries(dati.VALLI).map(([k, x]) => [k, x.nome]);
@@ -257,14 +262,6 @@ async function calcolaEquilibrio() {
   }
 }
 
-function disegnaRadure() {
-  setTimeout(() => {
-    if (!$('#radure') || controlla(dati).length) return;
-    const pc = x => `${num(x * 100)}%`;
-    $('#radure').innerHTML = `<table class="tabella"><thead><tr><th>Umore</th><th>Kg buoni</th><th>Funghi cattivi presi</th><th>Kg del Renzo</th><th>Raccoglie più del Renzo</th><th>Fermi della guardia</th><th>Finisce al buio</th></tr></thead><tbody>${Object.entries(UMORI).map(([u, t]) => { const r = simulaRadure(u); return `<tr><th>${t}</th><td>${num(r.kg, 2)}</td><td>${num(r.cattivi, 1)}</td><td>${num(r.renzo, 2)}</td><td>${pc(r.meglio)}</td><td>${num(r.controlli, 2)}</td><td>${pc(r.buio)}</td></tr>`; }).join('')}</tbody></table>`;
-  });
-}
-
 // ---- Stato, salvataggio, azioni ----
 const impronta = () => JSON.stringify(dati);
 let salvato = impronta(), puoSalvare = false, timer;
@@ -284,7 +281,6 @@ function aggiorna(messaggio) {
     if (ultimaPagina === 'domenica') mostraRiuscite();
     $('#polso').innerHTML = `<b>${num(r.punti)}</b> punti medi<br>${nudo(dati.GIOCATORI[giocatore].nome)}, giocatore tipico${d ? `<br><strong>${segno(d)}</strong> con le modifiche` : ''}`;
     if (ultimaPagina === 'simulatore') disegnaBarre();
-    if (ultimaPagina === 'radura') disegnaRadure();
   }, 350);
 }
 function mostra() {

@@ -55,8 +55,6 @@ const MACCHINE = {
   svizzero: `<path d="M-127-90Q-127-94-122-94H-111V-46H-122Q-127-46-127-50Z" fill="#26201f"/><path d="M-112-24V-128Q-112-134-106-134H34Q40-134 42-129L58-86H110Q117-86 117-79V-24Z" fill="#59636e"/><path d="M-114-40H120V-20H-114Z" fill="#363e46"/><path d="M-102-88V-124H-60V-88ZM-52-88V-124H-10V-88ZM-2-88V-124H32L45-88Z" fill="#cfe3e6"/><path d="M-112-80H116" stroke="#e8e6df" stroke-width="3"/><path d="M-100-144H34M-94-144V-134M-32-144V-134M28-144V-134" stroke="#26201f" stroke-width="4"/><path d="M62-84V-128H70" stroke="#26201f" stroke-width="6" fill="none"/><path d="M118-76H126V-26" stroke="#26201f" stroke-width="5" fill="none"/>${ruota(-68, 27, '#e8e6df')}${ruota(72, 27, '#e8e6df')}<path d="M105-74H117V-57H105Z" fill="#fff6e6"/><path d="M-112-74H-104V-54H-112Z" fill="#c23b2e"/>`,
 };
 export const macchinaDi = ({ tipo } = io) => MACCHINE[tipo];
-// La macchina da sola, ritagliata: il macchinone ha bisogno di un foglio più grande
-export const macchinaSola = ({ tipo } = io) => `<svg viewBox="${tipo === 'svizzero' ? '-131 -148 262 168' : '-110 -104 220 124'}" class="${tipo}" aria-hidden="true">${MACCHINE[tipo]}</svg>`;
 // Le scene si preparano una volta sola: al posto del giocatore e della sua macchina c'è un segnaposto
 const TU = '<!--tu-->', TUA = '<!--auto-->', TU_LEGGERO = '<!--tu-leggero-->', DIVANO = '<!--divano-->', CORSIA = '<!--corsia-->';
 const conTe = (disegno, chi) => {
@@ -260,4 +258,4 @@ export function cartina({ pioggia, favonio }) {
 export const posizione = id => { const [x, y] = proietta(...(VALLI[id] ?? RADURA).pos); return `left:${(x / 10).toFixed(1)}%;top:${(y / 6.6).toFixed(1)}%;--x:${(x / 1000).toFixed(3)}`; };
 export const NOMI_SCENE = Object.keys(SCENE);
 // Per il posto segreto
-export { persona, guardia };
+export { persona };

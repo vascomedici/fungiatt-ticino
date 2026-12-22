@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as dati from '../src/dati.js';
 import * as g from '../src/gioco.js';
-import { simula, STRATEGIE } from '../src/simula.js';
+import { gioca, rivali, classificaGrotto, simula, STRATEGIE } from '../src/simula.js';
 
 const { PARAMETRI: P, DOMENICA, GADGET, GIOCATORI } = dati;
 
@@ -30,4 +30,17 @@ test('bilanciamento: leggere gli indizi paga, delinquere no, nessun gadget è ob
   // nessuna domenica va bene sempre
   for (const a of Object.keys(DOMENICA)) assert.ok(con({ domenica: p => g.attivitaPossibili(p).includes(a) ? a : 'grotto' }) < punti.onesto, `${a} ogni domenica rende troppo`);
   for (const id of Object.keys(GADGET)) assert.ok(simula('tipico', 300, [id]).punti < punti.tipico * 1.15, `${id} è troppo forte`);
+});
+
+test('classifica del grotto: i rivali sono distribuiti, e chi gioca così così non resta inchiodato in fondo', () => {
+  const semi = Array.from({ length: 300 }, (_, i) => 'c' + i), stagioni = semi.map(rivali), tipi = Object.keys(GIOCATORI);
+  const medie = stagioni[0].filter(r => !r.primo).map(r => stagioni.reduce((s, x) => s + x.find(y => y.id === r.id).storia.at(-1), 0) / semi.length).sort((a, b) => b - a);
+  for (let i = 1; i < medie.length; i++) assert.ok(medie[i - 1] - medie[i] < 450, `c'è un buco fra due rivali: ${medie.map(Math.round)}`);
+  // quante volte si arriva almeno quarti
+  const podio = s => semi.filter((seme, i) => classificaGrotto(stagioni[i], g.SABATI, g.punti(gioca(seme, STRATEGIE[s], [], '', tipi[i % tipi.length]))).findIndex(r => r.id === 'tu') < 4).length / semi.length;
+  const quote = Object.fromEntries(['aCaso', 'distratto', 'frettoloso', 'onesto'].map(s => [s, podio(s)]));
+  console.log('almeno quarti', quote);
+  assert.ok(quote.frettoloso > 0.6, 'giocare discretamente deve bastare per salire');
+  assert.ok(quote.aCaso < 0.25, 'andare a caso non deve bastare');
+  assert.ok(quote.onesto > quote.distratto, 'leggere gli indizi deve far salire');
 });

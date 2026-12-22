@@ -124,9 +124,7 @@ svg { display: block; }
 .spiega h3 { font-size: 21px; margin-bottom: 4px; }
 .spiega h4 { font: 700 17px/1.2 var(--titoli); margin: 12px 0 4px; }
 .spiega p { margin: 0; } .spiega p + p { margin-top: 8px; }
-/* nella radura bastano le regole illustrate */
-.spiega p:has(+ .regole) { display: none; }
-.spiega ul:not(.regole) { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.spiega ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
 @keyframes foglietto { from { transform: translateY(6px); } }
 
 .bollettino .dal-vivo { margin: 12px 0; }

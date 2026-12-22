@@ -12,10 +12,10 @@ Quattro sabati, una gerla e nessuna vergogna. Un gioco goliardico nel browser: s
 4. **Bosco a tappe.** A ogni tappa scegli fra due sentieri o torni alla macchina. La prima è sicura, poi il rischio sale. Un guaio ti costa una parte della gerla e chiude la giornata.
 5. **Funghi da riconoscere.** Ogni fungo ha uno o due segni: baffi, cravatta, calze a righe. Alcuni segni sono cattivi, cambiano a ogni stagione e il primo freddo ne aggiunge uno. Quelli che hai scoperto li ripassi la domenica sera, poi nel bosco vai a memoria. Oppure compri il taccuino. Specie e segni sono inventati e non servono a riconoscere i funghi veri.
 6. **Personaggi con memoria.** Il Renzo, la Carmela, la Pierina e il Fausto hanno una storia in tre puntate. Come li tratti decide come continua e se ti danno una mano.
-7. **Posto segreto.** Una volta a stagione, il secondo o il terzo sabato, il gioco diventa una radura vista dall’alto: muovi il tuo personaggio una casella alla volta, mentre la guardia fa il giro e il Renzo ti ruba i funghi. Come stai con la Pierina cambia quello che trovi.
+7. **Posto segreto.** Una volta a stagione, il secondo o il terzo sabato, al posto dell’uscita c’è un rompicapo su una griglia 4×4. Il Renzo fa 3 passi, la Carmela 2 e la Pierina 1, sempre dritti e girando solo attorno agli abeti: scopri da dove partono, a quale porcino arrivano e dove sta il tuo. Ogni scheda ha una sola soluzione. Gli aiuti costano chili, e come stai con la Pierina cambia il prezzo.
 8. **Quiz.** Una volta a stagione, andando in valle o tornando a casa, tre personaggi ti fanno una domanda a testa sul Ticino e dintorni. La scusa cambia con la valle: la colonna al Gottardo, il postale in curva, la dogana. Una domanda su tre è tosta e vale anche reputazione. Ogni risposta giusta vale una dritta, sbagliare non costa niente. Dopo la risposta c'è il link alla fonte.
 9. **Domenica.** Controllo, risotto, grotto, vendita, sopralluogo, divano o visita: ogni scelta cambia anche il sabato dopo. Peso, orari e patentino contano ai controlli sulla strada.
-10. **Classifica del grotto.** I personaggi giocano la tua stessa stagione. Il Rezz è sempre primo.
+10. **Classifica del grotto.** I personaggi giocano la tua stessa stagione, chi meglio e chi peggio. Il Rezz è sempre primo.
 
 I «?» spiegano le regole che non si vedono: che cosa cambia con l’ora di partenza, quanta pioggia ci vuole, quanto si rischia ai controlli.
 
@@ -41,8 +41,9 @@ Nei testi le graffe cambiano le parole a seconda di chi gioca: `{lui|lei}` per m
 | Chi gioca e testi che cambiano con lui | `src/chi.js` |
 | Validità dei dati | `src/controlla.js` |
 | Giocatori automatici, rivali e classifica | `src/simula.js` |
-| Posto segreto: radure e regole | `src/radura.js` |
-| Posto segreto: disegno e comandi | `src/radura-vista.js`, `radura.css` |
+| Posto segreto: regole del rompicapo | `src/radura.js` |
+| Posto segreto: le schede, rigenerabili | `src/schede.js`, `strumenti/genera-schede.mjs` |
+| Posto segreto: disegno, istruzioni e comandi | `src/radura-vista.js`, `radura.css` |
 | Pagina per provarlo da solo | `radura.html`, `src/radura-pagina.js` |
 | Spiegazioni dei «?» | `src/aiuti.js` |
 | Record, giorni di fila e domande già viste | `src/record.js` |

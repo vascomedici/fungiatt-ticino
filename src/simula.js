@@ -29,12 +29,12 @@ const furbo = p => g.riuscita(p, 'chiacchiera') >= 0.45 ? 'chiacchiera' : 'dichi
 const passaConfine = p => g.effetto(p, 'patentino') || g.effetto(p, 'turista');
 
 // memoria: quanti segni si ricorda senza taccuino. quiz: quante domande sa.
-// dove: valle e orario. sentiero e continua: come si muove nel bosco. raccoglie: quali funghi prende. domenica: come la passa.
+// radura: quante volte risolve il rompicapo del posto segreto da solo. dove: valle e orario. sentiero e continua: come si muove nel bosco. raccoglie: quali funghi prende. domenica: come la passa.
 export const STRATEGIE = {
   aCaso: {
     nome: 'Va a caso', memoria: 0, quiz: 1 / 3, dove: p => ({ valle: pesca(p, ids), ora: pesca(p, Object.keys(g.PARTENZE)) }),
     scelta: p => scelte => pesca(p, scelte), mossa: 'dichiara', raccoglie: tutti, domenica: p => pesca(p, g.attivitaPossibili(p)),
-    sentiero: pesca, continua: p => p.caso() < 0.65, radura: { attento: false, legge: false },
+    sentiero: pesca, continua: p => p.caso() < 0.65, radura: 0.1,
   },
   onesto: {
     nome: 'Onesto e informato', memoria: 0.85, quiz: 0.75, scelta: migliore, mossa: furbo, raccoglie: coglie(1),
@@ -46,7 +46,7 @@ export const STRATEGIE = {
     },
     sentiero: (p, vie) => massimo(vie, id => g.guadagnoAtteso(p, id)),
     continua: (p, id) => g.stima(p.uscita) < limite(p) * 0.9 && g.guadagnoAtteso(p, id) > 0,
-    radura: { attento: true, legge: true },
+    radura: 0.8,
   },
   tipico: {
     nome: 'Giocatore tipico', memoria: 0.7, quiz: 0.55, scelta: migliore, mossa: furbo, raccoglie: coglie(0.85),
@@ -64,35 +64,42 @@ export const STRATEGIE = {
     // segue l'indizio una volta su due, altrimenti va dove rischia meno
     sentiero: (p, vie) => g.fiutato(p) ?? (p.caso() < 0.5 ? massimo(vie, id => g.affine(p, id)) : massimo(vie, id => -g.rischioTappa(p, id))),
     continua: (p, id) => p.uscita.tappe < 4 && g.stima(p.uscita) < limite(p) && g.rischioTappa(p, id) < 0.3,
-    radura: { attento: true, legge: true },
+    radura: 0.6,
   },
+  frettoloso: { nome: 'Frettoloso', memoria: 0.7, quiz: 0.5, raccoglie: coglie(0.85), ...alloSbando({ fra: 2, avanti: 0.85 }) },
+  distratto: { nome: 'Distratto', memoria: 0.5, quiz: 0.45, raccoglie: coglie(0.6), ...alloSbando({ fra: 5, avanti: 0.75 }) },
   bandito: {
     nome: 'Bandito', memoria: 0.7, quiz: 0.5, scelta: migliore, mossa: 'nascondi', raccoglie: coglie(0.85), domenica: p => primaPossibile(p, ['risotto', 'grotto']), ingordo: true,
     dove: p => ({ valle: g.classifica(p.stagione, p.turno, p.battuto)[0], ora: 'notte' }),
     sentiero: (p, vie) => massimo(vie, id => g.raccoltoAtteso(p, id)), continua: (p, id) => g.guadagnoAtteso(p, id) > 0,
-    radura: { attento: false, legge: true },
+    radura: 0.3,
   },
 };
 
-// Un giro nel posto segreto: va alla sagoma più vicina, guarda i segni, decide e torna in tempo.
-// attento: evita le caselle gialle. legge: lascia lì i funghi con un segno cattivo che conosce.
-export function giocaRadura(r, { attento, legge }) {
-  const casa = q.distanze(r, r.macchina), qui = f => q.chiave(f.x, f.y), lasciati = new Set();
-  while (!r.fine) {
-    if (legge) for (const f of r.funghi) if (f.visto && f.segni.some(s => r.taccuino[s] === 'cattivo')) lasciati.add(f);
-    const d = q.distanze(r, r.tu), mete = r.funghi.filter(f => !f.preso && !lasciati.has(f) && d[qui(f)] + casa[qui(f)] + 2 < r.passi);
-    const meta = mete.length ? massimo(mete, f => -d[qui(f)]) : r.macchina;
-    if (meta === r.macchina && !casa[qui(r.tu)]) { r.fine = 'macchina'; break; }
-    const giallo = (x, y) => attento && Math.abs(x - r.tu.x) + Math.abs(y - r.tu.y) === 1 && q.pericolosa(r, x, y);
-    const c = q.percorso(r, r.tu, meta, (x, y) => !(x === meta.x && y === meta.y) && (q.fungoIn(r, x, y) || !q.puoiAndare(r, x, y)) || giallo(x, y))?.[0];
-    if (c && q.puoiAndare(r, c.x, c.y) && !giallo(c.x, c.y)) q.muovi(r, c.x - r.tu.x, c.y - r.tu.y); else q.muovi(r, 0, 0);
-  }
-  return r;
+// Chi ragiona a metà: guarda solo la pioggia della settimana e va in una delle `fra` valli più bagnate, senza badare al freddo né agli eventi.
+// Nel bosco segue l'indizio quando se ne ricorda e tira avanti a sentimento (`avanti`: quante volte su una).
+function alloSbando({ fra, avanti }) {
+  return {
+    mossa: furbo, scelta: p => scelte => (p.caso() < 0.6 ? migliore(p) : l => pesca(p, l))(scelte),
+    domenica: p => STRATEGIE.tipico.domenica(p),
+    dove: p => {
+      const s = p.stagione.sabati[p.turno], va = i => VALLI[i].paese !== 'IT' && !(VALLI[i].paese === 'GR' && s.data.getDate() <= 10);
+      return { valle: pesca(p, ids.filter(va).sort((a, b) => s.pioggia[b][1] - s.pioggia[a][1]).slice(0, fra)), ora: 'alba' };
+    },
+    sentiero: (p, vie) => p.caso() < 0.4 ? STRATEGIE.tipico.sentiero(p, vie) : pesca(p, vie),
+    continua: p => p.uscita.tappe < 4 && p.caso() < avanti,
+    radura: 0.5,
+  };
 }
-// Come va in media a un giocatore tipico, a seconda dell'umore della Pierina
-export function simulaRadure(umore, quante = 200, modo = STRATEGIE.tipico.radura) {
-  const giri = Array.from({ length: quante }, (_, i) => giocaRadura(q.nuovaRadura('b' + i, { umore }), modo)), media = f => giri.reduce((s, r) => s + f(r), 0) / quante;
-  return { kg: media(r => q.conto(r).kg), cattivi: media(r => q.conto(r).cattivi), renzo: media(r => r.renzo.kg), meglio: media(r => q.conto(r).tutto > r.renzo.kg), controlli: media(r => r.controlli), buio: media(r => r.fine === 'buio') };
+
+// Il rompicapo del posto segreto: a volte lo risolve da solo, se no chiede qualche aiuto o si arrende. bravura: quante volte ci riesce da solo.
+export function giocaRadura(r, bravura, caso) {
+  if (caso() >= bravura) {
+    if (caso() < 0.3) { q.rinuncia(r); return r; }
+    for (let n = 1 + Math.floor(caso() * 3); n; n--) q.aiuta(r);
+  }
+  for (const c of q.PEZZI) if (r.messi[c] === undefined) q.metti(r, c, r.soluzione[c]);
+  return r;
 }
 
 // chi: il nome di un rivale. giocatore: uno di GIOCATORI.
@@ -109,10 +116,8 @@ export function gioca(seme, s, gadget = [], chi = '', giocatore = null) {
     p.scordati = dimentica(p, s.memoria);
     if (p.convalescenza) { vivo = g.saltaSabato(p); p.storia.push(g.punti(p)); continue; }
     // il posto segreto è del giocatore: i rivali quel sabato vanno in valle come sempre
-    if (!chi && s.radura && q.aperta(p)) {
-      const r = q.entra(p);
-      p.scordati.forEach(x => delete r.taccuino[x]);
-      q.esci(p, giocaRadura(r, s.radura));
+    if (!chi && q.aperta(p)) {
+      q.esci(p, giocaRadura(q.entra(p), s.radura, g.creaCaso(seme + '/rompicapo')));
       g.portaACasa(p);
       g.domenica(p, s.domenica(p), pesca(p, Object.keys(p.storie)));
       p.storia.push(g.punti(p));

@@ -3340,29 +3340,26 @@ export const MEMORIA = {
 
 export const RADURA = {
   "nome": "Il posto segreto",
-  "motto": "Lo conoscono in due: la Pierina e, da oggi, tu.",
-  "regola": "È una bandita, quindi qui non si raccoglie. La guardia fa il giro e il Renzo arriva dall’altra parte.",
+  "motto": "Lo conosce solo la Pierina. E il Renzo, e la Carmela, e da oggi tu.",
+  "regola": "Un rompicapo: quattro porcini, tre persone che ci girano attorno. Scopri chi arriva dove e trova il porcino che resta a te.",
+  "finaleRisolto": "Il tuo porcino non l’ha trovato nessuno, e attorno c’erano altri funghi.",
+  "finaleRinuncia": "Quando ci arrivi, gli altri sono già passati. Resta poca roba.",
   "pos": [
     2709000,
     1125500
   ],
   "dal": 2,
   "al": 3,
-  "passi": 30,
-  "funghi": 8,
-  "cattivi": 3,
-  "kgFungo": 0.9,
-  "vista": 3,
-  "fermo": 4,
-  "tregua": 6,
-  "pausaRenzo": 5,
-  "segnati": 2,
-  "pesoSegnati": 1.6,
-  "repRenzo": 4,
+  "kg": 2,
+  "kgAiuto": 0.4,
+  "kgAiutoNemico": 0.8,
+  "kgRinuncia": 0.4,
+  "kgFungo": 0.5,
+  "rep": 3,
   "amico": {
     "titolo": "Una croce sulla carta del pane",
-    "testo": "La Pierina ti infila in tasca un pezzo di carta del pane. Dentro c’è una croce, fuori c’è scritto «solo oggi». Qualche fungo l’ha già segnato col nastrino, così non fai brutta figura.",
-    "nota": "I funghi col nastrino sono buoni e più grossi. Il Renzo non osa toccarli.",
+    "testo": "La Pierina ti infila in tasca un pezzo di carta del pane. Dentro c’è una croce, fuori c’è scritto «solo oggi». Là ci sarà anche lei, così parti con un vantaggio.",
+    "nota": "La Pierina ti è amica: è già al posto giusto.",
     "finale": "Adesso sai dov’è il posto segreto della Pierina. E lei sa che lo sai."
   },
   "neutro": {
@@ -3373,14 +3370,9 @@ export const RADURA = {
   },
   "nemico": {
     "titolo": "La cartina fotografata",
-    "testo": "Mentre la Pierina era a messa, hai fotografato la sua cartina col natel. Lei però lo sa: è già là, in ciabatte, in mezzo al passaggio.",
-    "nota": "La Pierina non si sposta. Di lì non si passa.",
+    "testo": "Mentre la Pierina era a messa, hai fotografato la sua cartina col natel. Lei però lo sa e l’ha raccontato in giro: chi ti aiuta si fa pagare.",
+    "nota": "La Pierina ce l’ha con te: qui ogni aiuto costa più caro.",
     "finale": "La Pierina ha cambiato posto segreto. Quello vecchio, adesso, lo conosce anche il Renzo."
-  },
-  "battute": {
-    "renzo": "Mio!",
-    "guardia": "Alt!",
-    "pierina": "Di qui no."
   }
 };
 
@@ -5225,8 +5217,8 @@ export const AIUTI = {
     "testo": "I funghi cattivi vengono sempre fuori. Al controllo te li tolgono e basta. A cena uno è mal di pancia, e da {cattiviOspedale} in su è ospedale: salti il sabato dopo. Col risotto ne basta uno. Quello che fai oggi può cambiare anche sabato prossimo."
   },
   "radura": {
-    "titolo": "Come funziona",
-    "testo": "Qui ti muovi tu, una casella alla volta. A ogni tuo passo si muovono anche la guardia e il Renzo. Raccogli i funghi buoni, stai lontano dalle caselle gialle e torna alla macchina prima del buio."
+    "titolo": "Che cosa si fa qui",
+    "testo": "È un rompicapo su una griglia di quattro caselle per quattro. Il Renzo, la Carmela e la Pierina arrivano ognuno a un porcino con un numero preciso di passi. Devi scoprire da dove partono, dove arrivano e dov’è il quarto porcino: quello è tuo. Le istruzioni, con i disegni, arrivano prima di cominciare."
   }
 };
 
@@ -5247,13 +5239,13 @@ export const RIVALI = [
   {
     "id": "renzo",
     "nome": "Il Renzo",
-    "strategia": "tipico",
+    "strategia": "frettoloso",
     "battuta": "«Fortuna. E un binocolo puntato su di te»."
   },
   {
     "id": "parroco",
     "nome": "Il parroco",
-    "strategia": "tipico",
+    "strategia": "distratto",
     "battuta": "«Gli ultimi saranno i primi. Ma non in questa classifica»."
   },
   {

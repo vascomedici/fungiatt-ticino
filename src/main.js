@@ -4,7 +4,7 @@ import { rivali, classificaGrotto } from './simula.js';
 import { leggiRecord, registra, salvaRecord, serie, eSfida, ricordaDomande } from './record.js';
 import { scena, cartina, posizione, icona, fungo, primoPiano } from './disegni.js';
 import { aperta, umore, entra, esci } from './radura.js';
-import { apriRadura, titoloFine, lasciati } from './radura-vista.js';
+import { apriRadura, titoloFine } from './radura-vista.js';
 import { aiuto, dettagli, chiudi } from './aiuti.js';
 import { num, orario, riempi } from './formati.js';
 import { io, SESSI, impersona, declina } from './chi.js';
@@ -194,7 +194,7 @@ function sabato() {
     const come = RADURA[umore(p)];
     return affiche({
       immagine: umore(p) === 'amico' ? 'pierina' : 'radura', titolo: come.titolo, testo: come.testo,
-      extra: `<ul class="effetti">${chip([true, 'Solo oggi'])}${chip([true, 'Qui ti muovi tu, un passo alla volta'])}${RADURA.repRenzo ? chip([true, `Più chili del Renzo: +${num(RADURA.repRenzo)} reputazione`]) : ''}<li>Meteo e zaino non contano</li></ul>`,
+      extra: `<ul class="effetti">${chip([true, 'Solo oggi'])}${chip([true, 'Un rompicapo da risolvere'])}${chip([true, `In palio ${num(RADURA.kg)} kg`])}<li>Meteo e zaino non contano</li></ul>`,
       azioni: [{ testo: 'Vai al posto segreto', principale: true, vai: postoSegreto }, { testo: 'Prima guardo la cartina', nota: 'Ci resta segnato, se cambi idea.', vai: sabato }],
     });
   }
@@ -253,7 +253,7 @@ function bollettino() {
     const come = RADURA[umore(p)];
     radice.querySelector('.bollettino').innerHTML = declina(`<div class="valle"><p class="data">${data(p.turno, { weekday: 'long', day: 'numeric', month: 'long' })}, solo oggi</p>
       <h2 tabindex="-1" aria-live="polite">${RADURA.nome}</h2><p class="motto">${RADURA.motto}</p><p class="regola">${RADURA.regola} ${aiuto('radura')}</p><p class="dal-vivo">${come.nota}</p></div>
-      <div class="parti"><p class="in-breve">Meteo, ora e zaino qui non contano.</p><button class="bottone">Vai al posto segreto</button></div>`);
+      <div class="parti"><p class="in-breve">Meteo, ora e zaino qui non contano. Le regole te le spieghiamo appena arrivi.</p><button class="bottone">Vai al posto segreto</button></div>`);
     return;
   }
   const arrivo = id => { const h = g.arrivo(p, valle, id, patentino); return `arrivi alle ${orario(h)}${g.alBuio(p, h) ? ', al buio' : ''}`; };
@@ -292,13 +292,13 @@ function postoSegreto() {
   scelta.segreto = false;
   const come = RADURA[umore(p)], r = entra(p);
   apriRadura(radice, r, {
-    testo: come.nota, appunti: taccuinoACasa(),
+    testo: come.nota,
     fine: () => {
-      const e = esci(p, r), n = taccuinoACasa() ? p.uscita.gerla.filter(f => g.nonNoti(p, f)).length : 0;
+      const { kg, rep } = esci(p, r), n = taccuinoACasa() ? p.uscita.gerla.filter(f => g.nonNoti(p, f)).length : 0;
       return {
-        titolo: titoloFine(r, e.kg),
-        dentro: `<p class="peso">${num(e.kg)}<small> kg</small></p><p>${lasciati(r)}Il Renzo ne ha ${num(e.renzo)}. ${n ? `${n === 1 ? 'Un fungo ha un segno' : `${n} funghi hanno segni`} che non conosci: ci pensi domenica.` : ''}</p>${effetti({ rep: e.meglio ? RADURA.repRenzo : 0 })}
-          ${p.uscita.gerla.length ? `<ul class="bottino">${p.uscita.gerla.map(f => `<li>${fungo(f.specie, f.segni)}<span>${SPECIE[f.specie].nome}</span></li>`).join('')}</ul>` : ''}`,
+        titolo: titoloFine(r),
+        dentro: `<p class="peso">${num(kg)}<small> kg</small></p><p>${r.fine === 'rinuncia' ? RADURA.finaleRinuncia : RADURA.finaleRisolto}</p>${n ? `<p>${n === 1 ? 'Un fungo ha un segno' : `${n} funghi hanno segni`} che non conosci: ci pensi domenica.</p>` : ''}${effetti({ rep })}
+          <ul class="bottino">${p.uscita.gerla.map(f => `<li>${fungo(f.specie, f.segni)}<span>${SPECIE[f.specie].nome}</span></li>`).join('')}</ul>`,
         azioni: [{ testo: 'Torna a casa', principale: true, vai: aCasa }],
       };
     },
@@ -564,7 +564,7 @@ function finale() {
       <h3 class="domanda">Classifica del grotto ${aiuto('grotto')}</h3>${grotto(true)}
       <h3 class="domanda">Cosa resta in paese</h3><ul class="perche">${conosciuti().filter(chi => chi !== 'pierina' || !stato).map(chi => `<li>${PERSONAGGI[chi][g.tono(p, chi)].finale}</li>`).join('')}${stato ? `<li>${RADURA[umore(p)].finale}</li>` : ''}<li>${p.commissione.nome}: ${p.commissione.esito === 'compiuta' ? p.commissione.grazie : 'mancata. Aspettano ancora.'}</li>${p.serata ? `<li>Quiz, ${VALLI[p.serata.valle].nome}: ${SU_TRE[p.serata.giuste].toLowerCase()}.</li>` : ''}</ul>
       <h3 class="domanda">La tua stagione</h3>
-      <table class="diario"><tbody>${p.diario.map((d, t) => `<tr><td>${data(t, { day: 'numeric', month: 'long' })}</td><td>${d.salta ? 'In ospedale' : d.radura ? RADURA.nome + (d.incidente ? ', fino al buio' : d.sequestro ? ', con la guardia' : '') : VALLI[d.valle].nome + (d.sequestro ? ', con verbale' : d.incidente ? ', con incidente' : '')}</td><td>${num(d.kg)} kg</td></tr>`).join('')}</tbody></table>
+      <table class="diario"><tbody>${p.diario.map((d, t) => `<tr><td>${data(t, { day: 'numeric', month: 'long' })}</td><td>${d.salta ? 'In ospedale' : d.radura ? RADURA.nome + { risolto: ', senza aiuti', aiutato: ', con un aiuto', rinuncia: ', con rinuncia' }[d.radura] : VALLI[d.valle].nome + (d.sequestro ? ', con verbale' : d.incidente ? ', con incidente' : '')}</td><td>${num(d.kg)} kg</td></tr>`).join('')}</tbody></table>
       <p class="nota">Punti: ${PARAMETRI.puntiKg} al kg, ${PARAMETRI.puntiRep} per punto di reputazione, più i franchi rimasti (o meno i debiti). ${AVVERTENZA}</p>`,
     azioni: [
       { testo: 'Condividi il risultato', principale: true, vai: condividi },

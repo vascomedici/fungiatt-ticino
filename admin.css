@@ -95,6 +95,8 @@
 .segni { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 4px 20px; }
 .segni > div { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; }
 .fianco { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.schede-radura { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+.schede-radura a { display: block; color: inherit; text-align: center; } .schede-radura svg { width: 100%; }
 .puntate { margin: 6px 0 0; padding: 0; list-style: none; }
 .puntate button { padding: 4px 0; border: 0; background: none; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
