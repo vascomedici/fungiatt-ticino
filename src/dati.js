@@ -650,7 +650,7 @@ export const IMPREVISTI = [
   {
     "id": "vicino",
     "titolo": "Il Renzo del piano di sotto",
-    "testo": "Da tre tornanti hai dietro la stessa Subaru bianca. È il tuo vicino. Dice che sta facendo jogging. In trainer e stivali.",
+    "testo": "Da tre tornanti hai dietro la stessa Subaru bianca. È il tuo vicino. Dice che sta facendo jogging. In training e stivali.",
     "scena": "vicino",
     "momento": "strada",
     "quando": {},
@@ -687,7 +687,7 @@ export const IMPREVISTI = [
         "testo": "Chiedigli cosa ci fa qui",
         "esiti": [
           {
-            "testo": "Nega tutto, con un porcino che gli spunta dalla tasca del trainer.",
+            "testo": "Nega tutto, con un porcino che gli spunta dalla tasca del training.",
             "resa": 0.9,
             "rep": 1,
             "legame": 1
@@ -2210,7 +2210,7 @@ export const PERSONAGGI = {
       "finale": "Il Renzo ha messo in vendita la tua cartina dei posti. Su due portali."
     },
     "visita": {
-      "testo": "Ti apre in trainer. Tre caffè dopo ti indica una valle, abbassando la voce e il rolladen.",
+      "testo": "Ti apre in training. Tre caffè dopo ti indica una valle, abbassando la voce e il rolladen.",
       "dritta": true,
       "rep": 1
     }
