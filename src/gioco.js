@@ -110,10 +110,16 @@ export function creaStagione(seme) {
   // Quali segni sono cattivi quest'anno, e quale lo diventa col primo freddo
   const segni = Object.keys(SEGNI);
   stagione.segni = { cattivi: Array.from({ length: P.segniCattivi }, () => estrai(segni)), nuovo: estrai(segni) };
+  // Col primo freddo il gioco indica due sospetti: quello nuovo e uno che resta buono, in ordine fisso per non tradirsi. Anche qui un generatore a parte.
+  const innocente = segni[Math.floor(creaCaso(seme + '/freddo')() * segni.length)];
+  stagione.segni.sospetti = Object.keys(SEGNI).filter(s => s === stagione.segni.nuovo || s === innocente);
   const incarichi = [...COMMISSIONI];
   stagione.commissioni = Array.from({ length: Math.min(3, incarichi.length) }, () => estrai(incarichi).id);
   let occasioni = [];
   sabati.forEach(s => { if (!occasioni.length) occasioni = [...OCCASIONI]; s.occasione = estrai(occasioni).id; });
+  // La domenica non si può fare tutto: in che ordine si propongono le attività. Generatore a parte, così il resto della stagione non cambia.
+  const turni = creaCaso(seme + '/domenica');
+  sabati.forEach(s => { s.proposte = Object.keys(DOMENICA).map(id => [turni(), id]).sort(([a], [b]) => a - b).map(([, id]) => id); });
   // Il sabato del posto segreto, uno a stagione. Si estrae per ultimo, così il resto della stagione non cambia.
   stagione.radura = RADURA.dal ? RADURA.dal - 1 + Math.floor(caso() * (RADURA.al - RADURA.dal + 1)) : null;
   // Il quiz capita in un altro sabato. Ha un generatore suo, così il resto della stagione non cambia.
@@ -404,7 +410,10 @@ const pesca = (p, lista) => lista[Math.floor(p.caso() * lista.length)];
 // Un fungo è cattivo se ha almeno un segno cattivo. Quali lo sono cambia a ogni stagione, e uno si aggiunge col primo freddo.
 export const primoFreddo = p => P.cambioSegni > 1 && p.turno + 1 >= P.cambioSegni;
 export const segniCattivi = p => primoFreddo(p) ? [...p.stagione.segni.cattivi, p.stagione.segni.nuovo] : p.stagione.segni.cattivi;
-const impara = (p, segno) => { p.taccuino[segno] = segniCattivi(p).includes(segno) ? 'cattivo' : 'buono'; };
+// I due segni indicati dal primo freddo, finché non si scopre qual è quello cattivo
+export const sospetti = p => primoFreddo(p) ? p.stagione.segni.sospetti.filter(s => !p.taccuino[s]) : [];
+// Scoperto un sospetto, si capisce anche l'altro
+const impara = (p, segno) => { const dubbi = sospetti(p); for (const s of dubbi.includes(segno) ? dubbi : [segno]) p.taccuino[s] = segniCattivi(p).includes(s) ? 'cattivo' : 'buono'; };
 // Chi ne sa ti insegna un segno nuovo, meglio se cattivo
 export function insegna(p) {
   const ignoti = Object.keys(SEGNI).filter(s => !p.taccuino[s]), cattivi = ignoti.filter(s => segniCattivi(p).includes(s)), segno = pesca(p, cattivi.length ? cattivi : ignoti) ?? null;
@@ -413,8 +422,8 @@ export function insegna(p) {
 }
 // Da un fungo sicuramente buono impari che i suoi segni sono buoni; da uno cattivo solo se il colpevole può essere uno
 function deduci(p, { segni, cattivo }) {
-  const sospetti = segni.filter(s => p.taccuino[s] !== 'buono');
-  if (!cattivo) segni.forEach(s => impara(p, s)); else if (sospetti.length === 1) impara(p, sospetti[0]);
+  const colpevoli = segni.filter(s => p.taccuino[s] !== 'buono');
+  if (!cattivo) segni.forEach(s => impara(p, s)); else if (colpevoli.length === 1) impara(p, colpevoli[0]);
 }
 export const nonNoti = (p, fungo) => !fungo.segni.some(s => p.taccuino[s] === 'cattivo') && fungo.segni.some(s => !p.taccuino[s]);
 
@@ -505,13 +514,16 @@ export function portaACasa(p) {
 }
 
 // ---- Domenica ----
-// Quello che si può fare oggi. Le attività senza sabato dopo non servono l'ultima domenica.
+// Quello che si può fare oggi: poche proposte, diverse ogni domenica. Le attività senza sabato dopo non servono l'ultima domenica.
+// Controllo e grotto ci sono sempre, poi l'attività di cui parla l'occasione, e il ristorante per chi deve mettere da parte dei soldi.
 export function attivitaPossibili(p) {
   const ultimo = p.turno === SABATI - 1, si = {
     controllo: p.uscita.gerla.length > 0, risotto: p.kg >= P.kgRisotto, grotto: true, vendi: p.kg >= 1 && !ultimo,
     sopralluogo: !ultimo, riposo: !ultimo, visita: Object.keys(p.storie).length > 0 && p.kg >= P.kgVisita,
   };
-  return Object.keys(DOMENICA).filter(id => si[id]);
+  const soldi = p.commissione?.tipo === 'franchi' && !p.commissione.esito, prima = ['controllo', 'grotto', occasione(p)?.attivita, soldi && 'vendi'];
+  const proposte = [...new Set([...prima, ...p.stagione.sabati[p.turno].proposte])].filter(id => si[id]).slice(0, P.opzioniDomenica);
+  return Object.keys(DOMENICA).filter(id => proposte.includes(id));
 }
 export const occasione = p => OCCASIONI.find(o => o.id === p.stagione.sabati[p.turno].occasione);
 const dritta = (p, quante) => { p.dritte = classifica(p.stagione, Math.min(p.turno + 1, SABATI - 1), p.battuto).slice(0, quante).sort(); };
@@ -526,8 +538,8 @@ export function domenica(p, attivita, chi) {
   p.kg = decimo(p.kg - tolti);
   if (attivita === 'controllo') {
     // prima i segni cattivi che hai nella gerla, poi gli altri, poi quelli che non hai ancora incontrato
-    const cattivo = s => segniCattivi(p).includes(s), daSpiegare = segni.filter(s => !p.taccuino[s]).sort((a, b) => cattivo(b) - cattivo(a));
-    for (let i = 0; i < P.lezione; i++) if (daSpiegare[i]) scopri(daSpiegare[i]); else lezione();
+    const cattivo = s => segniCattivi(p).includes(s), daSpiegare = segni.sort((a, b) => cattivo(b) - cattivo(a));
+    for (let i = 0; i < P.lezione; i++) { const s = daSpiegare.find(x => !p.taccuino[x]); if (s) scopri(s); else lezione(); }
   } else if (cattivi.length) {
     f.malanno = attivita === 'risotto' || cattivi.length >= P.cattiviOspedale ? 'ospedale' : 'pancia';
     f.colpevole = cattivi[0].segni.find(s => segniCattivi(p).includes(s));
@@ -575,9 +587,9 @@ export function prossimoSabato(p) {
   const prima = primoFreddo(p);
   p.uscita = null;
   p.turno++;
-  // col primo freddo i segni buoni sono da riscoprire
+  // col primo freddo i due sospetti sono da riscoprire, gli altri segni restano come li conosci
   p.cambio = !prima && primoFreddo(p) && p.turno < SABATI;
-  if (p.cambio) p.taccuino = Object.fromEntries(Object.entries(p.taccuino).filter(([, x]) => x === 'cattivo'));
+  if (p.cambio) p.stagione.segni.sospetti.forEach(s => delete p.taccuino[s]);
   // le dritte promesse aspettano la prima uscita vera: in ospedale e al posto segreto non servirebbero
   if (p.turno < SABATI && !p.convalescenza && p.radura !== p.turno) {
     somma(p.oggi, p.promesse.effetti);

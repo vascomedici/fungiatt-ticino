@@ -120,19 +120,20 @@ function statoCommissione() {
   return `<p><b>${c.nome}.</b> ${richiesta(c)}</p><div class="avanza" style="--fatto:${Math.min(100, fatto / c.quanto * 100).toFixed(0)}%"><i></i></div>
     <p class="nota">${num(fatto)} di ${num(c.quanto)} ${g.TRAGUARDI[c.tipo].unita}. ${resta === 1 ? 'Ultimo sabato utile.' : `Ti restano ${resta} sabati.`} Premio: ${premio(c.premio)}.</p>`;
 }
-const GIUDIZI = { cattivo: ['✗', 'cattivo'], buono: ['✓', 'buono'], ignoto: ['?', 'da scoprire'] };
+const GIUDIZI = { cattivo: ['✗', 'cattivo'], buono: ['✓', 'buono'], sospetto: ['!', 'sospetto'], ignoto: ['?', 'da scoprire'] };
+const noto = id => p.taccuino[id] ?? (g.sospetti(p).includes(id) ? 'sospetto' : 'ignoto'), ORDINE = ['cattivo', 'sospetto', 'ignoto', 'buono'];
+const inOrdine = () => Object.keys(SEGNI).sort((a, b) => ORDINE.indexOf(noto(a)) - ORDINE.indexOf(noto(b)));
 function taccuino() {
-  const di = id => p.taccuino[id] ?? 'ignoto', ordine = ['cattivo', 'ignoto', 'buono'];
-  return `<ul class="taccuino">${Object.keys(SEGNI).sort((a, b) => ordine.indexOf(di(a)) - ordine.indexOf(di(b))).map(id =>
-    `<li class="${di(id)}" title="${SEGNI[id].nome}: ${GIUDIZI[di(id)][1]}">${primoPiano(id)}<b aria-hidden="true">${GIUDIZI[di(id)][0]}</b><span>${SEGNI[id].nome}<i>: ${GIUDIZI[di(id)][1]}</i></span></li>`).join('')}</ul>`;
+  return `<ul class="taccuino">${inOrdine().map(id =>
+    `<li class="${noto(id)}" title="${SEGNI[id].nome}: ${GIUDIZI[noto(id)][1]}">${primoPiano(id)}<b aria-hidden="true">${GIUDIZI[noto(id)][0]}</b><span>${SEGNI[id].nome}<i>: ${GIUDIZI[noto(id)][1]}</i></span></li>`).join('')}</ul>`;
 }
 // Il taccuino si compra. A casa lo apri quando vuoi, nel bosco solo se è nello zaino. Senza, i segni si vedono la domenica sera e poi si va a memoria.
 const taccuinoACasa = () => p.gadget.some(id => GADGET[id].effetti.appunti);
 const ripasso = (testo = MEMORIA.sera) => {
-  const noti = Object.keys(SEGNI).filter(s => p.taccuino[s]).sort((a, b) => (p.taccuino[b] === 'cattivo') - (p.taccuino[a] === 'cattivo'));
+  const noti = inOrdine().filter(s => noto(s) !== 'ignoto');
   return noti.length && !taccuinoACasa() ? `${testo ? `<h3 class="domanda">Ripasso dei segni ${aiuto('taccuino')}</h3><p>${testo}</p>` : ''}<ul class="ripasso">${noti.map(ingrandito).join('')}</ul>` : '';
 };
-const ingrandito = s => `<li class="${p.taccuino[s]}">${primoPiano(s)}<span><b aria-hidden="true">${GIUDIZI[p.taccuino[s]][0]}</b> ${SEGNI[s].nome}<i class="solo-voce">: segno ${GIUDIZI[p.taccuino[s]][1]}</i></span></li>`;
+const ingrandito = s => `<li class="${noto(s)}">${primoPiano(s)}<span><b aria-hidden="true">${GIUDIZI[noto(s)][0]}</b> ${SEGNI[s].nome}<i class="solo-voce">: segno ${GIUDIZI[noto(s)][1]}</i></span></li>`;
 // Prima di partire: i segni che si sanno già dall'inizio
 function primiSegni() {
   if (!Object.keys(p.taccuino).length) return bottega();
@@ -178,6 +179,11 @@ function bottega() {
 }
 
 function sabato() {
+  // prima dell'ospedale: i due sospetti li deve sapere anche chi salta il sabato
+  if (p.cambio) {
+    p.cambio = false;
+    return affiche({ immagine: 'niente', titolo: CAMBIO.titolo, testo: CAMBIO.testo, extra: `<ul class="ripasso">${g.sospetti(p).map(ingrandito).join('')}</ul>`, azioni: [{ testo: p.convalescenza ? 'Avanti' : 'Alla cartina', principale: true, vai: sabato }] });
+  }
   if (p.convalescenza) {
     return affiche({
       immagine: 'ospedale', titolo: 'Sabato in corsia',
@@ -185,10 +191,6 @@ function sabato() {
       extra: p.turno + 1 < g.SABATI ? ripasso() : '',
       azioni: [{ testo: 'Dimettiti', principale: true, vai: () => g.saltaSabato(p) ? sabato() : finale() }],
     });
-  }
-  if (p.cambio) {
-    p.cambio = false;
-    return affiche({ immagine: 'niente', titolo: CAMBIO.titolo, testo: CAMBIO.testo, extra: taccuinoACasa() ? taccuino() : '', azioni: [{ testo: 'Alla cartina', principale: true, vai: sabato }] });
   }
   const s = p.stagione.sabati[p.turno], segreto = aperta(p);
   if (segreto && p.avvisato !== p.turno) {

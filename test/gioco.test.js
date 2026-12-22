@@ -98,7 +98,22 @@ test('domenica: il controllo toglie i cattivi e insegna, a cena uno è mal di pa
   assert.equal(b.p.rep, P.repRisotto); assert.equal(b.p.kg, 1 - P.kgRisotto); assert.equal(rb.malanno, null); assert.equal(b.p.taccuino[b.buono], 'buono', 'digerito: era buono');
 });
 
-test('primo freddo: un segno in più diventa cattivo e i buoni sono da riscoprire', () => {
+test('domenica: al massimo quattro proposte, con controllo, grotto e l’occasione del giorno', () => {
+  const viste = new Set();
+  for (let i = 0; i < 60; i++) for (let t = 0; t < g.SABATI; t++) {
+    const { p } = conGerla(false); p.stagione = g.creaStagione('d' + i); p.turno = t; p.kg = 3;
+    const si = g.attivitaPossibili(p), ultimo = t === g.SABATI - 1, o = g.occasione(p).attivita;
+    assert.ok(si.length <= P.opzioniDomenica && si.length >= (ultimo ? 3 : P.opzioniDomenica), `${si}`);
+    assert.ok(si.includes('controllo') && si.includes('grotto'));
+    if (!ultimo && o !== 'visita') assert.ok(si.includes(o), `manca ${o}`);
+    assert.deepEqual(g.attivitaPossibili(p), si, 'riaprendo la domenica le proposte sono le stesse');
+    si.forEach(a => viste.add(a));
+    if (!ultimo) { p.commissione = { tipo: 'franchi', esito: null }; assert.ok(g.attivitaPossibili(p).includes('vendi'), 'chi raccoglie soldi trova il ristorante aperto'); }
+  }
+  assert.ok(['risotto', 'vendi', 'sopralluogo', 'riposo'].every(a => viste.has(a)));
+});
+
+test('primo freddo: un segno in più diventa cattivo, i sospetti sono due e gli altri restano noti', () => {
   const p = g.nuovaPartita('freddo');
   while (p.turno + 1 < P.cambioSegni) {
     assert.equal(g.segniCattivi(p).length, P.segniCattivi);
@@ -106,8 +121,15 @@ test('primo freddo: un segno in più diventa cattivo e i buoni sono da riscoprir
     g.prossimoSabato(p);
   }
   assert.ok(p.cambio); assert.equal(g.segniCattivi(p).length, P.segniCattivi + 1);
-  assert.deepEqual(Object.values(p.taccuino), Array(P.segniCattivi).fill('cattivo'));
-  assert.equal(g.insegna(p), p.stagione.segni.nuovo, 'per primo si insegna quello cattivo');
+  const { nuovo, sospetti } = p.stagione.segni, altro = sospetti.find(s => s !== nuovo);
+  assert.equal(sospetti.length, 2); assert.ok(sospetti.includes(nuovo)); assert.ok(!g.segniCattivi(p).includes(altro), 'l’altro resta buono');
+  assert.deepEqual(g.sospetti(p), sospetti);
+  assert.deepEqual(Object.keys(SEGNI).filter(s => !p.taccuino[s]), sospetti, 'si dimenticano solo i sospetti');
+  assert.equal(g.insegna(p), nuovo, 'per primo si insegna quello cattivo');
+  assert.deepEqual([p.taccuino[nuovo], p.taccuino[altro], g.sospetti(p).length], ['cattivo', 'buono', 0], 'scoperto uno, si sa anche l’altro');
+  // la posizione non deve tradire quale dei due è cattivo
+  const primi = Array.from({ length: 200 }, (_, i) => g.creaStagione('s' + i).segni).filter(s => s.sospetti[0] === s.nuovo).length;
+  assert.ok(primi > 60 && primi < 140, `il cattivo è il primo ${primi} volte su 200`);
 });
 
 test('la domenica cambia il sabato dopo, e solo quello', () => {
@@ -535,6 +557,7 @@ test('i dati pubblicati sono validi e il controllo trova gli errori', () => {
   assert.ok(rotto(d => { d.COMMISSIONI.find(c => c.tipo === 'specie').quale = 'tartufo'; }));
   assert.ok(rotto(d => { d.DOMENICA.riposo.domani.rischio = null; }));
   assert.ok(rotto(d => { d.OCCASIONI[0].attivita = 'palestra'; }));
+  assert.ok(rotto(d => { d.PARAMETRI.opzioniDomenica = 2; }), 'domenica senza scelta');
   assert.ok(rotto(d => { d.CAMBIO.testo = 'Era {segno}'; }), 'segnaposto fuori posto');
   assert.ok(rotto(d => { delete d.QUIZ.incontri.muggio; }), 'una valle senza quiz');
   assert.ok(rotto(d => { d.QUIZ.incontri.muggio.chi = ['renzo', 'renzo', 'fausto']; }), 'due volte lo stesso personaggio');

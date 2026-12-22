@@ -37,7 +37,7 @@ export function controlla(d) {
   for (const [k, v] of Object.entries(d.PARAMETRI)) serve(numero(v) && v >= 0 && (!QUOTE.includes(k) || v <= 1), `Parametro ${k}: valore fuori scala.`);
   const intero = (k, da, a) => serve(Number.isInteger(d.PARAMETRI[k]) && d.PARAMETRI[k] >= da && d.PARAMETRI[k] <= a, `Parametro ${k}: serve un numero intero fra ${da} e ${a}.`);
   // almeno un segno deve restare buono, anche dopo il primo freddo
-  intero('segniCattivi', 1, Object.keys(d.SEGNI).length - 2); intero('segniNoti', 0, d.PARAMETRI.segniCattivi); intero('cambioSegni', 0, SABATI + 1); intero('lezione', 0, 10); intero('cattiviOspedale', 1, 99);
+  intero('segniCattivi', 1, Object.keys(d.SEGNI).length - 2); intero('segniNoti', 0, d.PARAMETRI.segniCattivi); intero('cambioSegni', 0, SABATI + 1); intero('opzioniDomenica', 4, Object.keys(d.DOMENICA).length); intero('lezione', 0, 10); intero('cattiviOspedale', 1, 99);
   serve(Number.isInteger(d.PARAMETRI.postiZaino) && d.PARAMETRI.postiZaino >= 1, 'Lo zaino deve avere almeno un posto.');
 
   const effettiValidi = (effetti, nome) => {

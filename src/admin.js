@@ -45,7 +45,7 @@ const PARAM = {
   },
   'Funghi da riconoscere': {
     tossici: ['Un fungo è cattivo'], dueSegni: ['Un fungo ha due segni invece di uno'], segniCattivi: ['Segni cattivi ogni stagione'], segniNoti: ['Segni cattivi già noti all’inizio'],
-    cambioSegni: ['Primo freddo, dal sabato numero', 'Un segno buono diventa cattivo. 0 vuol dire mai'], lezione: ['Segni spiegati a ogni controllo'],
+    cambioSegni: ['Primo freddo, dal sabato numero', 'Un segno buono diventa cattivo, e il gioco indica due sospetti. 0 vuol dire mai'], lezione: ['Segni spiegati a ogni controllo'],
   },
   'Mangiare e imparare': {
     cattiviOspedale: ['Funghi cattivi a cena per finire in ospedale', 'Con meno è solo mal di pancia. Con il risotto ne basta uno'], repPancia: ['Reputazione persa col mal di pancia'], repOspedale: ['Reputazione persa in ospedale'],
@@ -57,7 +57,7 @@ const PARAM = {
     rischioTappa: ['Rischio in più a ogni tappa', 'La prima è sempre sicura'], tappeMassime: ['Tappe al massimo'], sorpresa: ['Sorpresa, a ogni tappa'],
   },
   'Cartina e indizi': {
-    eventiSabato: ['Eventi ogni sabato', 'Al massimo uno per valle'], vociSabato: ['Voci ogni sabato'], gradiIdeali: ['Temperatura ideale, °C'], erroreOcchio: ['Errore di peso a occhio', 'Massimo, in più o in meno'], luceDalle: ['Ora in cui fa chiaro', '6,5 vuol dire 6:30'], resaBuio: ['Raccolto al buio senza lampada'],
+    eventiSabato: ['Eventi ogni sabato', 'Al massimo uno per valle'], vociSabato: ['Voci ogni sabato'], opzioniDomenica: ['Proposte ogni domenica', 'Al massimo. Controllo e grotto ci sono sempre'], gradiIdeali: ['Temperatura ideale, °C'], erroreOcchio: ['Errore di peso a occhio', 'Massimo, in più o in meno'], luceDalle: ['Ora in cui fa chiaro', '6,5 vuol dire 6:30'], resaBuio: ['Raccolto al buio senza lampada'],
     settimanaPiovosa: ['Settimana di pioggia vera'], favonio: ['Sabato di favonio'],
   },
   'Soldi e punti': {

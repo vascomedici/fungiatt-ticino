@@ -31,6 +31,7 @@ export const PARAMETRI = {
   "favonio": 0.25,
   "eventiSabato": 4,
   "vociSabato": 3,
+  "opzioniDomenica": 4,
   "budget": 100,
   "postiZaino": 3,
   "prezzoKg": 130,
@@ -3539,7 +3540,7 @@ export const INTOSSICAZIONI = {
 
 export const CAMBIO = {
   "titolo": "Primo freddo",
-  "testo": "Con il primo freddo il bosco cambia umore: un segno che era buono è diventato cattivo. Nessuno sa quale. Quelli cattivi restano cattivi, gli altri sono tutti da riscoprire."
+  "testo": "Con il primo freddo il bosco cambia umore: uno di questi due segni, che erano buoni, è diventato cattivo. Nessuno sa quale. Tutti gli altri restano come li conosci."
 };
 
 export const MEMORIA = {
@@ -5407,7 +5408,7 @@ export const AIUTI = {
   },
   "taccuino": {
     "titolo": "Segni buoni e cattivi",
-    "testo": "Basta un segno cattivo per rovinare un fungo. Quest’anno i segni cattivi sono {segniCattivi}, e cambiano a ogni stagione. Dal sabato numero {cambioSegni}, col primo freddo, se ne aggiunge uno e quelli buoni sono da riscoprire. Senza taccuino nello zaino li ripassi solo la domenica sera."
+    "testo": "Basta un segno cattivo per rovinare un fungo. Quest’anno i segni cattivi sono {segniCattivi}, e cambiano a ogni stagione. Dal sabato numero {cambioSegni}, col primo freddo, se ne aggiunge uno: i sospetti sono due, e scoperto uno sai anche l’altro. Senza taccuino nello zaino li ripassi solo la domenica sera."
   },
   "commissione": {
     "titolo": "Come funziona la commissione",
@@ -5427,7 +5428,7 @@ export const AIUTI = {
   },
   "domenica": {
     "titolo": "Funghi cattivi e domenica",
-    "testo": "I funghi cattivi vengono sempre fuori. Al controllo te li tolgono e basta. A cena uno è mal di pancia, e da {cattiviOspedale} in su è ospedale: salti il sabato dopo. Col risotto ne basta uno. Quello che fai oggi può cambiare anche sabato prossimo."
+    "testo": "Ogni domenica hai al massimo {opzioniDomenica} proposte, e cambiano. Il grotto è sempre aperto, e il controllo pure, se hai funghi. I funghi cattivi vengono sempre fuori. Al controllo te li tolgono e basta. A cena uno è mal di pancia, e da {cattiviOspedale} in su è ospedale: salti il sabato dopo. Col risotto ne basta uno. Quello che fai oggi può cambiare anche sabato prossimo."
   },
   "radura": {
     "titolo": "Che cosa si fa qui",
