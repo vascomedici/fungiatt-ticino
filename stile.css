@@ -129,8 +129,9 @@ svg { display: block; }
 
 .bollettino .dal-vivo { margin: 12px 0; }
 
-/* Chi va a funghi: tre manifesti affiancati, sul telefono si sfogliano di lato */
-.chi-va { max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 32px) 48px; }
+/* Chi va a funghi: tre manifesti affiancati, sul telefono si sfogliano di lato.
+   Stanno nello schermo, pulsanti compresi: il disegno prende l'altezza che avanza, uguale per tutti e tre. */
+.chi-va { display: flex; flex-direction: column; min-height: min(100vh, 860px); min-height: min(100svh, 860px); max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 32px); }
 .chi-va header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
 .chi-va h2 { font-size: clamp(34px, 6vw, 58px); letter-spacing: -.01em; }
 .sesso { display: flex; margin: 0; padding: 0; border: 0; min-width: 0; }
@@ -141,23 +142,62 @@ svg { display: block; }
 .sesso label:last-of-type span { border-radius: 0 4px 4px 0; }
 .sesso input:checked + span { background: var(--inchiostro); color: #fff6e6; }
 .sesso input:focus-visible + span { outline: 3px solid var(--rosso); outline-offset: 2px; }
-.manifesti { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; list-style: none; margin: 24px 0 0; padding: 2px; }
-.manifesto { display: flex; flex-direction: column; border: 8px solid #fff6e6; outline: 2px solid var(--inchiostro); background: #fff6e6; }
-.manifesto .quadro { aspect-ratio: 4 / 3; overflow: hidden; background: var(--sky); }
-.manifesto .fascia { flex: 1; display: flex; flex-direction: column; padding: 18px 12px 10px; }
+.manifesti { flex: 1; display: grid; grid-template: minmax(112px, 1fr) auto / repeat(3, 1fr); gap: 0 24px; list-style: none; margin: 24px 0 0; padding: 2px; }
+.manifesto { display: grid; grid-row: span 2; grid-template-rows: minmax(112px, 1fr) auto; grid-template-rows: subgrid; border: 8px solid #fff6e6; outline: 2px solid var(--inchiostro); background: #fff6e6; }
+.manifesto .quadro { position: relative; container-type: size; overflow: hidden; background: var(--sky); }
+/* persona e macchina intere a qualsiasi altezza: sopra avanza cielo, ai lati il paesaggio continua */
+.manifesto .scena { position: absolute; left: 50%; bottom: 0; width: 142%; width: min(142cqw, 290cqh); height: auto; aspect-ratio: 680 / 360; transform: translateX(-50%); overflow: visible; }
+.manifesto .fascia { display: flex; flex-direction: column; padding: 18px 12px 10px; }
 .manifesto h3 { font-size: clamp(26px, 2.6vw, 32px); letter-spacing: -.01em; }
 .manifesto .fascia > p { margin-top: 8px; }
-.manifesto .effetti { gap: 6px; margin: 14px 0 0; }
+.manifesto .effetti { gap: 6px; margin: 14px 0; }
 .manifesto .effetti li { padding: 4px 9px; font-size: 14px; }
-.manifesto .fascia > .nota { min-height: 1.5em; margin: 12px 0; }
+.manifesto .fascia > .nota { margin: 0 0 12px; }
+.manifesto .nota:empty { display: none; }
 .manifesto .bottone { margin-top: auto; }
 @media (max-width: 760px) {
-  .chi-va { padding: 16px 16px 20px; }
-  .manifesti { display: flex; gap: 14px; margin: 14px -16px 0; padding: 2px 16px 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .manifesto { flex: 0 0 min(82vw, 340px); scroll-snap-align: center; }
+  .chi-va { padding: 14px 16px 6px; }
+  .manifesti { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(82vw, 340px); gap: 0 14px; margin: 14px -16px 0; padding: 2px 16px 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .manifesto { scroll-snap-align: center; }
   .manifesto .fascia { padding: 14px 8px 8px; }
-  .manifesto .effetti { margin-top: 10px; }
-  .manifesto .fascia > .nota { margin: 8px 0; }
+  .manifesto .effetti { margin: 10px 0; }
+  .manifesto .fascia > .nota { margin-bottom: 8px; }
+}
+/* Telefono basso: testo più raccolto, e se non basta titolo e scelta su una riga */
+@media (max-width: 480px) and (max-height: 700px) {
+  .chi-va { padding-top: 10px; }
+  .chi-va header { row-gap: 8px; }
+  .manifesti { margin-top: 10px; }
+  .manifesto .fascia { padding: 10px 6px 4px; }
+  .manifesto .fascia > p { margin-top: 4px; font-size: 16px; line-height: 1.4; }
+  .manifesto .effetti { gap: 5px; margin: 8px 0; }
+  .manifesto .effetti li { padding-block: 3px; }
+}
+@media (max-width: 480px) and (max-height: 600px) {
+  .chi-va header { flex-wrap: nowrap; align-items: center; gap: 8px; }
+  .chi-va h2 { font-size: 6.2vw; white-space: nowrap; }
+  .sesso span { min-height: 44px; padding: 14px 2.1vw 0; font-size: min(15px, 3.9vw); }
+}
+/* Finestra larga e bassa */
+@media (min-width: 761px) and (max-height: 660px) {
+  .chi-va { padding-block: 10px; }
+  .manifesti { margin-top: 10px; }
+}
+/* Telefono coricato: disegno a sinistra, testo a destra */
+@media (max-height: 500px) and (orientation: landscape) {
+  .chi-va { padding: 4px 16px 0; }
+  .chi-va header { align-items: center; }
+  .chi-va h2 { font-size: 27px; }
+  .sesso span { min-height: 44px; padding: 13px 14px 0; font-size: 16px; }
+  .manifesti { grid-template: 1fr / none; grid-auto-flow: column; grid-auto-columns: min(84vw, 640px); gap: 0 14px; margin: 4px -16px 0; padding: 2px 16px 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .manifesto { grid-row: auto; grid-template: 1fr / 40% 1fr; border-width: 6px; scroll-snap-align: center; }
+  .manifesto .fascia { padding: 4px 4px 2px 14px; }
+  .manifesto h3 { font-size: 24px; }
+  .manifesto .fascia > p { margin-top: 2px; font-size: 16px; line-height: 1.35; }
+  .manifesto .effetti { gap: 5px; margin: 6px 0; }
+  .manifesto .effetti li { padding-block: 2px; }
+  .manifesto .fascia > .nota { margin-bottom: 4px; line-height: 1.2; }
+  .manifesto .bottone { min-height: 44px; padding-block: 8px; }
 }
 
 /* Zaino e bottega */
