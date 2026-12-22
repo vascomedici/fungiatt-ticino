@@ -204,6 +204,53 @@ button:disabled { cursor: not-allowed; color: var(--tenue); border-color: var(--
 .diario td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .nota { font-size: 13px !important; color: var(--tenue); }
 
+/* Funghi da riconoscere: stanno in piedi sul disegno e si toccano */
+.affiche .quadro { position: relative; }
+.affiche.tappa .quadro:has(.prato) { max-height: none; height: clamp(230px, 33vh, 330px); aspect-ratio: auto; }
+.prato { position: absolute; inset: auto 0 0; display: flex; justify-content: center; align-items: flex-end; gap: clamp(2px, 1.5vw, 18px); padding: 0 6px 6px; }
+.prato button { position: relative; flex: 0 1 138px; min-width: 0; display: grid; justify-items: center; padding: 0; border: 0; background: none; }
+.prato .fungo { width: calc(100% * var(--g)); max-height: 190px; transition: opacity .2s, transform .2s; transform-origin: 50% 100%; filter: drop-shadow(0 0 3px #fff6e6) drop-shadow(0 0 1px #fff6e6); }
+.prato span { width: 100%; min-height: 36px; display: grid; place-content: center; margin-top: 2px; padding: 3px 4px; border-radius: 3px; background: #fff6e6; font-weight: 600; font-size: 13px; line-height: 1.15; }
+.prato button[aria-pressed=false] .fungo { opacity: .4; transform: scale(.8); }
+.prato button[aria-pressed=false] span { background: #e8d8b5; color: var(--tenue); text-decoration: line-through; }
+.prato button:hover .fungo { transform: translateY(-4px); }
+.prato button[aria-pressed=false]:hover .fungo { transform: scale(.85); }
+.prato em { margin-bottom: 3px; padding: 2px 7px; border-radius: 3px; font: 600 13px/1.3 var(--testo); background: #d5e4c3; color: #234a1d; }
+.prato em.male { background: #f3cfc4; color: #7a1f17; }
+.prato em.forse { background: #fff6e6; color: var(--inchiostro); border-bottom: 3px solid #7fa35a; border-radius: 3px 3px 0 0; }
+.prato em.forse.male { border-color: var(--rosso); }
+.istruzione { font-weight: 600; }
+.taccuino { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 12px 0 0; padding: 0; }
+.taccuino li { position: relative; width: 74px; padding: 4px 2px 5px; border-radius: 4px; background: #efe2c4; text-align: center; font-size: 13px; line-height: 1.15; }
+.taccuino .fungo { width: 38px; margin: 0 auto 2px; }
+.taccuino b { position: absolute; top: 3px; right: 4px; width: 19px; height: 19px; border-radius: 50%; background: #fff6e6; font: 700 13px/19px var(--testo); }
+.taccuino .cattivo { background: #f3cfc4; } .taccuino .cattivo b { background: var(--rosso); color: #fff; }
+.taccuino .buono { background: #d5e4c3; } .taccuino .buono b { background: var(--verde); color: #fff; }
+.taccuino i, .solo-voce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.affiche .taccuino li { width: auto; flex: 1 1 56px; max-width: 78px; }
+.tappa .taccuino span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tappa .taccuino .fungo { width: 42px; margin-bottom: 0; }
+.tavolo { display: flex; flex-wrap: wrap; gap: 4px 8px; list-style: none; margin: 14px 0 0; padding: 10px 12px; border-radius: 4px; background: #c98f52; }
+.tavolo .fungo { width: 52px; }
+
+/* Commissione, personaggi, domenica */
+.domenica .azioni button:not(.bottone) { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 2px 12px; }
+.domenica .azioni button small { grid-column: 1 / -1; }
+.incarico h3, .appunti h3 { font-size: 24px; margin-bottom: 6px; }
+.avanza { height: 12px; margin: 8px 0 4px; border-radius: 3px; background: #e8d8b5; overflow: hidden; }
+.avanza i { display: block; height: 100%; width: var(--fatto); background: var(--verde); }
+.incarico .bene, .incarico .male { padding: 8px 10px; border-radius: 4px; background: #d5e4c3; }
+.incarico .male { background: #f3cfc4; }
+.nota { font-size: 14px; color: var(--tenue); }
+.legami { list-style: none; margin: 14px 0 0; padding: 0; font-size: 15px; }
+.legami li + li { margin-top: 8px; }
+.legami > li > .effetti { margin-top: 4px; }
+.legami .effetti li { margin: 0; padding: 3px 8px; font-size: 14px; }
+.affiche .evento { grid-template-columns: 1fr; margin: 16px 0 0; }
+.affiche.domenica .quadro { max-height: 28vh; }
+@media (min-width: 700px) { .domenica:not(.una-colonna) .azioni { grid-template-columns: 1fr 1fr; } }
+.azioni button:not(.bottone) small b { color: var(--inchiostro); font-weight: 600; }
+
 @media (max-width: 900px) {
   /* cartina, voci e subito il bollettino: zaino e classifica possono aspettare */
   .tavola { grid-template: none / minmax(0, 1fr); gap: 16px; }
@@ -211,6 +258,8 @@ button:disabled { cursor: not-allowed; color: var(--tenue); border-color: var(--
   .sotto { display: contents; }
   .bollettino { order: 1; }
   .zaino { order: 2; }
+  .incarico { order: 1; }
+  .appunti { order: 2; }
   .grotto { order: 3; }
 }
 @media (max-width: 620px) {
@@ -227,6 +276,8 @@ button:disabled { cursor: not-allowed; color: var(--tenue); border-color: var(--
   .affiche { margin: 12px 10px 28px; border-width: 5px; }
   .affiche .quadro { aspect-ratio: 680 / 400; }
   .azioni .bottone { justify-self: stretch; }
+  .prato { padding: 0 4px 4px; }
+  .prato span { padding: 3px 1px; font-size: clamp(10px, 3vw, 13px); letter-spacing: -.01em; }
   .banco { padding: 8px 12px; gap: 8px 12px; }
   .banco h3, .banco .posti span { display: none; }
   .banco .posti { flex: 1; }

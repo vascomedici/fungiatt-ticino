@@ -1,4 +1,4 @@
-import { PARAMETRI as P, VALLI, PAESI, GADGET, IMPREVISTI, EVENTI, FONTI, LUOGHI, GUAI, SORPRESE, RITROVI, INFRAZIONI, LUNE, TITOLI } from './dati.js';
+import { PARAMETRI as P, VALLI, PAESI, GADGET, SPECIE, SEGNI, IMPREVISTI, PERSONAGGI, EVENTI, FONTI, LUOGHI, GUAI, SORPRESE, RITROVI, INFRAZIONI, COMMISSIONI, DOMENICA, OCCASIONI, LUNE, TITOLI } from './dati.js';
 
 export const SABATI = 8;
 export const PARTENZE = { notte: 4.5, alba: 6.25, giorno: 8.5 };
@@ -6,7 +6,7 @@ const decimo = x => Math.round(x * 10) / 10;
 const traZeroEUno = x => Math.min(1, Math.max(0, x));
 
 const cento = x => Math.round(x * 100), piuMeno = x => (x < 0 ? '−' : '+') + Math.abs(cento(x)) + '%';
-// Cosa può fare un gadget. 'per' moltiplica, 'piu' si somma alla probabilità, 'prob' è una probabilità, 'si' è acceso o spento.
+// Cosa può fare un gadget, un personaggio o la domenica appena passata. 'per' moltiplica, 'piu' si somma alla probabilità, 'prob' è una probabilità, 'si' è acceso o spento.
 // dice: [è un vantaggio, testo per il giocatore]
 export const EFFETTI = {
   resa: { nome: 'Raccolto, moltiplicatore', tipo: 'per', dice: v => [v > 1, `Raccolto ${piuMeno(v - 1)}`] },
@@ -16,15 +16,18 @@ export const EFFETTI = {
   fiuto: { nome: 'Indica il sentiero più ricco', tipo: 'si', dice: () => [true, 'Fiuta il sentiero più ricco'] },
   nascondi: { nome: 'Nascondere i funghi, punti in più', tipo: 'piu', dice: v => [v > 0, `Nascondere i funghi ${piuMeno(v)}`] },
   chiacchiera: { nome: 'Attaccare bottone, punti in più', tipo: 'piu', dice: v => [v > 0, `Attaccare bottone ${piuMeno(v)}`] },
-  identifica: { nome: 'Dubbi risolti nel bosco', tipo: 'prob', dice: v => [true, `Risolve ${cento(v)} dubbi su 100`] },
-  riconosce: { nome: 'Verdetti giusti sui dubbi', tipo: 'prob', dice: v => [v > 0.5, `Ci azzecca ${cento(v)} volte su 100`] },
+  identifica: { nome: 'Funghi riconosciuti senza errori', tipo: 'prob', dice: v => [true, `Riconosce ${cento(v)} funghi su 100`] },
+  riconosce: { nome: 'Pareri giusti sui funghi', tipo: 'prob', dice: v => [v > 0.5, `Ci azzecca ${cento(v)} volte su 100`] },
   pesa: { nome: 'Peso esatto', tipo: 'si', dice: () => [true, 'Peso esatto della gerla'] },
   luce: { nome: 'Vedi anche al buio', tipo: 'si', dice: () => [true, 'Al buio raccogli come di giorno'] },
   umidita: { nome: 'Umidità del bosco', tipo: 'si', dice: () => [true, 'Vedi l’umidità di ogni bosco'] },
 };
+// Chi ti è amico ti aiuta, chi ce l'ha con te si fa sentire
+export const tono = (p, chi) => p.storie[chi].legame > 0 ? 'amico' : 'nemico';
 export const conEffetto = (p, chiave) => p.zaino.find(id => GADGET[id].effetti[chiave] !== undefined);
 export function effetto(p, chiave) {
-  const valori = p.zaino.map(id => GADGET[id].effetti[chiave]).filter(v => v !== undefined);
+  const fonti = [...p.zaino.map(id => GADGET[id].effetti), ...Object.keys(p.storie).filter(chi => p.storie[chi].legame).map(chi => PERSONAGGI[chi][tono(p, chi)].effetti ?? {}), p.oggi];
+  const valori = fonti.map(e => e[chiave]).filter(v => v !== undefined);
   return {
     per: () => valori.reduce((a, b) => a * b, 1),
     piu: () => valori.reduce((a, b) => a + b, 0),
@@ -84,6 +87,13 @@ export function creaStagione(seme) {
     // le auto al posteggio raccontano la settimana scorsa
     s.auto = Object.fromEntries(valli.map(([id, v]) => [id, Math.round(v.folla * 9 + abbondanza(stagione, Math.max(0, t - 1), id).kg / P.kgMassimi * 9 + tra(-2, 2)) | 0]));
   });
+  // Quali segni sono cattivi quest'anno, e quale lo diventa col primo freddo
+  const segni = Object.keys(SEGNI);
+  stagione.segni = { cattivi: Array.from({ length: P.segniCattivi }, () => estrai(segni)), nuovo: estrai(segni) };
+  const incarichi = [...COMMISSIONI];
+  stagione.commissioni = Array.from({ length: Math.min(3, incarichi.length) }, () => estrai(incarichi).id);
+  let occasioni = [];
+  sabati.forEach(s => { if (!occasioni.length) occasioni = [...OCCASIONI]; s.occasione = estrai(occasioni).id; });
   return stagione;
 }
 
@@ -100,11 +110,47 @@ export const classifica = (stagione, turno, battuto) =>
   Object.keys(VALLI).sort((a, b) => abbondanza(stagione, turno, b, battuto).kg - abbondanza(stagione, turno, a, battuto).kg);
 
 // chi: i rivali giocano la stessa stagione, ma con la loro fortuna
-export const nuovaPartita = (seme, chi = '') => ({
-  seme, stagione: creaStagione(seme), caso: creaCaso(seme + '/partita' + chi),
-  turno: 0, kg: 0, franchi: P.budget, rep: 0, micologia: 0, gadget: [], zaino: [],
-  battuto: {}, dritte: [], visti: [], convalescenza: false, verbali: 0, diario: [], uscita: null,
-});
+// storie: a che punto sei con ogni personaggio. oggi: gli effetti della domenica prima. taccuino: i segni che conosci.
+export function nuovaPartita(seme, chi = '') {
+  const stagione = creaStagione(seme);
+  return {
+    seme, stagione, caso: creaCaso(seme + '/partita' + chi),
+    turno: 0, kg: 0, franchi: P.budget, rep: 0, gadget: [], zaino: [], storie: {}, oggi: {},
+    taccuino: Object.fromEntries(stagione.segni.cattivi.slice(0, P.segniNoti).map(s => [s, 'cattivo'])), commissione: null,
+    battuto: {}, dritte: [], visti: [], convalescenza: false, verbali: 0, diario: [], uscita: null,
+  };
+}
+
+// ---- Commissione ----
+// Cosa può chiedere una commissione: come si conta e in che unità
+const inDiario = (p, f) => p.diario.reduce((s, d) => s + f(d), 0), diversi = lista => new Set(lista).size;
+export const TRAGUARDI = {
+  kg: { nome: 'Chili in totale', unita: 'kg', conta: p => decimo(inDiario(p, d => d.kg)) },
+  gerla: { nome: 'Chili in un solo sabato', unita: 'kg', conta: p => Math.max(0, ...p.diario.map(d => d.kg)) },
+  specie: { nome: 'Funghi di una specie', unita: 'pezzi', conta: (p, c) => inDiario(p, d => d.specie?.[c.quale] ?? 0) },
+  valli: { nome: 'Valli diverse', unita: 'valli', conta: p => diversi(p.diario.filter(d => d.valle).map(d => d.valle)) },
+  luoghi: { nome: 'Posti diversi nel bosco', unita: 'posti', conta: p => diversi(p.diario.flatMap(d => d.luoghi ?? [])) },
+  segni: { nome: 'Segni cattivi scoperti', unita: 'segni', conta: p => Object.values(p.taccuino).filter(x => x === 'cattivo').length },
+  puliti: { nome: 'Sabati senza verbali, incidenti e ospedali', unita: 'sabati', conta: p => p.diario.filter(d => !d.salta && !d.sequestro && !d.incidente).length },
+  franchi: { nome: 'Franchi da parte', unita: 'franchi', conta: p => Math.max(0, p.franchi) },
+  rep: { nome: 'Reputazione', unita: 'punti', conta: p => Math.max(0, p.rep) },
+};
+export const accetta = (p, id) => { p.commissione = { ...COMMISSIONI.find(c => c.id === id), esito: null }; };
+export const avanzamento = p => TRAGUARDI[p.commissione.tipo].conta(p, p.commissione);
+// Si controlla a fine settimana: compiuta, mancata o ancora aperta
+function verificaCommissione(p) {
+  const c = p.commissione;
+  if (!c || c.esito) return null;
+  if (avanzamento(p) >= c.quanto) {
+    c.esito = 'compiuta';
+    p.rep += c.premio.rep ?? 0;
+    p.franchi += c.premio.franchi ?? 0;
+  } else if (p.diario.length >= (c.entro ?? SABATI)) {
+    c.esito = 'mancata';
+    p.rep -= P.repMancata;
+  }
+  return c.esito;
+}
 
 // ---- Bottega e zaino ----
 export function compra(p, id) {
@@ -128,7 +174,7 @@ export const EFFETTI_EVENTO = {
   ritardo: { nome: 'Ore di ritardo', neutro: 0, dice: v => [false, v < 1 ? 'Mezz’ora di ritardo' : `${v === 1 ? 'Un’ora' : v + ' ore'} di ritardo`] },
   rep: { nome: 'Reputazione', neutro: 0, dice: v => [v > 0, `${v > 0 ? '+' : '−'}${Math.abs(v)} reputazione`] },
   franchi: { nome: 'Franchi', neutro: 0, dice: v => [v > 0, `${v > 0 ? '+' : '−'}${Math.abs(v)} franchi`] },
-  esperti: { nome: 'Esperti sul posto', neutro: false, dice: () => [true, 'Dubbi risolti sul posto'] },
+  esperti: { nome: 'Esperti sul posto', neutro: false, dice: () => [true, 'Funghi riconosciuti sul posto'] },
 };
 export const eventoIn = (p, valle) => EVENTI.find(e => e.id === p.stagione.sabati[p.turno].eventi[valle]);
 const daEvento = (e, chiave) => e?.effetti[chiave] ?? EFFETTI_EVENTO[chiave].neutro;
@@ -144,7 +190,7 @@ export function parti(p, { valle, ora, patentino = false }) {
     valle, ora, paese, patentino, buio, evento, arrivo: alle,
     bosco: abbondanza(p.stagione, p.turno, valle, p.battuto),
     concorrenza: folla * Math.min(0.9, Math.max(0.1, (alle - 5) / 6)),
-    resa: effetto(p, 'resa') * daEvento(evento, 'resa') * (buio ? P.resaBuio : 1), kg: 0, dubbi: null, sequestro: false,
+    resa: effetto(p, 'resa') * daEvento(evento, 'resa') * (buio ? P.resaBuio : 1), kg: 0, prato: [], gerla: [], sequestro: false,
     pesato: effetto(p, 'pesa'), occhio: 1 + (p.caso() * 2 - 1) * P.erroreOcchio,
     tappe: 0, luoghi: [], proposte: null, finito: false, incidente: false,
   };
@@ -163,12 +209,22 @@ export function parti(p, { valle, ora, patentino = false }) {
 export const adatto = ({ quando: q }, { paese, arrivo, mese }) =>
   (!q.paesi || q.paesi.includes(paese)) && (!q.mesi || q.mesi.includes(mese)) && arrivo >= (q.dalle ?? 0) && arrivo < (q.prima ?? 24);
 
+// Le storie vanno avanti una puntata alla volta, e cambiano se il personaggio ti è amico oppure no
+const inStoria = (p, { storia, puntata, tono: serve }) => {
+  if (!storia) return true;
+  const s = p.storie[storia];
+  return puntata === (s?.puntata ?? 0) + 1 && (!s || s.turno < p.turno) && (!serve || serve === tono(p, storia));
+};
 export function pescaImprevisto(p) {
   const { paese, arrivo } = p.uscita, mese = p.stagione.sabati[p.turno].data.getMonth() + 1;
-  const possibili = IMPREVISTI.filter(i => adatto(i, { paese, arrivo, mese }));
+  const possibili = IMPREVISTI.filter(i => adatto(i, { paese, arrivo, mese }) && inStoria(p, i));
   const nuovi = possibili.filter(i => !p.visti.includes(i.id));
   const adatti = nuovi.length ? nuovi : possibili; // finiti quelli nuovi, si ripetono
-  return adatti.find(i => i.subito) ?? pesca(p, adatti);
+  const subito = adatti.find(i => i.subito), seguiti = adatti.filter(i => i.puntata > 1), inizi = adatti.filter(i => i.puntata === 1), altri = adatti.filter(i => !(i.puntata > 1));
+  if (subito) return subito;
+  // il primo sabato comincia sempre una storia, così c'è il tempo di finirla
+  if (!p.turno && inizi.length) return pesca(p, inizi);
+  return pesca(p, seguiti.length && (!altri.length || p.caso() < P.seguito) ? seguiti : altri);
 }
 // Ogni imprevisto ha il suo momento: per strada, nel bosco (dopo la prima o la seconda tappa) o al ritorno
 export const MOMENTI = { strada: 'Per strada', bosco: 'Nel bosco', ritorno: 'Al ritorno' };
@@ -176,12 +232,14 @@ export function imprevistoOra(p, momento) {
   const u = p.uscita, i = u.imprevisto;
   if (i?.momento !== momento || (momento === 'bosco' && u.tappe < u.dopoTappa) || (momento === 'ritorno' && !u.kg)) return null;
   u.imprevisto = null;
+  u.storia = i.storia;
+  if (i.storia) p.storie[i.storia] = { legame: p.storie[i.storia]?.legame ?? 0, puntata: i.puntata, turno: p.turno };
   p.visti.push(i.id);
   return i;
 }
 
 // Quanto vale un esito, in punti. Un raccolto medio vale circa 2 kg. resa: il bosco che resta. gerla: i funghi già presi.
-export const valore = e => ((e.resa ?? 1) - 1 + (e.gerla ?? 1) - 1) * 2 * P.puntiKg + (e.rep ?? 0) * P.puntiRep + (e.franchi ?? 0) + (e.dritta ? 60 : 0);
+export const valore = e => ((e.resa ?? 1) - 1 + (e.gerla ?? 1) - 1) * 2 * P.puntiKg + (e.rep ?? 0) * P.puntiRep + (e.franchi ?? 0) + (e.dritta ? 60 : 0) + (e.segno ? 60 : 0) + (e.legame ?? 0) * 40;
 
 // Probabilità reali degli esiti. La fortuna aumenta il peso del migliore.
 export function probabilita({ esiti }, fortuna = 1) {
@@ -200,8 +258,10 @@ export function scegli(p, scelta) {
   p.rep += esito.rep ?? 0;
   p.franchi += esito.franchi ?? 0;
   p.uscita.resa *= esito.resa ?? 1;
-  p.uscita.kg = decimo(p.uscita.kg * (esito.gerla ?? 1));
-  if (esito.dritta) p.dritte = classifica(p.stagione, Math.min(p.turno + 1, SABATI - 1), p.battuto).slice(0, 1);
+  if (esito.gerla !== undefined) alleggerisci(p.uscita, p.uscita.kg * esito.gerla);
+  if (esito.legame && p.uscita.storia) p.storie[p.uscita.storia].legame += esito.legame;
+  p.uscita.scoperto = esito.segno ? insegna(p) : null;
+  if (esito.dritta) dritta(p, 1);
   return esito;
 }
 
@@ -213,7 +273,9 @@ export const CONDIZIONI = {
   freddo: { nome: 'freddo', vale: b => b.gradi < 12 },
   caldo: { nome: 'caldo', vale: b => b.gradi > 16 },
 };
-export const affine = (p, id) => !!CONDIZIONI[LUOGHI[id].ama]?.vale(p.uscita.bosco);
+// true: è il suo momento. false: è il momento sbagliato. null: il posto va bene sempre.
+export const affine = (p, id) => LUOGHI[id].ama ? CONDIZIONI[LUOGHI[id].ama].vale(p.uscita.bosco) : null;
+const adattezza = (p, id) => ({ true: P.affinita, false: P.fuoriPosto })[affine(p, id)] ?? 1;
 
 export function proposte(p) {
   const u = p.uscita;
@@ -224,7 +286,7 @@ export function proposte(p) {
   return u.proposte;
 }
 export const rischioTappa = (p, id) => p.uscita.tappe ? traZeroEUno((P.rischioTappa * p.uscita.tappe + LUOGHI[id].rischio) * effetto(p, 'rischio') * daEvento(p.uscita.evento, 'rischio')) : 0;
-export const raccoltoAtteso = (p, id) => p.uscita.resto * P.quotaTappa * LUOGHI[id].resa * (affine(p, id) ? P.affinita : 1) * p.uscita.resa;
+export const raccoltoAtteso = (p, id) => p.uscita.resto * P.quotaTappa * LUOGHI[id].resa * adattezza(p, id) * p.uscita.resa;
 export const salvato = (p, guaio) => !!guaio.salva && p.zaino.includes(guaio.salva);
 // Quanto conviene la prossima tappa, in kg: quello che trovi meno quello che rischi di perdere
 export function guadagnoAtteso(p, id) {
@@ -233,7 +295,6 @@ export function guadagnoAtteso(p, id) {
 }
 export const fiutato = p => effetto(p, 'fiuto') ? proposte(p).reduce((a, b) => raccoltoAtteso(p, b) > raccoltoAtteso(p, a) ? b : a) : null;
 
-export const rischioDubbi = p => traZeroEUno(P.dubbi - P.micologia * p.micologia * P.dubbi);
 // A occhio: mezzo chilo in più o in meno cambia tutto davanti al controllore
 export const stima = u => u.pesato ? u.kg : Math.round(u.kg * u.occhio * 2) / 2;
 
@@ -242,12 +303,13 @@ export function avanza(p, id) {
   u.tappe++;
   u.luoghi.push(id);
   u.proposte = null;
+  u.prato = [];
   if (sfortuna) {
     r.guaio = GUAI[Math.floor(p.caso() * GUAI.length)];
     r.salvo = salvato(p, r.guaio);
     if (!r.salvo) {
       r.perso = decimo(u.kg * r.guaio.perdi);
-      u.kg = decimo(u.kg - r.perso);
+      alleggerisci(u, u.kg - r.perso);
       u.finito = u.incidente = true;
       return r;
     }
@@ -255,8 +317,7 @@ export function avanza(p, id) {
   r.kg = decimo(atteso * (0.6 + 0.8 * p.caso()));
   r.testo = pesca(p, RITROVI[r.kg < 0.2 ? 'niente' : r.kg < 0.6 ? 'pochi' : r.kg < 1.2 ? 'bene' : 'tanti']);
   u.resto *= 1 - P.quotaTappa;
-  u.kg = decimo(u.kg + r.kg);
-  if (!u.dubbi && !u.identificati && p.caso() < rischioDubbi(p)) trovaDubbi(p, r);
+  r.funghi = u.prato = spuntano(p, id, r.kg);
   if (p.caso() < P.sorpresa * effetto(p, 'fortuna')) {
     r.sorpresa = pesca(p, SORPRESE);
     u.kg = decimo(u.kg + (r.sorpresa.kg ?? 0));
@@ -268,16 +329,55 @@ export function avanza(p, id) {
 }
 const pesca = (p, lista) => lista[Math.floor(p.caso() * lista.length)];
 
-function trovaDubbi(p, r) {
-  const u = p.uscita, dubbi = { kg: decimo(0.4 + p.caso()), tossico: p.caso() < P.tossici }, brava = effetto(p, 'riconosce');
-  if (daEvento(u.evento, 'esperti') || p.caso() < effetto(p, 'identifica')) {
-    // il libro non sbaglia: i buoni vanno nella gerla, gli altri restano nel bosco
-    u.identificati = r.identificati = dubbi;
-    if (!dubbi.tossico) u.kg = decimo(u.kg + dubbi.kg);
-    return;
-  }
-  if (brava) dubbi.verdetto = { tossico: p.caso() < brava ? dubbi.tossico : !dubbi.tossico, sicurezza: 90 + Math.floor(p.caso() * 10) };
-  u.dubbi = r.dubbi = dubbi;
+// ---- Funghi da riconoscere ----
+// Un fungo è cattivo se ha almeno un segno cattivo. Quali lo sono cambia a ogni stagione, e uno si aggiunge col primo freddo.
+export const primoFreddo = p => P.cambioSegni > 1 && p.turno + 1 >= P.cambioSegni;
+export const segniCattivi = p => primoFreddo(p) ? [...p.stagione.segni.cattivi, p.stagione.segni.nuovo] : p.stagione.segni.cattivi;
+const impara = (p, segno) => { p.taccuino[segno] = segniCattivi(p).includes(segno) ? 'cattivo' : 'buono'; };
+// Chi ne sa ti insegna un segno nuovo, meglio se cattivo
+export function insegna(p) {
+  const ignoti = Object.keys(SEGNI).filter(s => !p.taccuino[s]), cattivi = ignoti.filter(s => segniCattivi(p).includes(s)), segno = pesca(p, cattivi.length ? cattivi : ignoti) ?? null;
+  if (segno) impara(p, segno);
+  return segno;
+}
+// Da un fungo sicuramente buono impari che i suoi segni sono buoni; da uno cattivo solo se il colpevole può essere uno
+function deduci(p, { segni, cattivo }) {
+  const sospetti = segni.filter(s => p.taccuino[s] !== 'buono');
+  if (!cattivo) segni.forEach(s => impara(p, s)); else if (sospetti.length === 1) impara(p, sospetti[0]);
+}
+export const nonNoti = (p, fungo) => !fungo.segni.some(s => p.taccuino[s] === 'cattivo') && fungo.segni.some(s => !p.taccuino[s]);
+
+function spuntano(p, id, kg) {
+  if (kg < 0.2) return [];
+  const qui = Object.keys(SPECIE).filter(s => SPECIE[s].dove.includes(id)), cattivi = segniCattivi(p), ordine = Object.keys(SEGNI), buoni = ordine.filter(s => !cattivi.includes(s));
+  const esperti = daEvento(p.uscita.evento, 'esperti'), libro = effetto(p, 'identifica'), app = effetto(p, 'riconosce');
+  const funghi = Array.from({ length: Math.min(5, Math.max(2, Math.round(kg / 0.3))) }, () => {
+    const specie = pesca(p, qui), cattivo = p.caso() < P.tossici, segni = [pesca(p, cattivo ? cattivi : buoni)];
+    // il secondo segno sta in un altro punto del fungo, così nel disegno si vedono tutti e due
+    const altrove = buoni.filter(s => SEGNI[s].zona !== SEGNI[segni[0]].zona);
+    if (p.caso() < P.dueSegni && altrove.length) segni.push(pesca(p, altrove));
+    const f = { specie, cattivo, segni: ordine.filter(s => segni.includes(s)), peso: SPECIE[specie].peso * (0.75 + p.caso() / 2) };
+    if (esperti || p.caso() < libro) f.parere = { chi: esperti ? 'esperti' : 'libro', cattivo, certo: true };
+    else if (app) f.parere = { chi: 'app', cattivo: p.caso() < app ? cattivo : !cattivo, sicurezza: 90 + Math.floor(p.caso() * 10) };
+    return f;
+  });
+  const totale = funghi.reduce((s, f) => s + f.peso, 0);
+  funghi.forEach(f => { f.kg = kg * f.peso / totale; if (f.parere?.certo) deduci(p, f); });
+  return funghi;
+}
+// quali: posizioni dei funghi da mettere nella gerla. Gli altri restano lì.
+export function raccogli(p, quali) {
+  const u = p.uscita, presi = u.prato.filter((_, i) => quali.includes(i));
+  u.gerla.push(...presi);
+  u.kg = decimo(u.kg + presi.reduce((s, f) => s + f.kg, 0));
+  u.prato = [];
+  return presi;
+}
+// Quando la gerla si alleggerisce, cadono gli ultimi funghi messi dentro
+function alleggerisci(u, kg) {
+  const prima = u.kg;
+  u.kg = decimo(Math.max(0, kg));
+  if (u.kg < prima) u.gerla = u.gerla.slice(0, Math.round(u.gerla.length * u.kg / prima));
 }
 
 // Con il bilancino lo sai, senza lo sospetti
@@ -287,7 +387,7 @@ export function lasciaEccesso(p) {
   const { limite } = PAESI[p.uscita.paese];
   // senza bilancino ti fermi «più o meno» al limite: di solito sotto, a volte sopra
   const soglia = p.uscita.pesato ? limite : decimo(limite * (1 + (p.caso() * 1.6 - 1) * P.erroreOcchio));
-  p.uscita.kg = Math.min(p.uscita.kg, soglia);
+  alleggerisci(p.uscita, Math.min(p.uscita.kg, soglia));
 }
 
 // ---- Controlli ----
@@ -326,7 +426,7 @@ export function affrontaControllo(p, mossa) {
   p.franchi -= multa;
   p.rep += rep;
   u.sequestro = true;
-  if (mossa === 'nascondi' || colpe.some(c => INFRAZIONI[c].tutto)) { u.kg = 0; u.dubbi = null; } else u.kg = Math.min(u.kg, PAESI[u.paese].limite);
+  if (mossa === 'nascondi' || colpe.some(c => INFRAZIONI[c].tutto)) alleggerisci(u, 0); else alleggerisci(u, Math.min(u.kg, PAESI[u.paese].limite));
   return { esito: 'multa', franchi: -multa, rep, recidivo };
 }
 
@@ -335,34 +435,85 @@ export function portaACasa(p) {
 }
 
 // ---- Domenica ----
-// attivita: 'controllo' | 'risotto' | 'grotto' | 'vendi' | 'sopralluogo'. Se non li controlli e non li mangi, i dubbi finiscono nel compost.
-export function domenica(p, attivita) {
-  const { dubbi } = p.uscita ?? {}, prima = p.kg;
-  const tieni = () => { p.kg = decimo(p.kg + dubbi.kg); };
-  const fatto = { attivita, tossico: dubbi?.tossico, rep: 0, franchi: 0 };
-  if (attivita === 'controllo') { p.micologia++; if (!dubbi.tossico) tieni(); }
-  if (attivita === 'risotto') {
-    if (dubbi.tossico) { p.convalescenza = true; fatto.rep = -4; } else { tieni(); fatto.rep = 2; }
+// Quello che si può fare oggi. Le attività senza sabato dopo non servono l'ultima domenica.
+export function attivitaPossibili(p) {
+  const ultimo = p.turno === SABATI - 1, si = {
+    controllo: p.uscita.gerla.length > 0, risotto: p.kg >= P.kgRisotto, grotto: true, vendi: p.kg >= 1 && !ultimo,
+    sopralluogo: !ultimo, riposo: !ultimo, visita: Object.keys(p.storie).length > 0 && p.kg >= P.kgVisita,
+  };
+  return Object.keys(DOMENICA).filter(id => si[id]);
+}
+export const occasione = p => OCCASIONI.find(o => o.id === p.stagione.sabati[p.turno].occasione);
+const dritta = (p, quante) => { p.dritte = classifica(p.stagione, Math.min(p.turno + 1, SABATI - 1), p.battuto).slice(0, quante).sort(); };
+
+// I funghi cattivi si scoprono sempre: al controllo, oppure a cena. chi: il personaggio da visitare.
+export function domenica(p, attivita, chi) {
+  const u = p.uscita, prima = p.kg, cattivi = u.gerla.filter(f => f.cattivo), segni = [...new Set(u.gerla.flatMap(f => f.segni))];
+  const f = { attivita, cattivi: cattivi.length, rep: 0, franchi: 0, danno: 0, scoperti: [], malanno: null };
+  const scopri = segno => { if (segno && !p.taccuino[segno]) { impara(p, segno); f.scoperti.push(segno); } }, lezione = () => { const s = insegna(p); if (s) f.scoperti.push(s); };
+  const tolti = decimo(Math.min(u.kg, cattivi.reduce((s, x) => s + x.kg, 0)));
+  f.kgCattivi = tolti;
+  p.kg = decimo(p.kg - tolti);
+  if (attivita === 'controllo') {
+    // prima i segni cattivi che hai nella gerla, poi gli altri, poi quelli che non hai ancora incontrato
+    const cattivo = s => segniCattivi(p).includes(s), daSpiegare = segni.filter(s => !p.taccuino[s]).sort((a, b) => cattivo(b) - cattivo(a));
+    for (let i = 0; i < P.lezione; i++) if (daSpiegare[i]) scopri(daSpiegare[i]); else lezione();
+  } else if (cattivi.length) {
+    f.malanno = attivita === 'risotto' || cattivi.length >= P.cattiviOspedale ? 'ospedale' : 'pancia';
+    f.colpevole = cattivi[0].segni.find(s => segniCattivi(p).includes(s));
+    scopri(f.colpevole);
+    f.danno = f.malanno === 'ospedale' ? P.repOspedale : P.repPancia;
+    p.convalescenza = f.malanno === 'ospedale';
+  } else segni.forEach(scopri); // tutto digerito: erano buoni
+
+  p.oggi = { ...DOMENICA[attivita].domani };
+  if (attivita === 'risotto') { p.kg = decimo(Math.max(0, p.kg - P.kgRisotto)); if (!f.malanno) f.rep += P.repRisotto; }
+  if (attivita === 'grotto') { f.rep += P.repGrotto; f.franchi -= P.costoGrotto; }
+  if (attivita === 'vendi') { p.kg = decimo(Math.max(0, p.kg - 1)); f.franchi += P.prezzoKg; }
+  if (attivita === 'sopralluogo') { dritta(p, 2); f.dritta = true; }
+  if (attivita === 'visita') {
+    const v = PERSONAGGI[chi].visita;
+    p.kg = decimo(Math.max(0, p.kg - P.kgVisita));
+    p.storie[chi].legame += 2;
+    f.chi = chi;
+    f.rep += v.rep ?? 0;
+    f.franchi += v.franchi ?? 0;
+    if (v.segno) lezione();
+    if (v.dritta) { dritta(p, 1); f.dritta = true; }
   }
-  if (attivita === 'grotto') { fatto.rep = P.repGrotto; fatto.franchi = -P.costoGrotto; }
-  if (attivita === 'vendi' && p.kg >= 1) { p.kg = decimo(p.kg - 1); fatto.franchi = P.prezzoKg; }
-  if (attivita === 'sopralluogo') p.dritte = classifica(p.stagione, p.turno + 1, p.battuto).slice(0, 2).sort();
-  p.rep += fatto.rep;
-  p.franchi += fatto.franchi;
-  fatto.kg = decimo(p.kg - prima);
-  p.diario.push({ valle: p.uscita?.valle, kg: p.uscita?.kg ?? 0, sequestro: !!p.uscita?.sequestro, incidente: !!p.uscita?.incidente });
-  return fatto;
+  const o = occasione(p);
+  if (o?.attivita === attivita && !f.malanno) {
+    f.occasione = o;
+    f.rep += o.premio.rep ?? 0;
+    f.franchi += o.premio.franchi ?? 0;
+    for (let i = 0; i < (o.premio.segni ?? 0); i++) lezione();
+    for (const [k, v] of Object.entries(o.effetti ?? {})) p.oggi[k] = EFFETTI[k].tipo === 'per' ? v * (p.oggi[k] ?? 1) : v;
+  }
+  p.rep += f.rep - f.danno;
+  p.franchi += f.franchi;
+  f.kg = decimo(p.kg - prima + tolti);
+  const specie = {};
+  u.gerla.filter(x => !x.cattivo).forEach(x => { specie[x.specie] = (specie[x.specie] ?? 0) + 1; });
+  p.diario.push({ valle: u.valle, kg: decimo(u.kg - tolti), luoghi: u.luoghi, specie, sequestro: u.sequestro, incidente: u.incidente });
+  f.commissione = verificaCommissione(p);
+  return f;
 }
 
 // Restituisce false a stagione finita. Un'intossicazione brucia il sabato successivo.
 export function prossimoSabato(p) {
+  const prima = primoFreddo(p);
   p.uscita = null;
   p.turno++;
+  // col primo freddo i segni buoni sono da riscoprire
+  p.cambio = !prima && primoFreddo(p) && p.turno < SABATI;
+  if (p.cambio) p.taccuino = Object.fromEntries(Object.entries(p.taccuino).filter(([, x]) => x === 'cattivo'));
   return p.turno < SABATI;
 }
 export function saltaSabato(p) {
   p.convalescenza = false;
+  p.oggi = {};
   p.diario.push({ salta: true, kg: 0 });
+  verificaCommissione(p);
   return prossimoSabato(p);
 }
 

@@ -15,11 +15,9 @@ export const PARAMETRI = {
   "multaNascondi": 2,
   "multaChiacchiera": 1.5,
   "recidiva": 0.5,
-  "dubbi": 0.25,
-  "tossici": 0.4,
-  "micologia": 0.15,
+  "tossici": 0.3,
   "quotaTappa": 0.22,
-  "affinita": 1.5,
+  "affinita": 1.6,
   "rischioTappa": 0.06,
   "tappeMassime": 6,
   "sorpresa": 0.12,
@@ -34,20 +32,34 @@ export const PARAMETRI = {
   "vociSabato": 3,
   "budget": 150,
   "postiZaino": 3,
-  "prezzoKg": 80,
+  "prezzoKg": 130,
   "costoGrotto": 25,
-  "repGrotto": 4,
+  "repGrotto": 3,
   "costoPatentino": 5,
   "orePatentino": 2,
   "puntiKg": 100,
-  "puntiRep": 25
+  "puntiRep": 25,
+  "dueSegni": 0.5,
+  "segniCattivi": 4,
+  "segniNoti": 1,
+  "cambioSegni": 6,
+  "lezione": 3,
+  "cattiviOspedale": 3,
+  "repPancia": 2,
+  "repOspedale": 5,
+  "seguito": 0.8,
+  "fuoriPosto": 0.65,
+  "kgRisotto": 0.5,
+  "repRisotto": 6,
+  "kgVisita": 0.3,
+  "repMancata": 2
 };
 
 export const GADGET = {
   "libro": {
     "nome": "Libro sui funghi",
     "prezzo": 30,
-    "testo": "Edizione 1974, macchie di risotto a pagina 83. Metà dei dubbi te li toglie subito.",
+    "testo": "Edizione 1974, macchie di risotto a pagina 83. Conosce metà dei funghi, ma su quelli non sbaglia.",
     "effetti": {
       "identifica": 0.5
     }
@@ -55,9 +67,9 @@ export const GADGET = {
   "app": {
     "nome": "Porcin-AI",
     "prezzo": 20,
-    "testo": "Riconosce i funghi dal natel. È sempre sicurissima. Non sempre ha ragione.",
+    "testo": "Dà un parere su ogni fungo, direttamente dal natel. È sempre sicurissima. Non sempre ha ragione.",
     "effetti": {
-      "riconosce": 0.75
+      "riconosce": 0.85
     }
   },
   "bilancino": {
@@ -139,6 +151,184 @@ export const GADGET = {
     "effetti": {
       "fortuna": 2
     }
+  }
+};
+
+export const SPECIE = {
+  "luis": {
+    "nome": "Porcino del Lüis",
+    "forma": "tondo",
+    "colore": "#a4552b",
+    "peso": 1.2,
+    "dove": [
+      "castagno",
+      "nord",
+      "felci"
+    ]
+  },
+  "varese": {
+    "nome": "Falso amico di Varese",
+    "forma": "tondo",
+    "colore": "#d08a3e",
+    "peso": 1.3,
+    "dove": [
+      "sentiero",
+      "sole",
+      "pietraia"
+    ]
+  },
+  "zia": {
+    "nome": "Finferlo della zia",
+    "forma": "imbuto",
+    "colore": "#f0a52e",
+    "peso": 0.7,
+    "dove": [
+      "riale",
+      "felci",
+      "radura"
+    ]
+  },
+  "monsignore": {
+    "nome": "Ovolo del Monsignore",
+    "forma": "campana",
+    "colore": "#d9532c",
+    "peso": 1,
+    "dove": [
+      "castagno",
+      "sole",
+      "radura"
+    ]
+  },
+  "cadenazzo": {
+    "nome": "Spugnola di Cadenazzo",
+    "forma": "punta",
+    "colore": "#8a6a4a",
+    "peso": 0.8,
+    "dove": [
+      "riale",
+      "sentiero",
+      "radura"
+    ]
+  },
+  "tamburo": {
+    "nome": "Mazza da tamburo stonata",
+    "forma": "piatto",
+    "colore": "#cdb27f",
+    "peso": 1.1,
+    "dove": [
+      "radura",
+      "sentiero",
+      "sole"
+    ]
+  },
+  "svitato": {
+    "nome": "Chiodino svitato",
+    "forma": "campana",
+    "colore": "#b9793a",
+    "peso": 0.6,
+    "dove": [
+      "castagno",
+      "felci",
+      "nord"
+    ]
+  },
+  "permalosa": {
+    "nome": "Russola permalosa",
+    "forma": "piatto",
+    "colore": "#b8425a",
+    "peso": 0.8,
+    "dove": [
+      "sentiero",
+      "nord",
+      "pietraia"
+    ]
+  },
+  "caseificio": {
+    "nome": "Lattaiolo del caseificio",
+    "forma": "imbuto",
+    "colore": "#e9d3a6",
+    "peso": 0.9,
+    "dove": [
+      "riale",
+      "nord",
+      "castagno"
+    ]
+  },
+  "rabadan": {
+    "nome": "Trombetta del Rabadan",
+    "forma": "imbuto",
+    "colore": "#4b4560",
+    "peso": 0.7,
+    "dove": [
+      "felci",
+      "riale",
+      "pietraia"
+    ]
+  },
+  "airolo": {
+    "nome": "Boleto blu di Airolo",
+    "forma": "gobbo",
+    "colore": "#557fae",
+    "peso": 1.2,
+    "dove": [
+      "pietraia",
+      "nord",
+      "riale"
+    ]
+  },
+  "gottardo": {
+    "nome": "Gobbo del Gottardo",
+    "forma": "gobbo",
+    "colore": "#8f5d3b",
+    "peso": 1.4,
+    "dove": [
+      "pietraia",
+      "sole",
+      "castagno"
+    ]
+  }
+};
+
+export const SEGNI = {
+  "quadretti": {
+    "nome": "i quadretti",
+    "zona": "cappello"
+  },
+  "righe": {
+    "nome": "le righe",
+    "zona": "cappello"
+  },
+  "cuori": {
+    "nome": "i cuoricini",
+    "zona": "cappello"
+  },
+  "ciuffo": {
+    "nome": "il ciuffo",
+    "zona": "testa"
+  },
+  "orecchie": {
+    "nome": "le orecchie",
+    "zona": "testa"
+  },
+  "occhiali": {
+    "nome": "gli occhiali",
+    "zona": "gambo"
+  },
+  "baffi": {
+    "nome": "i baffi",
+    "zona": "gambo"
+  },
+  "cravatta": {
+    "nome": "la cravatta",
+    "zona": "gambo"
+  },
+  "calze": {
+    "nome": "le calze a righe",
+    "zona": "gambo"
+  },
+  "bollino": {
+    "nome": "il bollino dell’azione",
+    "zona": "lato"
   }
 };
 
@@ -470,12 +660,14 @@ export const IMPREVISTI = [
           {
             "p": 6,
             "testo": "Lo lasci davanti a un magnifico prato di niente.",
-            "rep": 2
+            "rep": 2,
+            "legame": -1
           },
           {
             "p": 4,
             "testo": "Era una finta anche la sua. Ti ha seguito il figlio.",
-            "resa": 0.65
+            "resa": 0.65,
+            "legame": -1
           }
         ]
       },
@@ -485,7 +677,8 @@ export const IMPREVISTI = [
           {
             "testo": "Metà funghi, ma da stasera non parcheggia più davanti al tuo garage.",
             "resa": 0.75,
-            "rep": 4
+            "rep": 4,
+            "legame": 1
           }
         ]
       },
@@ -495,7 +688,8 @@ export const IMPREVISTI = [
           {
             "testo": "Nega tutto, con un porcino che gli spunta dalla tasca del trainer.",
             "resa": 0.9,
-            "rep": 1
+            "rep": 1,
+            "legame": 1
           }
         ]
       },
@@ -506,7 +700,8 @@ export const IMPREVISTI = [
           {
             "testo": "L’Ugo gli ruba uno stivale. Il Renzo torna alla Subaru saltellando.",
             "resa": 1.15,
-            "rep": 3
+            "rep": 3,
+            "legame": -1
           }
         ]
       },
@@ -517,11 +712,14 @@ export const IMPREVISTI = [
           {
             "testo": "Adesso lo senti arrivare da due valli. E anche i cervi.",
             "resa": 1.2,
-            "rep": 3
+            "rep": 3,
+            "legame": -1
           }
         ]
       }
-    ]
+    ],
+    "storia": "renzo",
+    "puntata": 1
   },
   {
     "id": "bilux",
@@ -598,7 +796,8 @@ export const IMPREVISTI = [
           {
             "testo": "Il rolladen risponde: su, giù, su. Da oggi sei uno a posto.",
             "resa": 0.95,
-            "rep": 3
+            "rep": 3,
+            "legame": 1
           }
         ]
       },
@@ -609,13 +808,15 @@ export const IMPREVISTI = [
             "p": 7,
             "testo": "Orari, targhe e peso delle gerle. Più precisa del bollettino ufficiale.",
             "resa": 1.2,
-            "rep": 1
+            "rep": 1,
+            "legame": 1
           },
           {
             "p": 3,
             "testo": "«Lei. Sabato scorso. Nel posto del Renzo».",
             "resa": 0.9,
-            "rep": -2
+            "rep": -2,
+            "legame": 1
           }
         ]
       },
@@ -624,11 +825,13 @@ export const IMPREVISTI = [
         "esiti": [
           {
             "testo": "È convinta che vai a messa. Di sabato, con gli scarponi.",
-            "resa": 1.2
+            "resa": 1.2,
+            "legame": -1
           },
           {
             "testo": "Il rolladen si chiude di colpo. Nel bosco trovi già sei dei suoi nipoti.",
-            "resa": 0.65
+            "resa": 0.65,
+            "legame": -1
           }
         ]
       },
@@ -639,11 +842,14 @@ export const IMPREVISTI = [
           {
             "testo": "Il rolladen sale fino in cima, per la prima volta dal 1994. Per sabato prossimo sa lei dove devi andare.",
             "rep": 3,
-            "dritta": true
+            "dritta": true,
+            "legame": 1
           }
         ]
       }
-    ]
+    ],
+    "storia": "carmela",
+    "puntata": 1
   },
   {
     "id": "temporale",
@@ -854,10 +1060,11 @@ export const IMPREVISTI = [
         "testo": "Portale la borsa",
         "esiti": [
           {
-            "testo": "Pesa come un vitello. In cambio ti sussurra dove andare sabato prossimo.",
+            "testo": "Pesa come un vitello. In cambio ti sussurra di quale fungo non fidarti mai.",
             "resa": 0.8,
             "rep": 3,
-            "dritta": true
+            "legame": 1,
+            "segno": true
           }
         ]
       },
@@ -865,7 +1072,8 @@ export const IMPREVISTI = [
         "testo": "Chiedile dov’è il posto",
         "esiti": [
           {
-            "testo": "«Nel bosco»."
+            "testo": "«Nel bosco».",
+            "legame": -1
           }
         ]
       },
@@ -875,12 +1083,14 @@ export const IMPREVISTI = [
           {
             "p": 7,
             "testo": "Dopo il secondo tornante senti solo la sua risata.",
-            "resa": 0.7
+            "resa": 0.7,
+            "legame": -1
           },
           {
             "p": 3,
             "testo": "Si ferma a salutare il parroco. Tu no.",
-            "resa": 1.5
+            "resa": 1.5,
+            "legame": -1
           }
         ]
       },
@@ -891,11 +1101,14 @@ export const IMPREVISTI = [
           {
             "testo": "Non piove e non ne ha bisogno, ma apprezza. La dritta arriva lo stesso.",
             "rep": 3,
-            "dritta": true
+            "dritta": true,
+            "legame": 1
           }
         ]
       }
-    ]
+    ],
+    "storia": "pierina",
+    "puntata": 1
   },
   {
     "id": "influencer",
@@ -1079,8 +1292,993 @@ export const IMPREVISTI = [
         ]
       }
     ]
+  },
+  {
+    "id": "duello",
+    "titolo": "Un porcino, due coltelli",
+    "scena": "duello",
+    "momento": "bosco",
+    "quando": {},
+    "storia": "renzo",
+    "puntata": 2,
+    "tono": "amico",
+    "testo": "Tu e il Renzo lo vedete nello stesso istante: mezzo chilo, perfetto, esattamente a metà strada. Nessuno dei due respira.",
+    "scelte": [
+      {
+        "testo": "Lascialo a lui",
+        "esiti": [
+          {
+            "testo": "Non sa cosa dire. Per il Renzo è la prima volta dal 1998.",
+            "legame": 1,
+            "rep": 3,
+            "resa": 0.95
+          }
+        ]
+      },
+      {
+        "testo": "Tagliatelo a metà",
+        "esiti": [
+          {
+            "testo": "Viene storto. Discutete per un’ora su chi ha la metà più grande, e poi ridete.",
+            "legame": 1,
+            "resa": 1.05,
+            "rep": 1
+          }
+        ]
+      },
+      {
+        "testo": "Buttati",
+        "esiti": [
+          {
+            "p": 6,
+            "testo": "È tuo. Il Renzo raccoglie il cappello, e un’offesa.",
+            "legame": -2,
+            "resa": 1.3
+          },
+          {
+            "p": 4,
+            "testo": "Vi buttate insieme. Il porcino non sopravvive, l’amicizia nemmeno.",
+            "legame": -2,
+            "resa": 0.85,
+            "rep": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mappa",
+    "titolo": "La cartina del Renzo",
+    "scena": "mappa",
+    "momento": "bosco",
+    "quando": {},
+    "storia": "renzo",
+    "puntata": 2,
+    "tono": "nemico",
+    "testo": "Il Renzo ha una cartina piena di crocette rosse. Le riconosci tutte: sono i tuoi posti. Con gli orari.",
+    "scelte": [
+      {
+        "testo": "Offrigli una tregua e un boccalino",
+        "esiti": [
+          {
+            "testo": "Accetta tutti e due. La cartina la brucia, la fotocopia no.",
+            "legame": 2,
+            "franchi": -20,
+            "rep": 1
+          }
+        ]
+      },
+      {
+        "testo": "Aggiungi una crocetta falsa",
+        "esiti": [
+          {
+            "p": 7,
+            "testo": "Sabato prossimo cercherà porcini nel posteggio di un centro commerciale.",
+            "legame": -1,
+            "resa": 1.15,
+            "rep": 1
+          },
+          {
+            "p": 3,
+            "testo": "Ti vede col pennarello in mano. Aggiunge anche la tua cantina.",
+            "legame": -1,
+            "resa": 0.8
+          }
+        ]
+      },
+      {
+        "testo": "Fai una foto alla cartina",
+        "esiti": [
+          {
+            "testo": "Tre posti erano suoi. Adesso sono di tutti e due, e lui lo sa.",
+            "legame": -1,
+            "dritta": true
+          }
+        ]
+      },
+      {
+        "testo": "Falla mangiare all’Ugo",
+        "serve": "bassotto",
+        "esiti": [
+          {
+            "testo": "L’Ugo la divora fino a Biasca. Il Renzo è senza parole, e senza posti.",
+            "legame": -1,
+            "resa": 1.2,
+            "rep": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nonno",
+    "titolo": "Il posto del nonno",
+    "scena": "castagno",
+    "momento": "bosco",
+    "quando": {},
+    "storia": "renzo",
+    "puntata": 3,
+    "tono": "amico",
+    "testo": "Il Renzo si ferma, controlla dietro di sé e sussurra: «Qui ci portava il mio nonno. Dal 1931 non l’ha saputo nessuno».",
+    "scelte": [
+      {
+        "testo": "Giura il silenzio",
+        "esiti": [
+          {
+            "testo": "Sputate per terra tutti e due. Poi non parlate più, perché avete le mani piene.",
+            "legame": 1,
+            "resa": 1.6,
+            "rep": 3
+          }
+        ]
+      },
+      {
+        "testo": "Segnalo sul natel, per sicurezza",
+        "esiti": [
+          {
+            "testo": "Il natel dice «posizione condivisa». Con chi, lo scoprite sentendo arrivare le auto.",
+            "legame": -4,
+            "resa": 1.3,
+            "rep": -4
+          }
+        ]
+      },
+      {
+        "testo": "Brindate al nonno",
+        "serve": "nocino",
+        "esiti": [
+          {
+            "testo": "Un goccio a testa e uno alla radice. Il nonno, da qualche parte, approva.",
+            "legame": 1,
+            "resa": 1.6,
+            "rep": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "condominio",
+    "titolo": "L’assemblea di condominio",
+    "scena": "vicino",
+    "momento": "strada",
+    "quando": {},
+    "storia": "renzo",
+    "puntata": 3,
+    "tono": "nemico",
+    "testo": "Il Renzo ti blocca in garage con una raccolta firme: i tuoi funghi secchi in lavanderia «profumano il bucato». Ha firmato anche il gatto.",
+    "scelte": [
+      {
+        "testo": "Regalagli due vasetti di porcini",
+        "esiti": [
+          {
+            "testo": "Li annusa, si commuove e strappa le firme. Il gatto ritira la sua.",
+            "legame": 4,
+            "rep": 4,
+            "franchi": -20
+          }
+        ]
+      },
+      {
+        "testo": "Prenota la lavanderia fino a Natale",
+        "esiti": [
+          {
+            "testo": "Vinci tu, per regolamento. Le sue camicie sanno ancora di finferlo.",
+            "legame": -1,
+            "rep": 2
+          },
+          {
+            "testo": "Il regolamento l’ha scritto lui. Articolo 7: niente funghi, niente te.",
+            "legame": -1,
+            "rep": -3,
+            "franchi": -30
+          }
+        ]
+      },
+      {
+        "testo": "Parti sgommando",
+        "esiti": [
+          {
+            "testo": "Arrivi nel bosco con venti minuti di vantaggio e un avviso di sfratto.",
+            "legame": -1,
+            "resa": 1.2,
+            "rep": -2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "codice",
+    "titolo": "Il codice del rolladen",
+    "scena": "rolladen",
+    "momento": "strada",
+    "quando": {
+      "paesi": [
+        "TI",
+        "GR"
+      ]
+    },
+    "storia": "carmela",
+    "puntata": 2,
+    "tono": "amico",
+    "testo": "Due colpi di rolladen: via libera. Tre: c’è la guardia. Adesso ne fa quattro. Il quattro non ve l’eravate detto.",
+    "scelte": [
+      {
+        "testo": "Suona e chiedi",
+        "esiti": [
+          {
+            "testo": "Quattro vuol dire «entra, che ti spiego». Ti spiega anche i funghi, gratis.",
+            "legame": 1,
+            "segno": true,
+            "resa": 0.9
+          }
+        ]
+      },
+      {
+        "testo": "Rispondi con quattro colpi di bilux",
+        "esiti": [
+          {
+            "testo": "Si illumina tutta la via. La Carmela è fiera di te.",
+            "legame": 1,
+            "rep": 3
+          }
+        ]
+      },
+      {
+        "testo": "Tira dritto",
+        "esiti": [
+          {
+            "testo": "Quattro voleva dire «strada chiusa». Lo scopri dopo undici tornanti.",
+            "legame": -2,
+            "resa": 0.75
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quaderno",
+    "titolo": "La Carmela in trasferta",
+    "scena": "carmela",
+    "momento": "bosco",
+    "quando": {},
+    "storia": "carmela",
+    "puntata": 2,
+    "tono": "nemico",
+    "testo": "Un binocolo spunta da un cespuglio, sotto al binocolo c’è un foulard. La Carmela ti segue fin qui, con il quaderno.",
+    "scelte": [
+      {
+        "testo": "Falle i complimenti per il foulard",
+        "esiti": [
+          {
+            "testo": "È quello della cresima del 1961. Chiude il quaderno e ti offre una caramella alla menta.",
+            "legame": 3,
+            "rep": 2,
+            "resa": 0.95
+          }
+        ]
+      },
+      {
+        "testo": "Chiedile cosa scrive",
+        "esiti": [
+          {
+            "testo": "«Ore 9.12: fa domande». E lo sottolinea.",
+            "legame": -1,
+            "rep": -1
+          },
+          {
+            "testo": "Ti fa leggere. Sei descritto benissimo, soprattutto le orecchie.",
+            "legame": 1,
+            "rep": 1
+          }
+        ]
+      },
+      {
+        "testo": "Mimetizzati da felce",
+        "esiti": [
+          {
+            "testo": "«Ore 9.15: fa la felce». Domani lo sa tutta la valle.",
+            "legame": -1,
+            "rep": -3,
+            "resa": 1.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rolladensu",
+    "titolo": "Il rolladen è su",
+    "scena": "rolladen",
+    "momento": "strada",
+    "quando": {
+      "paesi": [
+        "TI",
+        "GR"
+      ]
+    },
+    "storia": "carmela",
+    "puntata": 3,
+    "tono": "amico",
+    "testo": "Tutto su, fino in cima. Dentro c’è la luce accesa, la tovaglia buona e una tazza in più. In paese non succedeva da trent’anni.",
+    "scelte": [
+      {
+        "testo": "Entra e resta a pranzo",
+        "esiti": [
+          {
+            "testo": "Escono fuori le foto, le lasagne e il nome di chi ti ha rubato i porcini nel 2019.",
+            "legame": 1,
+            "rep": 7,
+            "resa": 0.7,
+            "segno": true
+          }
+        ]
+      },
+      {
+        "testo": "Un caffè al volo",
+        "esiti": [
+          {
+            "testo": "Lo prendi in piedi. Lei capisce: anche il bosco ha i suoi orari.",
+            "legame": 1,
+            "rep": 4,
+            "resa": 0.95
+          }
+        ]
+      },
+      {
+        "testo": "«Un’altra volta»",
+        "esiti": [
+          {
+            "testo": "Il rolladen scende di colpo. Lo sentono fino ad Airolo.",
+            "legame": -4,
+            "rep": -5,
+            "resa": 1.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bollettino",
+    "titolo": "Pagina tre",
+    "scena": "rolladen",
+    "momento": "strada",
+    "quando": {
+      "paesi": [
+        "TI",
+        "GR"
+      ]
+    },
+    "storia": "carmela",
+    "puntata": 3,
+    "tono": "nemico",
+    "testo": "Il bollettino parrocchiale ti dedica pagina tre: «Chi parte alle quattro ha qualcosa da nascondere». Segue disegno, somigliante.",
+    "scelte": [
+      {
+        "testo": "Abbonati, e falle gli auguri",
+        "esiti": [
+          {
+            "testo": "Settantanove anni oggi, e se n’era ricordato solo il dentista. Pagina quattro è una rettifica.",
+            "legame": 5,
+            "franchi": -30,
+            "rep": 4
+          }
+        ]
+      },
+      {
+        "testo": "Manda una lettera al direttore",
+        "esiti": [
+          {
+            "testo": "La pubblicano. Da oggi hai una rubrica e tre ammiratrici.",
+            "legame": -1,
+            "rep": 4
+          },
+          {
+            "testo": "La pubblicano con gli errori sottolineati in rosso.",
+            "legame": -1,
+            "rep": -3
+          }
+        ]
+      },
+      {
+        "testo": "Compra tutte le copie",
+        "esiti": [
+          {
+            "testo": "Ristampano. In paese non si era mai vista una tiratura così.",
+            "legame": -1,
+            "franchi": -60,
+            "rep": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lezione",
+    "titolo": "A scuola dalla Pierina",
+    "scena": "pierina",
+    "momento": "bosco",
+    "quando": {},
+    "storia": "pierina",
+    "puntata": 2,
+    "tono": "amico",
+    "testo": "Ti aspetta su un sasso, con la borsa sulle ginocchia. «Siediti. Tu i funghi li guardi, ma non li vedi».",
+    "scelte": [
+      {
+        "testo": "Ascolta fino in fondo",
+        "esiti": [
+          {
+            "testo": "Due ore, tre proverbi e una bacchettata sulle dita. Adesso ci vedi molto meglio.",
+            "legame": 1,
+            "segno": true,
+            "rep": 1,
+            "resa": 0.9
+          }
+        ]
+      },
+      {
+        "testo": "Prendi appunti sul natel",
+        "esiti": [
+          {
+            "testo": "Il natel finisce nella borsa, in mezzo ai porcini. Te lo rende a Natale.",
+            "legame": -1,
+            "segno": true,
+            "franchi": -20
+          }
+        ]
+      },
+      {
+        "testo": "Fai una domanda intelligente",
+        "esiti": [
+          {
+            "p": 5,
+            "testo": "Ti guarda a lungo. «Ecco, questa era giusta». E ti porta lei nel posto buono.",
+            "legame": 1,
+            "resa": 1.35
+          },
+          {
+            "p": 5,
+            "testo": "«Questa la sanno anche i sassi». Il sasso annuisce.",
+            "legame": 1,
+            "resa": 0.95
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "biglietti",
+    "titolo": "I biglietti della Pierina",
+    "scena": "niente",
+    "momento": "bosco",
+    "quando": {},
+    "storia": "pierina",
+    "puntata": 2,
+    "tono": "nemico",
+    "testo": "Sotto ogni castagno c’è un gambo tagliato e un biglietto: «Già passata. P.». Sul quarto c’è scritto anche il tuo nome.",
+    "scelte": [
+      {
+        "testo": "Rispondi con un biglietto di scuse",
+        "esiti": [
+          {
+            "testo": "Al ritorno ce n’è uno nuovo: «Va bene. Ma la borsa la porti tu». Sotto, tre porcini.",
+            "legame": 3,
+            "resa": 0.95,
+            "rep": 1
+          }
+        ]
+      },
+      {
+        "testo": "Segui i biglietti",
+        "esiti": [
+          {
+            "p": 6,
+            "testo": "Portano a casa tua. Nella buca delle lettere c’è l’ultimo: «Bravo».",
+            "legame": -1,
+            "resa": 0.7
+          },
+          {
+            "p": 4,
+            "testo": "Al nono biglietto la superi. Non succedeva dal 1974.",
+            "legame": -1,
+            "resa": 1.4
+          }
+        ]
+      },
+      {
+        "testo": "Sposta i biglietti",
+        "esiti": [
+          {
+            "testo": "Per un’ora ti diverti. Poi ne trovi uno sulla tua schiena.",
+            "legame": -2,
+            "rep": -2,
+            "resa": 1.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "coltello",
+    "titolo": "Il coltello della Pierina",
+    "scena": "pierina",
+    "momento": "bosco",
+    "quando": {},
+    "storia": "pierina",
+    "puntata": 3,
+    "tono": "amico",
+    "testo": "Tira fuori un coltellino col manico di corno, consumato da settant’anni di porcini. «Io ne ho un altro. Questo ha bisogno di mani giovani».",
+    "scelte": [
+      {
+        "testo": "Accettalo con due mani",
+        "esiti": [
+          {
+            "testo": "Non dice altro, e nemmeno tu. Poi il coltello sembra trovare i funghi da solo.",
+            "legame": 1,
+            "rep": 5,
+            "resa": 1.35
+          }
+        ]
+      },
+      {
+        "testo": "«Non posso accettare»",
+        "esiti": [
+          {
+            "testo": "«Non era una domanda». Te lo ritrovi in tasca la sera, con mezzo chilo di finferli.",
+            "legame": 1,
+            "rep": 6
+          }
+        ]
+      },
+      {
+        "testo": "Chiedile quanto vale",
+        "esiti": [
+          {
+            "testo": "Lo rimette nella borsa. Quella frase, in paese, la ricorderanno più del tuo nome.",
+            "legame": -5,
+            "rep": -6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pigne",
+    "titolo": "Tre pigne in fila",
+    "scena": "felci",
+    "momento": "bosco",
+    "quando": {},
+    "storia": "pierina",
+    "puntata": 3,
+    "tono": "nemico",
+    "testo": "Tre pigne sul tuo sentiero, in fila perfetta. Il vento non fa le file. La Pierina sì, quando qualcuno le ha mancato di rispetto.",
+    "scelte": [
+      {
+        "testo": "Torna indietro e chiedile scusa",
+        "esiti": [
+          {
+            "testo": "Ti ascolta, raccoglie le pigne e le mette nella borsa. «Per il camino», dice. E per una volta sorride.",
+            "legame": 5,
+            "rep": 3,
+            "segno": true,
+            "resa": 0.85
+          }
+        ]
+      },
+      {
+        "testo": "Scavalcale fischiettando",
+        "esiti": [
+          {
+            "p": 4,
+            "testo": "Non succede niente. Fischietti un po’ meno, però.",
+            "legame": -1,
+            "resa": 1.15
+          },
+          {
+            "p": 6,
+            "testo": "Alla quarta pigna scivoli fino al riale. Con stile, dicono.",
+            "legame": -1,
+            "resa": 0.75,
+            "gerla": 0.8
+          }
+        ]
+      },
+      {
+        "testo": "Aggiungi una quarta pigna",
+        "esiti": [
+          {
+            "testo": "Dal bosco arriva una risata. Non è la tua.",
+            "legame": -1,
+            "resa": 0.95,
+            "rep": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "borghese",
+    "titolo": "Il controllore in borghese",
+    "scena": "controlloCH",
+    "momento": "strada",
+    "quando": {
+      "paesi": [
+        "TI",
+        "GR"
+      ]
+    },
+    "storia": "fausto",
+    "puntata": 1,
+    "testo": "Al distributore c’è il Fausto, il controllore, nel suo giorno libero. Fa benzina e intanto pesa con gli occhi la tua gerla vuota.",
+    "scelte": [
+      {
+        "testo": "Offrigli il caffè",
+        "esiti": [
+          {
+            "testo": "Lo prende amaro, come i suoi verbali. Però ti dà la mano.",
+            "legame": 1,
+            "franchi": -5,
+            "rep": 1
+          }
+        ]
+      },
+      {
+        "testo": "Chiedigli se domani lavora",
+        "esiti": [
+          {
+            "p": 6,
+            "testo": "«Dipende. Tu parti?». Ride solo lui.",
+            "legame": -1,
+            "rep": -1
+          },
+          {
+            "p": 4,
+            "testo": "Ti racconta i turni di tutto l’ufficio. Gli mancava qualcuno con cui parlare.",
+            "legame": 1,
+            "resa": 1.1
+          }
+        ]
+      },
+      {
+        "testo": "Nasconditi dietro la pompa",
+        "esiti": [
+          {
+            "testo": "La pompa è trasparente. «Buona giornata anche a te», dice.",
+            "legame": -1,
+            "resa": 1.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bilancia",
+    "titolo": "La bilancia del Fausto",
+    "scena": "controlloCH",
+    "momento": "bosco",
+    "quando": {
+      "paesi": [
+        "TI",
+        "GR"
+      ]
+    },
+    "storia": "fausto",
+    "puntata": 2,
+    "tono": "amico",
+    "testo": "La sua bilancia segna quattro chili. Sopra non c’è niente. Il Fausto è seduto su un sasso e la guarda come si guarda un cane malato.",
+    "scelte": [
+      {
+        "testo": "Prestagli la tua",
+        "serve": "bilancino",
+        "esiti": [
+          {
+            "testo": "La prende con due mani. «Questa cosa la metto a verbale. Un verbale buono».",
+            "legame": 2,
+            "rep": 5
+          }
+        ]
+      },
+      {
+        "testo": "Aggiustatela insieme",
+        "esiti": [
+          {
+            "testo": "Mancava la pila. Non lo dirà mai a nessuno, e tu nemmeno.",
+            "legame": 1,
+            "rep": 2,
+            "resa": 0.9
+          }
+        ]
+      },
+      {
+        "testo": "Approfittane e riempi la gerla",
+        "esiti": [
+          {
+            "testo": "Raccogli il doppio, sotto i suoi occhi lucidi. Non pesa niente, ma se lo ricorda.",
+            "legame": -3,
+            "resa": 1.35,
+            "rep": -2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "larice",
+    "titolo": "Quel larice ha gli scarponi",
+    "scena": "controlloCH",
+    "momento": "bosco",
+    "quando": {
+      "paesi": [
+        "TI",
+        "GR"
+      ]
+    },
+    "storia": "fausto",
+    "puntata": 2,
+    "tono": "nemico",
+    "testo": "Da mezz’ora lo stesso larice ti segue di pianta in pianta. Ha gli scarponi, una bilancia e il fiatone.",
+    "scelte": [
+      {
+        "testo": "Offri da bere al larice",
+        "esiti": [
+          {
+            "testo": "Il larice accetta l’acqua, la borraccia e le scuse. Da oggi vi date del tu.",
+            "legame": 3,
+            "rep": 2,
+            "resa": 0.95
+          }
+        ]
+      },
+      {
+        "testo": "Fagli fare il giro lungo",
+        "esiti": [
+          {
+            "testo": "Sei chilometri e ottocento metri di dislivello. Ha perso due chili, tu una mattina.",
+            "legame": -1,
+            "resa": 0.75,
+            "rep": 3
+          }
+        ]
+      },
+      {
+        "testo": "Appendigli la giacca",
+        "esiti": [
+          {
+            "p": 5,
+            "testo": "Resta immobile per orgoglio professionale. Tu raccogli in maniche corte.",
+            "legame": -1,
+            "resa": 1.25,
+            "rep": 1
+          },
+          {
+            "p": 5,
+            "testo": "Il larice estrae il blocchetto. «Occupazione abusiva di pianta».",
+            "legame": -1,
+            "franchi": -40
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pensione",
+    "titolo": "L’ultimo giorno del Fausto",
+    "scena": "controlloCH",
+    "momento": "strada",
+    "quando": {
+      "paesi": [
+        "TI",
+        "GR"
+      ]
+    },
+    "storia": "fausto",
+    "puntata": 3,
+    "tono": "amico",
+    "testo": "Da lunedì è in pensione. In quarant’anni ha pesato i funghi di tutti e non ne ha mai raccolto uno. Ha una gerla nuova e nessuna idea.",
+    "scelte": [
+      {
+        "testo": "Portalo con te",
+        "esiti": [
+          {
+            "testo": "Al primo porcino si toglie il cappello. Al secondo lo pesa. Al terzo se ne dimentica.",
+            "legame": 1,
+            "rep": 7,
+            "resa": 0.9
+          }
+        ]
+      },
+      {
+        "testo": "Regalagli il tuo nocino",
+        "serve": "nocino",
+        "esiti": [
+          {
+            "testo": "Brindate a quarant’anni di verbali. Il tuo primo lo strappa davanti a te.",
+            "legame": 2,
+            "rep": 6,
+            "franchi": 40
+          }
+        ]
+      },
+      {
+        "testo": "Digli che oggi non puoi",
+        "esiti": [
+          {
+            "testo": "Annuisce e resta lì, con la gerla vuota. Ti rovina tutta la giornata.",
+            "legame": -3,
+            "rep": -4,
+            "resa": 0.9
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "albo",
+    "titolo": "All’albo comunale",
+    "scena": "controlloCH",
+    "momento": "strada",
+    "quando": {
+      "paesi": [
+        "TI",
+        "GR"
+      ]
+    },
+    "storia": "fausto",
+    "puntata": 3,
+    "tono": "nemico",
+    "testo": "All’albo comunale, fra le nozze e i cani smarriti, c’è una foto della tua gerla. Sotto: «Chi la riconosce avvisi il Fausto».",
+    "scelte": [
+      {
+        "testo": "Portagliela tu, con un cesto per l’ufficio",
+        "esiti": [
+          {
+            "testo": "Mangiano funghi per una settimana. La foto resta, ma adesso c’è una cornice.",
+            "legame": 5,
+            "rep": 4,
+            "resa": 0.8
+          }
+        ]
+      },
+      {
+        "testo": "Autografa la foto",
+        "esiti": [
+          {
+            "testo": "In paese fanno la fila per vederla. Il Fausto ne ordina una più grande.",
+            "legame": -1,
+            "rep": 5
+          },
+          {
+            "testo": "La firma serviva proprio a lui: era il pezzo che mancava al verbale.",
+            "legame": -1,
+            "franchi": -50,
+            "rep": 1
+          }
+        ]
+      },
+      {
+        "testo": "Cambia gerla",
+        "esiti": [
+          {
+            "testo": "Rosa, in azione, con le rotelle. Nel bosco si gira anche il cinghiale.",
+            "legame": -1,
+            "franchi": -25,
+            "rep": -1
+          }
+        ]
+      }
+    ]
   }
 ];
+
+export const PERSONAGGI = {
+  "renzo": {
+    "nome": "Il Renzo",
+    "amico": {
+      "effetti": {
+        "rischio": 0.75
+      },
+      "nota": "Se ti perdi, sa sempre dove cercarti.",
+      "finale": "Il Renzo ti ha lasciato il posteggio davanti al garage. Per iscritto."
+    },
+    "nemico": {
+      "effetti": {
+        "resa": 0.94
+      },
+      "nota": "Passa sempre dieci minuti prima di te.",
+      "finale": "Il Renzo ha messo in vendita la tua cartina dei posti. Su due portali."
+    },
+    "visita": {
+      "testo": "Ti apre in trainer. Tre caffè dopo ti indica una valle, abbassando la voce e il rolladen.",
+      "dritta": true,
+      "rep": 1
+    }
+  },
+  "carmela": {
+    "nome": "La Carmela",
+    "amico": {
+      "effetti": {
+        "controllo": 0.7
+      },
+      "nota": "Se in giro c’è la guardia, il rolladen lampeggia.",
+      "finale": "La Carmela tiene il rolladen su tutto l’anno. L’ha scritto anche il giornale."
+    },
+    "nemico": {
+      "effetti": {
+        "controllo": 1.25
+      },
+      "nota": "Ogni tua partenza finisce in una telefonata.",
+      "finale": "La Carmela ha riempito tre quaderni su di te. Il quarto esce in primavera."
+    },
+    "visita": {
+      "testo": "Biscotti, caffè e l’elenco completo di chi è partito, con chi e a che ora.",
+      "rep": 4
+    }
+  },
+  "pierina": {
+    "nome": "La Pierina",
+    "amico": {
+      "effetti": {
+        "fortuna": 1.4
+      },
+      "nota": "Ha messo una buona parola con il bosco.",
+      "finale": "La Pierina ti ha promesso il suo posto segreto. Quando avrà finito di usarlo, verso i centodieci anni."
+    },
+    "nemico": {
+      "effetti": {
+        "rischio": 1.25
+      },
+      "nota": "Le radici, chissà perché, adesso ti cercano.",
+      "finale": "La Pierina ti saluta ancora. Però solo con il mento."
+    },
+    "visita": {
+      "testo": "Ti mette in mano un fungo e aspetta. Alla terza risposta sbagliata, sospira e ti spiega.",
+      "segno": true,
+      "rep": 2
+    }
+  },
+  "fausto": {
+    "nome": "Il Fausto, controllore",
+    "amico": {
+      "effetti": {
+        "chiacchiera": 0.25
+      },
+      "nota": "Con te una parola la scambia volentieri.",
+      "finale": "Il Fausto ti ha regalato la sua vecchia bilancia. Segna due etti in meno: adesso si spiegano molte cose."
+    },
+    "nemico": {
+      "effetti": {
+        "nascondi": -0.2
+      },
+      "nota": "Ormai conosce tutte le tue tasche.",
+      "finale": "Il Fausto usa le tue foto nel corso per i nuovi controllori. Lezione uno, due e tre."
+    },
+    "visita": {
+      "testo": "In pantofole è un’altra persona. Pesa lo zucchero del caffè, ma solo per abitudine.",
+      "rep": 4
+    }
+  }
+};
 
 export const EVENTI = [
   {
@@ -1503,28 +2701,36 @@ export const SORPRESE = [
 
 export const RITROVI = {
   "niente": [
-    "Foglie, foglie e una russola già assaggiata.",
+    "Foglie, foglie e un fungo già assaggiato.",
     "Un tappo di gazosa del 1988.",
     "Solo gambi tagliati: qualcuno è passato prima.",
-    "Era un sasso. Bellissimo, ma un sasso."
+    "Era un sasso. Bellissimo, ma un sasso.",
+    "Una scarpa. Sola, come te.",
+    "Il muschio è bellissimo. Purtroppo non si frigge."
   ],
   "pochi": [
-    "Due porcini piccoli, ma con personalità.",
-    "Qualche finferlo, nascosto come i soldi della nonna.",
-    "Tre porcini sotto le foglie. Gli altri avevano un impegno.",
-    "Pochi, ma nessuno ti ha visto prenderli."
+    "Piccoli, ma con personalità.",
+    "Nascosti come i soldi della nonna.",
+    "Stavano sotto le foglie. Gli altri avevano un impegno.",
+    "Pochi, ma nessuno ti ha visto trovarli.",
+    "Ti guardano. O almeno, sembra.",
+    "Li avresti pestati, se non avessi perso il cappello."
   ],
   "bene": [
     "Una famiglia intera, in fila per altezza.",
     "Sotto la prima foglia, poi la seconda, poi la terza.",
     "Il coltello non fa in tempo a chiudersi.",
-    "Sodi, profumati e senza inquilini."
+    "Sodi, profumati e in posa come per una foto.",
+    "Erano lì dal mattino. Si vede che aspettavano te.",
+    "Fai finta di allacciarti uno scarpone, per abitudine."
   ],
   "tanti": [
     "Ti inginocchi. Un po’ per raccogliere, un po’ per rispetto.",
     "Una fungaia intera. Abbassi la voce, anche se sei solo.",
     "Non sai da che parte cominciare. Cominci da tutte.",
-    "Così tanti che per un attimo pensi a uno scherzo del Renzo."
+    "Così tanti che per un attimo pensi a uno scherzo del Renzo.",
+    "Ti togli il cappello. Ti serve anche quello.",
+    "Se lo racconti al grotto non ti credono. Lo racconterai lo stesso."
   ]
 };
 
@@ -1592,10 +2798,135 @@ export const INFRAZIONI = {
   }
 };
 
+export const COMMISSIONI = [
+  {
+    "id": "grotto",
+    "nome": "Il menu del grotto",
+    "testo": "Al grotto hanno scritto «funghi freschi» sul menu prima di averli. Ne servono {quanto} kg entro fine settembre.",
+    "tipo": "kg",
+    "quanto": 6,
+    "entro": 5,
+    "premio": {
+      "rep": 6,
+      "franchi": 100
+    },
+    "grazie": "Il cuoco ti abbraccia con il mestolo ancora in mano."
+  },
+  {
+    "id": "zia",
+    "nome": "I finferli della zia",
+    "testo": "La zia Dolores vuole {quanto} Finferli della zia. Solo quelli. Gli altri funghi, dice, sono invidiosi.",
+    "tipo": "specie",
+    "quale": "zia",
+    "quanto": 5,
+    "premio": {
+      "rep": 7,
+      "franchi": 80
+    },
+    "grazie": "La zia li conta due volte. Poi ti dà la mancia, come quando avevi otto anni."
+  },
+  {
+    "id": "monsignore",
+    "nome": "Il pranzo del Monsignore",
+    "testo": "Arriva il Monsignore e il parroco ha promesso {quanto} Ovoli del Monsignore. Dice che è un caso.",
+    "tipo": "specie",
+    "quale": "monsignore",
+    "quanto": 5,
+    "premio": {
+      "rep": 9
+    },
+    "grazie": "Il Monsignore benedice la gerla, il parroco si asciuga la fronte."
+  },
+  {
+    "id": "sindaco",
+    "nome": "Il porcino del sindaco",
+    "testo": "Il sindaco taglia il nastro della rotonda e vuole {quanto} Porcini del Lüis sul palco. Il Lüis non è stato informato.",
+    "tipo": "specie",
+    "quale": "luis",
+    "quanto": 5,
+    "premio": {
+      "rep": 5,
+      "franchi": 120
+    },
+    "grazie": "Applausi, fanfara e un Lüis molto arrabbiato in terza fila."
+  },
+  {
+    "id": "turismo",
+    "nome": "Il dépliant",
+    "testo": "L’ente turistico vuole un dépliant «autentico». Vai a funghi in {quanto} valli diverse e racconta com’è andata, senza le parolacce.",
+    "tipo": "valli",
+    "quanto": 6,
+    "premio": {
+      "rep": 5,
+      "franchi": 120
+    },
+    "grazie": "In copertina c’è uno stambecco. Di te si vede un gomito."
+  },
+  {
+    "id": "museo",
+    "nome": "Il plastico del museo",
+    "testo": "Il museo etnografico rifà il plastico del bosco e nessuno si ricorda com’è. Esplora {quanto} posti diversi.",
+    "tipo": "luoghi",
+    "quanto": 8,
+    "premio": {
+      "rep": 6,
+      "franchi": 60
+    },
+    "grazie": "Nel plastico ci sei anche tu, alto due centimetri e già di spalle."
+  },
+  {
+    "id": "corso",
+    "nome": "Il corso serale",
+    "testo": "Al corso serale manca il docente, e hanno fatto il tuo nome. Si comincia a metà settembre: per allora devi conoscere {quanto} segni cattivi.",
+    "tipo": "segni",
+    "quanto": 4,
+    "entro": 3,
+    "premio": {
+      "rep": 8,
+      "franchi": 40
+    },
+    "grazie": "Dodici iscritti e un applauso. Uno era il Renzo, coi baffi finti."
+  },
+  {
+    "id": "foto",
+    "nome": "La foto sul giornale",
+    "testo": "Il giornale cerca una gerla da prima pagina: {quanto} kg in un solo sabato. Buoni, perché poi li mangia la redazione.",
+    "tipo": "gerla",
+    "quanto": 2.8,
+    "premio": {
+      "rep": 8
+    },
+    "grazie": "Prima pagina, sotto al traffico sull’A2. Meglio di così non si può."
+  },
+  {
+    "id": "parroco",
+    "nome": "La promessa al parroco",
+    "testo": "Hai promesso al parroco {quanto} sabati senza verbali, incidenti e ospedali. Lui ha scommesso contro.",
+    "tipo": "puliti",
+    "quanto": 6,
+    "premio": {
+      "rep": 5,
+      "franchi": 80
+    },
+    "grazie": "Il parroco paga la scommessa in monetine. Vengono dalla cassetta, ma non lo dice."
+  },
+  {
+    "id": "garage",
+    "nome": "Le gomme invernali",
+    "testo": "Il garagista ti tiene le gomme invernali in ostaggio. Metti da parte {quanto} franchi e te le ridà.",
+    "tipo": "franchi",
+    "quanto": 300,
+    "premio": {
+      "rep": 9
+    },
+    "grazie": "Te le monta anche, gratis. In settembre, ma il pensiero conta."
+  }
+];
+
 export const DOMENICA = {
   "controllo": {
     "testo": "Portali al controllo dei funghi",
-    "nota": "È gratis: costa solo la domenica. E impari a riconoscerne qualcuno.",
+    "nota": "È gratis: costa solo la domenica. Tolgono i cattivi e impari a riconoscerli.",
     "esiti": {
       "buoni": {
         "scena": "controllo",
@@ -1610,30 +2941,36 @@ export const DOMENICA = {
     }
   },
   "risotto": {
-    "testo": "Risotto subito",
-    "nota": "Dimezzi i tempi e raddoppi le emozioni. Rischi di saltare il prossimo sabato.",
+    "testo": "Risotto per mezzo paese",
+    "nota": "Usi {kgRisotto} kg e tutti ne parlano. Basta un fungo cattivo e finisci in ospedale.",
     "esiti": {
       "buoni": {
         "scena": "risotto",
         "titolo": "Ti è andata bene",
-        "testo": "Risotto memorabile. Non è una strategia: è fortuna con il burro."
+        "testo": "Bis, tris e scarpetta. Fra gli invitati c’era anche il controllore: da oggi ti saluta per primo."
       },
       "tossici": {
         "scena": "ospedale",
-        "titolo": "Era quello viola",
-        "testo": "Il primo cucchiaio era delizioso. Del secondo non ricordi niente. Il prossimo sabato lo passi in ospedale."
+        "titolo": "Servito a mezzo paese",
+        "testo": "Il primo cucchiaio era delizioso. Del secondo non si ricorda nessuno."
       }
+    },
+    "domani": {
+      "chiacchiera": 0.15
     }
   },
   "grotto": {
     "testo": "Vai al grotto a raccontarla",
-    "nota": "{costoGrotto} franchi. La reputazione cresce, i porcini pure.",
+    "nota": "{costoGrotto} franchi. La reputazione cresce, i porcini pure. E qualcuno ti dice dove sarà la guardia.",
     "esiti": {
       "sempre": {
         "scena": "grotto",
         "titolo": "Al grotto",
         "testo": "Al primo boccalino il porcino pesava tre etti. Al terzo, due chili. Nessuno ha obiettato."
       }
+    },
+    "domani": {
+      "controllo": 0.5
     }
   },
   "vendi": {
@@ -1649,15 +2986,141 @@ export const DOMENICA = {
   },
   "sopralluogo": {
     "testo": "Fai un sopralluogo",
-    "nota": "Scopri le due valli migliori per sabato prossimo.",
+    "nota": "Scopri le due valli migliori per sabato prossimo, e il posteggio giusto.",
     "esiti": {
       "sempre": {
         "scena": "sopralluogo",
         "titolo": "Sopralluogo",
         "testo": "Binocolo, taccuino, aria indifferente. Hai sentito odore di porcini in due posti."
       }
+    },
+    "domani": {
+      "resa": 1.1
+    }
+  },
+  "riposo": {
+    "testo": "Divano, tutto il giorno",
+    "nota": "Sabato prossimo arrivi nel bosco con le gambe fresche.",
+    "domani": {
+      "rischio": 0.4,
+      "resa": 1.15
+    },
+    "esiti": {
+      "sempre": {
+        "scena": "riposo",
+        "titolo": "Non ci sei per nessuno",
+        "testo": "Dormi undici ore. Ti svegli solo per girare il cuscino e dare torto al meteo."
+      }
+    }
+  },
+  "visita": {
+    "testo": "Vai a trovare qualcuno",
+    "nota": "Porti {kgVisita} kg di funghi. Chi ti vuole bene, poi, ti aiuta.",
+    "esiti": {
+      "sempre": {
+        "scena": "visita",
+        "titolo": "Permesso?",
+        "testo": "Suoni il campanello con il cestino bene in vista."
+      }
     }
   }
+};
+
+export const OCCASIONI = [
+  {
+    "id": "sagra",
+    "nome": "Sagra della castagna",
+    "testo": "Fisarmonica, castagne e un palco senza scalini.",
+    "attivita": "grotto",
+    "premio": {
+      "rep": 4
+    }
+  },
+  {
+    "id": "scopa",
+    "nome": "Torneo di scopa",
+    "testo": "Primo premio in contanti, secondo premio un salame.",
+    "attivita": "grotto",
+    "premio": {
+      "franchi": 60
+    }
+  },
+  {
+    "id": "pullman",
+    "nome": "Pullman al ristorante",
+    "testo": "Cinquantadue coperti prenotati, tutti con risotto ai porcini.",
+    "attivita": "vendi",
+    "premio": {
+      "franchi": 60
+    }
+  },
+  {
+    "id": "cresima",
+    "nome": "Cresima in famiglia",
+    "testo": "Ventisei parenti a tavola e una sola pentola.",
+    "attivita": "risotto",
+    "premio": {
+      "rep": 4
+    }
+  },
+  {
+    "id": "esperti",
+    "nome": "Porte aperte al controllo",
+    "testo": "Oggi c’è tutta la commissione, con le diapositive.",
+    "attivita": "controllo",
+    "premio": {
+      "segni": 2,
+      "rep": 2
+    }
+  },
+  {
+    "id": "nebbia",
+    "nome": "Nebbia sul piano, sole in quota",
+    "testo": "Giornata perfetta per guardare lontano facendo finta di niente.",
+    "attivita": "sopralluogo",
+    "premio": {
+      "rep": 4
+    }
+  },
+  {
+    "id": "silenzio",
+    "nome": "Silenzio irreale",
+    "testo": "Il Renzo ha finito la benzina del decespugliatore.",
+    "attivita": "riposo",
+    "premio": {
+      "rep": 1
+    },
+    "effetti": {
+      "resa": 1.15
+    }
+  },
+  {
+    "id": "onomastico",
+    "nome": "Onomastici in blocco",
+    "testo": "Il calendario oggi festeggia mezzo paese. Le porte sono aperte.",
+    "attivita": "visita",
+    "premio": {
+      "rep": 4
+    }
+  }
+];
+
+export const INTOSSICAZIONI = {
+  "pancia": {
+    "scena": "dubbi",
+    "titolo": "Mal di pancia",
+    "testo": "Arriva nella notte. Quello di sabato sera non era «un po’ particolare»: era cattivo, aveva {segno}. Adesso lo sai tu, e lo sa anche il tuo bagno."
+  },
+  "ospedale": {
+    "scena": "ospedale",
+    "titolo": "Era quello con {segno}",
+    "testo": "La dottoressa mostra il fungo ai tirocinanti, poi mostra te. Il prossimo sabato lo passi qui."
+  }
+};
+
+export const CAMBIO = {
+  "titolo": "Primo freddo",
+  "testo": "Con il primo freddo il bosco cambia umore: un segno che era buono è diventato cattivo. Nessuno sa quale. Quelli cattivi restano cattivi, gli altri sono tutti da riscoprire."
 };
 
 export const RIVALI = [

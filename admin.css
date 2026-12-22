@@ -86,7 +86,16 @@
 .calore { margin-top: 12px; }
 .calore td { border-left: 2px solid #fff6e6; border-top: 2px solid #fff6e6; }
 
+.admin input[type=color] { width: 100%; height: 38px; padding: 3px; border: 1px solid var(--riga); border-radius: 4px; background: #fff; }
+.testa .fungo { width: 92px; }
+.segni { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 4px 20px; }
+.segni > div { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; }
+.fianco { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.puntate { margin: 6px 0 0; padding: 0; list-style: none; }
+.puntate button { padding: 4px 0; border: 0; background: none; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
 @media (max-width: 1000px) {
+  .fianco { grid-template-columns: 1fr; }
   .corpo, .due { grid-template-columns: minmax(0, 1fr); }
   .corpo { padding: 14px; }
   .corpo nav { position: static; }

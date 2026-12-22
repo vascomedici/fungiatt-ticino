@@ -6,10 +6,13 @@ Otto sabati, una gerla e nessuna vergogna. Un gioco goliardico nel browser: sceg
 
 ## Come funziona
 
-1. **Cartina.** Oltre alla meteo ci sono eventi di valle (derby, polentata, rally, pranzo dalla zia) e voci di paese. Ogni stagione qualcuno ha la vena giusta e qualcuno la luna storta: il gioco tiene il conto di chi ci azzecca.
-2. **Bosco a tappe.** A ogni tappa scegli fra due sentieri o torni alla macchina. La prima è sicura, poi il rischio sale. Un guaio ti costa una parte della gerla e chiude la giornata.
-3. **Controllo e domenica.** Peso, orari e patentino contano. I funghi dubbi si fanno controllare, oppure si rischia il risotto.
-4. **Classifica del grotto.** I personaggi giocano la tua stessa stagione. Il Rezz è sempre primo.
+1. **Commissione.** All'inizio qualcuno in paese ti chiede qualcosa: chili per il grotto, una specie precisa per la zia, quattro valli per l'ente turistico. Ne scegli una fra tre.
+2. **Cartina.** Oltre alla meteo ci sono eventi di valle (derby, polentata, rally, pranzo dalla zia) e voci di paese. Ogni stagione qualcuno ha la vena giusta e qualcuno la luna storta: il gioco tiene il conto di chi ci azzecca.
+3. **Bosco a tappe.** A ogni tappa scegli fra due sentieri o torni alla macchina. La prima è sicura, poi il rischio sale. Un guaio ti costa una parte della gerla e chiude la giornata.
+4. **Funghi da riconoscere.** Ogni fungo ha uno o due segni: baffi, cravatta, calze a righe. Alcuni segni sono cattivi, cambiano a ogni stagione e il primo freddo ne aggiunge uno. Il taccuino ricorda quello che hai scoperto. Specie e segni sono inventati e non servono a riconoscere i funghi veri.
+5. **Personaggi con memoria.** Il Renzo, la Carmela, la Pierina e il Fausto hanno una storia in tre puntate. Come li tratti decide come continua e se ti danno una mano.
+6. **Domenica.** Controllo, risotto, grotto, vendita, sopralluogo, divano o visita: ogni scelta cambia anche il sabato dopo. Peso, orari e patentino contano ai controlli sulla strada.
+7. **Classifica del grotto.** I personaggi giocano la tua stessa stagione. Il Rezz è sempre primo.
 
 Record e giorni di fila restano nel browser di chi gioca. Il gioco non raccoglie né invia dati.
 
@@ -22,12 +25,12 @@ npm start   # gioco: http://localhost:8137, admin: http://localhost:8137/admin.h
 npm test
 ```
 
-L'**admin** modifica domande, risposte, probabilità, gadget, bosco, eventi, voci, rivali, valli e testi, con un simulatore che mostra l'effetto sul punteggio. Salva in `src/dati.js` e tiene le versioni precedenti in `.storico/`. Il salvataggio funziona solo in locale: online l'admin serve per provare.
+L'**admin** modifica domande, risposte, probabilità, gadget, funghi e segni, personaggi, commissioni, domeniche, bosco, eventi, voci, rivali, valli e testi, con un simulatore che mostra l'effetto sul punteggio. Salva in `src/dati.js` e tiene le versioni precedenti in `.storico/`. Il salvataggio funziona solo in locale: online l'admin serve per provare.
 
 | Cosa | File |
 |---|---|
 | Tutti i contenuti e le probabilità | `src/dati.js`, scritto dall'admin |
-| Formule, gadget, eventi, bosco, controlli | `src/gioco.js` |
+| Formule, gadget, funghi, storie, commissioni, bosco, controlli | `src/gioco.js` |
 | Validità dei dati | `src/controlla.js` |
 | Giocatori automatici, rivali e classifica | `src/simula.js` |
 | Record e giorni di fila | `src/record.js` |

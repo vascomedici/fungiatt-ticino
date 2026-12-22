@@ -1,11 +1,15 @@
 // Controlla che i dati del gioco stiano in piedi. Lo usano l'admin, il server locale e i test.
-import { EFFETTI, EFFETTI_EVENTO, CONDIZIONI, MOMENTI, PARTENZE, adatto } from './gioco.js';
+import { EFFETTI, EFFETTI_EVENTO, CONDIZIONI, MOMENTI, PARTENZE, SABATI, TRAGUARDI, adatto } from './gioco.js';
 import { STRATEGIE } from './simula.js';
-import { NOMI_SCENE } from './disegni.js';
+import { NOMI_SCENE, NOMI_FORME, SEGNI_DISEGNATI } from './disegni.js';
 
-export const SEZIONI = ['PARAMETRI', 'GADGET', 'IMPREVISTI', 'EVENTI', 'FONTI', 'LUOGHI', 'GUAI', 'SORPRESE', 'RITROVI', 'CONTROLLO', 'MOSSE', 'INFRAZIONI', 'DOMENICA', 'RIVALI', 'VALLI', 'PAESI', 'LUNE', 'TITOLI'];
+export const SEZIONI = ['PARAMETRI', 'GADGET', 'SPECIE', 'SEGNI', 'IMPREVISTI', 'PERSONAGGI', 'EVENTI', 'FONTI', 'LUOGHI', 'GUAI', 'SORPRESE', 'RITROVI', 'CONTROLLO', 'MOSSE', 'INFRAZIONI', 'COMMISSIONI', 'DOMENICA', 'OCCASIONI', 'INTOSSICAZIONI', 'CAMBIO', 'RIVALI', 'VALLI', 'PAESI', 'LUNE', 'TITOLI'];
 // Parametri che sono probabilità o quote: da 0 a 1
-export const QUOTE = ['controlloInRegola', 'controlloInfrazione', 'controlloExtra', 'nascondi', 'chiacchiera', 'dubbi', 'tossici', 'micologia', 'erroreOcchio', 'resaBuio', 'settimanaPiovosa', 'favonio', 'quotaTappa', 'rischioTappa', 'controlloTappa', 'sorpresa'];
+export const QUOTE = ['controlloInRegola', 'controlloInfrazione', 'controlloExtra', 'nascondi', 'chiacchiera', 'tossici', 'dueSegni', 'seguito', 'fuoriPosto', 'erroreOcchio', 'resaBuio', 'settimanaPiovosa', 'favonio', 'quotaTappa', 'rischioTappa', 'controlloTappa', 'sorpresa'];
+
+// Segnaposto ammessi solo in una sezione, oltre ai nomi dei parametri
+const SEGNAPOSTO = { valle: 'FONTI', quanto: 'COMMISSIONI', segno: 'INTOSSICAZIONI' };
+const ATTIVITA = ['controllo', 'risotto', 'grotto', 'vendi', 'sopralluogo', 'riposo', 'visita'];
 
 const numero = x => typeof x === 'number' && Number.isFinite(x), pieno = x => typeof x === 'string' && x.trim() !== '';
 
@@ -18,23 +22,40 @@ export function controlla(d) {
     if (typeof x === 'string') {
       serve(pieno(x), `${dove}: c’è un testo vuoto.`);
       serve(!/[<>]/.test(x), `${dove}: nei testi non si possono usare < e >.`);
-      for (const [, k] of x.matchAll(/\{(\w+)\}/g)) serve(k in d.PARAMETRI || (k === 'valle' && dove.startsWith('Dati › FONTI')), `${dove}: {${k}} non è un parametro.`);
+      for (const [, k] of x.matchAll(/\{(\w+)\}/g)) serve(k in d.PARAMETRI || (SEGNAPOSTO[k] && dove.startsWith('Dati › ' + SEGNAPOSTO[k])), `${dove}: {${k}} non è un parametro.`);
     } else if (typeof x === 'number') serve(numero(x), `${dove}: numero non valido.`);
     else if (x && typeof x === 'object') Object.entries(x).forEach(([k, v]) => visita(v, `${dove} › ${v?.titolo ?? v?.nome ?? (/^\d+$/.test(k) ? +k + 1 : k)}`));
     else serve(typeof x === 'boolean', `${dove}: manca un valore.`);
   })(d, 'Dati');
 
   for (const [k, v] of Object.entries(d.PARAMETRI)) serve(numero(v) && v >= 0 && (!QUOTE.includes(k) || v <= 1), `Parametro ${k}: valore fuori scala.`);
+  const intero = (k, da, a) => serve(Number.isInteger(d.PARAMETRI[k]) && d.PARAMETRI[k] >= da && d.PARAMETRI[k] <= a, `Parametro ${k}: serve un numero intero fra ${da} e ${a}.`);
+  // almeno un segno deve restare buono, anche dopo il primo freddo
+  intero('segniCattivi', 1, Object.keys(d.SEGNI).length - 2); intero('segniNoti', 0, d.PARAMETRI.segniCattivi); intero('cambioSegni', 0, SABATI + 1); intero('lezione', 0, 10); intero('cattiviOspedale', 1, 99);
   serve(Number.isInteger(d.PARAMETRI.postiZaino) && d.PARAMETRI.postiZaino >= 1, 'Lo zaino deve avere almeno un posto.');
 
+  const effettiValidi = (effetti, nome) => {
+    for (const [k, v] of Object.entries(effetti ?? {})) {
+      const tipo = EFFETTI[k]?.tipo;
+      serve(tipo === 'si' ? v === true : tipo === 'per' ? numero(v) && v > 0 && v <= 10 : tipo === 'prob' ? numero(v) && v >= 0 && v <= 1 : tipo === 'piu' && numero(v) && Math.abs(v) <= 1, `${nome}: effetto «${EFFETTI[k]?.nome ?? k}» fuori scala.`);
+    }
+  };
   for (const [id, o] of Object.entries(d.GADGET)) {
     serve(/^[a-z][a-z0-9]*$/.test(id), `Gadget ${id}: codice non valido.`);
     serve(pieno(o.nome) && pieno(o.testo), `Gadget ${id}: servono nome e descrizione.`);
     serve(Number.isInteger(o.prezzo) && o.prezzo >= 0, `${o.nome}: il prezzo deve essere un numero intero.`);
-    for (const [k, v] of Object.entries(o.effetti ?? {})) {
-      const tipo = EFFETTI[k]?.tipo;
-      serve(tipo === 'si' ? v === true : tipo === 'per' ? numero(v) && v > 0 && v <= 10 : tipo === 'prob' ? numero(v) && v >= 0 && v <= 1 : tipo === 'piu' && numero(v) && Math.abs(v) <= 1, `${o.nome}: effetto «${EFFETTI[k]?.nome ?? k}» fuori scala.`);
-    }
+    effettiValidi(o.effetti, o.nome);
+  }
+
+  for (const [id, s] of Object.entries(d.SEGNI)) serve(SEGNI_DISEGNATI.includes(id) && pieno(s.nome) && pieno(s.zona), `Segno ${s.nome ?? id}: manca il nome o il disegno.`);
+  for (const s of Object.values(d.SPECIE)) serve(pieno(s.nome) && NOMI_FORME.includes(s.forma) && /^#[0-9a-f]{6}$/i.test(s.colore) && s.peso > 0 && s.peso <= 5 && Array.isArray(s.dove) && s.dove.length > 0 && s.dove.every(l => l in d.LUOGHI), `${s.nome}: controlla forma, colore, peso e dove cresce.`);
+  for (const [id, l] of Object.entries(d.LUOGHI)) serve(Object.values(d.SPECIE).some(s => s.dove?.includes(id)), `${l.nome}: qui non cresce nessun fungo.`);
+
+  for (const [id, c] of Object.entries(d.PERSONAGGI)) {
+    for (const t of ['amico', 'nemico']) { serve(pieno(c[t]?.nota) && pieno(c[t]?.finale), `${c.nome}: servono nota e finale, da amico e da nemico.`); effettiValidi(c[t]?.effetti, c.nome); }
+    serve(pieno(c.visita?.testo), `${c.nome}: manca il testo della visita.`);
+    const puntate = Array.isArray(d.IMPREVISTI) ? d.IMPREVISTI.filter(i => i.storia === id) : [], ha = (n, tono) => puntate.some(i => i.puntata === n && (!i.tono || i.tono === tono));
+    serve(puntate.some(i => i.puntata === 1 && !i.tono) && [2, 3].every(n => ha(n, 'amico') && ha(n, 'nemico')), `${c.nome}: la storia deve avere tre puntate, e dalla seconda una versione per gli amici e una per i nemici.`);
   }
 
   if (!serve(Array.isArray(d.IMPREVISTI) && d.IMPREVISTI.every(i => Array.isArray(i.scelte) && i.quando && i.scelte.every(s => Array.isArray(s.esiti))), 'Imprevisti: struttura non valida.')) return errori;
@@ -44,13 +65,23 @@ export function controlla(d) {
     serve(NOMI_SCENE.includes(i.scena), `${i.titolo}: scena sconosciuta.`);
     serve(i.momento in MOMENTI, `${i.titolo}: manca il momento in cui capita.`);
     serve(i.scelte.some(s => !s.serve), `${i.titolo}: serve almeno una risposta senza gadget.`);
+    serve(i.storia ? i.storia in d.PERSONAGGI && [1, 2, 3].includes(i.puntata) && [undefined, 'amico', 'nemico'].includes(i.tono) : !i.puntata && !i.tono && i.scelte.every(s => s.esiti.every(e => e.legame === undefined)), `${i.titolo}: personaggio, puntata e legame non vanno d’accordo.`);
     for (const s of i.scelte) {
       serve(!s.serve || s.serve in d.GADGET, `${i.titolo}: «${s.testo}» chiede un gadget che non esiste.`);
       serve(s.esiti.length > 0, `${i.titolo}: «${s.testo}» non ha esiti.`);
-      for (const e of s.esiti) serve((e.p === undefined || (numero(e.p) && e.p > 0)) && (e.resa === undefined || (numero(e.resa) && e.resa >= 0)) && (e.gerla === undefined || (numero(e.gerla) && e.gerla >= 0)), `${i.titolo}: «${s.testo}» ha un peso o un raccolto non valido.`);
+      for (const e of s.esiti) serve((e.p === undefined || (numero(e.p) && e.p > 0)) && (e.resa === undefined || (numero(e.resa) && e.resa >= 0)) && (e.gerla === undefined || (numero(e.gerla) && e.gerla >= 0)) && (e.legame === undefined || numero(e.legame)), `${i.titolo}: «${s.testo}» ha un peso o un raccolto non valido.`);
     }
   }
   const unici = (lista, nome) => serve(Array.isArray(lista) && lista.length > 0 && new Set(lista.map(x => x.id)).size === lista.length, `${nome}: serve almeno una voce e i codici devono essere diversi.`);
+  const premioValido = x => x && typeof x === 'object' && Object.values(x).every(numero);
+  if (unici(d.COMMISSIONI, 'Commissioni')) {
+    serve(d.COMMISSIONI.length >= 3, 'Commissioni: ne servono almeno tre, perché il giocatore sceglie fra tre.');
+    for (const c of d.COMMISSIONI) serve(pieno(c.nome) && pieno(c.testo) && pieno(c.grazie) && c.tipo in TRAGUARDI && c.quanto > 0 && (c.tipo === 'specie' ? c.quale in d.SPECIE : c.quale === undefined) && (c.entro === undefined || (Number.isInteger(c.entro) && c.entro >= 1 && c.entro <= SABATI)) && premioValido(c.premio), `${c.nome}: controlla richiesta, scadenza (da 1 a ${SABATI} sabati) e premio.`);
+  }
+  if (unici(d.OCCASIONI, 'Occasioni della domenica')) for (const o of d.OCCASIONI) { serve(o.attivita in d.DOMENICA && premioValido(o.premio), `${o.nome}: controlla attività e premio.`); effettiValidi(o.effetti, o.nome); }
+  if (serve(ATTIVITA.every(a => pieno(d.DOMENICA[a]?.testo) && pieno(d.DOMENICA[a]?.nota) && d.DOMENICA[a].esiti) && Object.keys(d.DOMENICA).length === ATTIVITA.length, 'Domenica: manca un’attività.')) for (const a of ATTIVITA) effettiValidi(d.DOMENICA[a].domani, d.DOMENICA[a].testo);
+  for (const m of ['pancia', 'ospedale']) serve(pieno(d.INTOSSICAZIONI[m]?.titolo) && pieno(d.INTOSSICAZIONI[m]?.testo) && NOMI_SCENE.includes(d.INTOSSICAZIONI[m]?.scena), 'Intossicazioni: servono scena, titolo e testo.');
+  serve(pieno(d.CAMBIO.titolo) && pieno(d.CAMBIO.testo), 'Primo freddo: servono titolo e testo.');
   if (unici(d.EVENTI, 'Eventi')) for (const e of d.EVENTI) {
     serve(Array.isArray(e.valli) && e.valli.length > 0 && e.valli.every(v => v in d.VALLI), `${e.nome}: scegli almeno una valle.`);
     for (const [k, v] of Object.entries(e.effetti ?? {})) {
@@ -71,7 +102,7 @@ export function controlla(d) {
   if (Array.isArray(d.RIVALI)) for (const r of d.RIVALI) serve(r.strategia in STRATEGIE, `${r.nome}: modo di giocare sconosciuto.`);
   for (const [id, v] of Object.entries(d.VALLI)) {
     if (!serve(v.paese in d.PAESI && numero(v.viaggio) && v.folla >= 0 && v.folla <= 1 && v.habitat > 0, `${v.nome ?? id}: valori non validi.`)) continue;
-    for (const [ora, h] of Object.entries(PARTENZE)) for (const mese of [8, 9, 10]) serve(d.IMPREVISTI.some(i => adatto(i, { paese: v.paese, arrivo: h + v.viaggio, mese })), `Nessun imprevisto possibile in ${v.nome}, partenza ${ora}, mese ${mese}.`);
+    for (const [ora, h] of Object.entries(PARTENZE)) for (const mese of [8, 9, 10]) serve(d.IMPREVISTI.some(i => !i.storia && adatto(i, { paese: v.paese, arrivo: h + v.viaggio, mese })), `Nessun imprevisto possibile in ${v.nome}, partenza ${ora}, mese ${mese}.`);
   }
   serve(Array.isArray(d.LUNE) && d.LUNE.length > 0, 'Serve almeno un detto sulla luna.');
   serve(Array.isArray(d.TITOLI) && d.TITOLI.length > 1 && d.TITOLI.every(([s], i) => numero(s) && (!i || s < d.TITOLI[i - 1][0])), 'I titoli finali devono avere soglie decrescenti.');

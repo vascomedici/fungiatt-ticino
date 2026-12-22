@@ -1,5 +1,5 @@
 // Tutte le illustrazioni: SVG a campiture piatte. I colori var(--…) cambiano con l'ora (vedi stile.css).
-import { VALLI } from './dati.js';
+import { VALLI, SPECIE } from './dati.js';
 import { proietta, TERRITORI, RESTO_CH, LAGHI } from './mappa.js';
 
 const metti = (x, y, s, dentro, specchia) => `<g transform="translate(${x} ${y}) scale(${specchia ? -s : s} ${s})">${dentro}</g>`;
@@ -85,6 +85,11 @@ const SCENE = {
   castagno: [bosco, '<path d="M400 330Q430 240 404 150L470 120L540 156Q512 240 552 330Z" fill="#6b4a32"/><path d="M476 122L540 156Q512 240 552 330H494Q500 220 476 122Z" fill="#4f3524"/><path d="M456 330Q450 262 478 250Q506 262 500 330Z" fill="#2c2018"/><g fill="#c98a2c"><circle cx="390" cy="112" r="56"/><circle cx="470" cy="72" r="70"/><circle cx="556" cy="112" r="58"/></g><g fill="#a56c1d"><circle cx="522" cy="132" r="42"/><circle cx="586" cy="136" r="34"/></g>' + F(160, 1.3)],
   felci: [bosco, F(230, 1.3) + '<g fill="none" stroke="#4f8a4a" stroke-width="9" stroke-linecap="round">' + [40, 130, 330, 420, 510, 610].map((x, i) => `<path d="M${x} 346Q${x - 30} ${290 - i % 2 * 14} ${x - 62} ${286}M${x} 346Q${x + 4} ${276 - i % 3 * 10} ${x - 8} ${252 - i % 3 * 10}M${x} 346Q${x + 32} ${292 - i % 2 * 12} ${x + 62} ${290}"/>`).join('') + '</g>'],
   pietraia: [valle, '<g fill="#8b929a"><path d="M280 334L330 262L400 256L436 334Z"/><path d="M420 336L470 220L560 214L610 336Z"/><path d="M590 336L628 272L690 266L730 336Z"/></g><g fill="#646c75"><path d="M400 256L436 334H372Z"/><path d="M560 214L610 336H520Z"/><path d="M690 266L730 336H662Z"/></g><g fill="#a9b0b7"><ellipse cx="300" cy="338" rx="34" ry="12"/><ellipse cx="450" cy="342" rx="42" ry="13"/></g>' + F(150, 1.3)],
+  carmela: [bosco, F(150, 1.3) + metti(470, 324, 1.5, persona({ giacca: '#8a5a8f', ombra: '#66406b', gonna: '#33415f', testa: 'foulard', colore: '#f2b632', barba: '', mano: '<path d="M12-82H34V-72H12Z" fill="#26201f"/><path d="M32-85H39V-69H32Z" fill="#26201f"/>' }), true)],
+  duello: [bosco, F(150, 1.35) + metti(330, 332, .8, porcino()) + metti(520, 324, 1.4, persona({ giacca: '#7b5aa6', ombra: '#5a3f7d', calze: '#2c2c40', testa: 'capelli', colore: '#5b4038', barba: '' }), true)],
+  mappa: [valle, F(150, 1.3) + metti(470, 324, 1.5, persona({ giacca: '#7b5aa6', ombra: '#5a3f7d', calze: '#2c2c40', testa: 'capelli', colore: '#5b4038', barba: '', mano: '<path d="M20-66L64-72V-30L20-24Z" fill="#fff6e6"/><path d="M28-54L40-44M40-54L28-44M48-60L56-52M56-60L48-52" stroke="#c23b2e" stroke-width="3"/>' }), true)],
+  riposo: [valle, metti(340, 330, 1.7, '<path d="M-70-46Q-70-62-54-62H54Q70-62 70-46V-10H-70Z" fill="#2f6b4f"/><path d="M-78-40H-58V-4H-78ZM58-40H78V-4H58Z" fill="#234f3a"/><path d="M-58-28H58V-8H-58Z" fill="#3d8263"/><path d="M-70-4H-62V2H-70ZM62-4H70V2H62Z" fill="#5a3322"/><circle cx="-40" cy="-40" r="11" fill="#eebc93"/><path d="M-49-36Q-38-14-30-36Q-38-30-49-36Z" fill="#fff6e6"/><path d="M-30-40Q0-52 40-36L58-34V-24H-30Z" fill="#c23b2e"/><path d="M56-38H68V-24H56Z" fill="#5a3322"/>') + '<g fill="var(--ink)" font-family="Josefin Sans, sans-serif" font-weight="700"><text x="290" y="200" font-size="34">z</text><text x="318" y="172" font-size="44">z</text></g>'],
+  visita: [valle, '<path d="M400 140H620V324H400Z" fill="#f3e6cf"/><path d="M380 144L510 74L640 144Z" fill="#a8452f"/><rect x="480" y="226" width="58" height="98" fill="#7b4a22"/><rect x="424" y="178" width="42" height="40" fill="#cfe3e6"/><rect x="556" y="178" width="42" height="40" fill="#cfe3e6"/>' + F(220, 1.35) + metti(330, 330, .3, porcino())],
   controlloCH: [bosco, F(150, 1.3) + metti(470, 322, 1.75, guardia('#4f6b45', '#374d30', '#374d30'), true)],
   controlloIT: [valle, F(130, 1.25) + metti(420, 322, 1.6, guardia('#33415f', '#232e47', '#232e47'), true) + metti(560, 322, 1.6, persona({ giacca: '#33415f', ombra: '#232e47', calze: '#232e47', testa: 'berretto', colore: '#232e47', barba: '#3a2118' }), true)],
   raccolto: [bosco, F(150, 1.3) + metti(400, 330, 1, porcino()) + metti(540, 334, .66, porcino()) + metti(300, 334, .4, porcino())],
@@ -128,12 +133,45 @@ const G = {
 };
 export const icona = id => `<svg class="icona" viewBox="0 0 100 100" aria-hidden="true">${G[id] ?? G.altro}</svg>`;
 
-// funghi: quanti ne spuntano in primo piano. cupo: da 0 a 1, quanto si copre il cielo.
-export function scena(nome, { funghi = 0, cupo = 0 } = {}) {
+// cupo: da 0 a 1, quanto si copre il cielo.
+export function scena(nome, { cupo = 0 } = {}) {
   const [sfondo, primo] = SCENE[nome];
-  const davanti = Array.from({ length: funghi }, (_, i) => metti(292 + i * 62 - (i % 2) * 10, 342 + (i % 2) * 8, .3 + (i * 7 % 3) * .09, porcino())).join('');
   const nubi = cupo ? `<path d="M-900-600H1600V74Q640 ${70 + cupo * 60} 540 ${50 + cupo * 50}Q430 ${80 + cupo * 60} 330 ${54 + cupo * 50}Q210 ${84 + cupo * 60} 120 ${52 + cupo * 50}Q30 ${76 + cupo * 60}-60 60T-900 74Z" fill="#33415f" opacity="${(0.25 + cupo * 0.6).toFixed(2)}"/>` : '';
-  return `<svg class="scena" viewBox="0 0 680 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${PUNTINI}${cielo}${nubi}${sfondo}${terreno}<g data-p="24">${primo}${davanti}</g></svg>`;
+  return `<svg class="scena" viewBox="0 0 680 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${PUNTINI}${cielo}${nubi}${sfondo}${terreno}<g data-p="24">${primo}</g></svg>`;
+}
+
+// ---- Funghi da riconoscere, riquadro 100x120 ----
+// Specie e segni sono inventati e assurdi apposta: nessuno deve poterli usare come guida nel bosco vero.
+const FORME = {
+  tondo: ['M8 60Q6 18 50 16Q94 18 92 60Q50 74 8 60Z', 16], campana: ['M16 66Q18 18 50 12Q82 18 84 66Q50 78 16 66Z', 12],
+  piatto: ['M3 56Q8 32 50 28Q92 32 97 56Q50 70 3 56Z', 28], imbuto: ['M6 34Q50 22 94 34Q80 62 62 68H38Q20 62 6 34Z', 28],
+  punta: ['M12 64Q36 50 50 8Q64 50 88 64Q50 78 12 64Z', 10], gobbo: ['M8 62Q0 26 38 24Q50 4 72 22Q98 30 92 62Q50 75 8 62Z', 15],
+};
+export const NOMI_FORME = Object.keys(FORME);
+const GAMBO = 'M36 56Q39 84 33 108Q50 117 67 108Q61 84 64 56Z';
+const cuore = (x, y) => `<path d="M${x} ${y + 9}C${x - 15} ${y - 2} ${x - 7} ${y - 11} ${x} ${y - 4}C${x + 7} ${y - 11} ${x + 15} ${y - 2} ${x} ${y + 9}Z"/>`;
+// Ogni segno: dietro al cappello, sopra al cappello (ritagliato) oppure davanti a tutto. y è la cima del cappello.
+const SEGNI_DISEGNO = {
+  quadretti: { cappello: '<path d="M14 0V90M34 0V90M54 0V90M74 0V90M94 0V90M0 22H100M0 40H100M0 58H100M0 76H100" stroke="#fff6e6" stroke-width="8" opacity=".85"/>' },
+  righe: { cappello: '<path d="M-20 80L30 0M0 90L56 0M24 90L80 0M50 90L106 0M76 90L132 0" stroke="#2b4f86" stroke-width="8"/><path d="M-10 85L43 0M12 90L68 0M37 90L93 0M63 90L119 0" stroke="#fff6e6" stroke-width="4"/>' },
+  cuori: { cappello: y => `<g fill="#fff6e6">${cuore(50, Math.min(42, Math.max(34, y + 17)))}${cuore(28, Math.min(54, Math.max(51, y + 32)))}${cuore(72, Math.min(54, Math.max(51, y + 32)))}</g>` },
+  ciuffo: { davanti: y => `<path d="M50 ${y + 3}Q40 ${y - 8} 30 ${y - 9}M50 ${y + 3}Q47 ${y - 12} 44 ${y - 16}M50 ${y + 3}Q54 ${y - 12} 60 ${y - 16}M50 ${y + 3}Q62 ${y - 6} 71 ${y - 8}" stroke="#26201f" stroke-width="4.5" fill="none" stroke-linecap="round"/>` },
+  orecchie: { dietro: y => `<path d="M20 ${y + 26}L20 ${y - 13}L44 ${y + 10}ZM80 ${y + 26}L80 ${y - 13}L56 ${y + 10}Z" fill="#5b4038"/><path d="M25 ${y + 14}L25 ${y - 3}L36 ${y + 8}ZM75 ${y + 14}L75 ${y - 3}L64 ${y + 8}Z" fill="#eebc93"/>` },
+  occhiali: { davanti: '<g fill="#e5f0f1" stroke="#26201f" stroke-width="3.5"><circle cx="39" cy="84" r="9"/><circle cx="61" cy="84" r="9"/><path d="M48 83Q50 81 52 83" fill="none"/></g><circle cx="40" cy="85" r="2.6" fill="#26201f"/><circle cx="60" cy="85" r="2.6" fill="#26201f"/>' },
+  baffi: { davanti: '<path d="M50 85Q42 78 34 86Q28 91 22 84Q24 98 38 96Q47 95 50 89Q53 95 62 96Q76 98 78 84Q72 91 66 86Q58 78 50 85Z" fill="#3a2118"/>' },
+  cravatta: { davanti: '<path d="M44 73H56L53 81H47Z" fill="#8f2622"/><path d="M47 81H53L59 101L50 110L41 101Z" fill="#c23b2e"/><path d="M45 92L56 88M43 100L58 95" stroke="#f3e6cf" stroke-width="2.5"/>' },
+  calze: { gambo: '<path d="M20 91H80V97H20ZM20 103H80V109H20Z" fill="#c23b2e"/><path d="M20 97H80V103H20ZM20 109H80V120H20Z" fill="#fff6e6"/>' },
+  bollino: { davanti: y => `<circle cx="76" cy="${y + 28}" r="15" fill="#f07d1a" stroke="#fff6e6" stroke-width="3"/><path d="M69 ${y + 35}L83 ${y + 21}" stroke="#fff6e6" stroke-width="3.5"/><circle cx="71" cy="${y + 23}" r="3.2" fill="#fff6e6"/><circle cx="81" cy="${y + 33}" r="3.2" fill="#fff6e6"/>` },
+};
+export const SEGNI_DISEGNATI = Object.keys(SEGNI_DISEGNO);
+const NEUTRO = { forma: 'tondo', colore: '#c9b48f' };
+// Senza specie disegna un fungo qualunque: serve al taccuino per mostrare un segno solo
+export function fungo(specie, segni = []) {
+  const { forma, colore } = SPECIE[specie] ?? NEUTRO, [cappello, y] = FORME[forma] ?? FORME.tondo;
+  const strato = nome => segni.map(s => SEGNI_DISEGNO[s]?.[nome]).filter(Boolean).map(d => typeof d === 'function' ? d(y) : d).join('');
+  return `<svg class="fungo" viewBox="0 -6 100 124" aria-hidden="true"><defs><clipPath id="cappello-${forma}"><path d="${cappello}"/></clipPath><clipPath id="gambo"><path d="${GAMBO}"/></clipPath></defs>
+  <path d="${GAMBO}" fill="#f4e4c4"/><path d="M54 56H64Q61 84 67 108Q60 112 52 113Q58 84 54 56Z" fill="#d3b58c"/><g clip-path="url(#gambo)">${strato('gambo')}</g>${strato('dietro')}
+  <path d="${cappello}" fill="${colore}"/><g clip-path="url(#cappello-${forma})"><path d="M60 0H110V90H50Q72 48 60 0Z" fill="#000" opacity=".2"/><ellipse cx="32" cy="${y + 16}" rx="13" ry="6" transform="rotate(-28 32 ${y + 16})" fill="#fff" opacity=".3"/>${strato('cappello')}</g>${strato('davanti')}</svg>`;
 }
 
 // ---- Cartina ----

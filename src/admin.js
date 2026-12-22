@@ -1,8 +1,8 @@
 // Dashboard: modifica in memoria gli stessi oggetti che usa la logica di gioco, quindi il simulatore vede subito le modifiche.
 // Il salvataggio passa dal server locale (npm start). Online si può solo provare.
 import * as modulo from './dati.js';
-import { EFFETTI, EFFETTI_EVENTO, CONDIZIONI, MOMENTI, probabilita, valore, valoreAtteso } from './gioco.js';
-import { scena, icona, NOMI_SCENE } from './disegni.js';
+import { EFFETTI, EFFETTI_EVENTO, CONDIZIONI, MOMENTI, TRAGUARDI, probabilita, valore, valoreAtteso } from './gioco.js';
+import { scena, icona, fungo, NOMI_SCENE, NOMI_FORME } from './disegni.js';
 import { STRATEGIE, simula } from './simula.js';
 import { controlla, SEZIONI, QUOTE } from './controlla.js';
 
@@ -23,6 +23,7 @@ const TIPI = {
   area: (via, v) => `<textarea rows="2" data-via="${via}" data-tipo="testo">${esc(v)}</textarea>`,
   num: (via, v, o) => `<input type="number" step="${o.passo ?? 1}" data-via="${via}" data-tipo="num"${o.facoltativo ? ' data-facoltativo' : ''} value="${v ?? ''}" placeholder="${o.vuoto ?? ''}">`,
   quota: (via, v) => `<span class="cursore"><input type="range" min="0" max="100" data-via="${via}" data-tipo="quota" value="${Math.round(v * 100)}" aria-hidden="true" tabindex="-1"><input type="number" min="0" max="100" data-via="${via}" data-tipo="quota" value="${+(v * 100).toFixed(1)}"><i>%</i></span>`,
+  colore: (via, v) => `<input type="color" data-via="${via}" data-tipo="testo" value="${esc(v)}">`,
   si: (via, v) => `<input type="checkbox" data-via="${via}" data-tipo="si"${v ? ' checked' : ''}>`,
   uno: (via, v, o) => `<select data-via="${via}" data-tipo="uno">${o.voci.map(([k, t]) => `<option value="${esc(k)}"${k === (v ?? '') ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`,
 };
@@ -37,9 +38,17 @@ const PARAM = {
     nascondi: ['Nascondere i funghi riesce', 'Il thermos si aggiunge qui'], chiacchiera: ['Attaccare bottone riesce', 'Il nocino si aggiunge qui'],
     multaNascondi: ['Multa se ti scoprono a nascondere', 'Moltiplica la multa base'], multaChiacchiera: ['Multa se il bottone non attacca', 'Moltiplica la multa base'], recidiva: ['Aumento per ogni verbale già preso', '0,5 vuol dire metà multa in più ogni volta'],
   },
-  'Funghi dubbi': { dubbi: ['Ne trovi, a ogni tappa'], tossici: ['Quelli dubbi sono velenosi'], micologia: ['Dubbi in meno per ogni domenica al controllo'] },
+  'Funghi da riconoscere': {
+    tossici: ['Un fungo è cattivo'], dueSegni: ['Un fungo ha due segni invece di uno'], segniCattivi: ['Segni cattivi ogni stagione'], segniNoti: ['Segni cattivi già noti all’inizio'],
+    cambioSegni: ['Primo freddo, dal sabato numero', 'Un segno buono diventa cattivo. 0 vuol dire mai'], lezione: ['Segni spiegati a ogni controllo'],
+  },
+  'Mangiare e imparare': {
+    cattiviOspedale: ['Funghi cattivi a cena per finire in ospedale', 'Con meno è solo mal di pancia. Con il risotto ne basta uno'], repPancia: ['Reputazione persa col mal di pancia'], repOspedale: ['Reputazione persa in ospedale'],
+    kgRisotto: ['Chili che servono per il risotto'], repRisotto: ['Reputazione dal risotto riuscito'], kgVisita: ['Chili che porti in visita'],
+  },
+  'Personaggi e commissioni': { seguito: ['Una storia già cominciata va avanti', 'Ogni sabato in cui è possibile'], repMancata: ['Reputazione persa se manchi la commissione'] },
   'Bosco a tappe': {
-    kgMassimi: ['Chili nel bosco in una giornata perfetta'], quotaTappa: ['Parte che raccogli a ogni tappa'], affinita: ['Raccolto nel posto giusto', 'Moltiplicatore quando il sentiero è adatto a pioggia o temperatura'],
+    kgMassimi: ['Chili nel bosco in una giornata perfetta'], quotaTappa: ['Parte che raccogli a ogni tappa'], affinita: ['Raccolto nel posto giusto', 'Moltiplicatore quando il sentiero è adatto a pioggia o temperatura'], fuoriPosto: ['Raccolto nella giornata sbagliata', 'Quando al sentiero serve un altro tempo'],
     rischioTappa: ['Rischio in più a ogni tappa', 'La prima è sempre sicura'], tappeMassime: ['Tappe al massimo'], sorpresa: ['Sorpresa, a ogni tappa'],
   },
   'Cartina e indizi': {
@@ -68,16 +77,17 @@ const PAGINE = {
     const i = dati.IMPREVISTI[aperto], v = `IMPREVISTI.${aperto}`;
     const gadget = [['', 'Sempre disponibile'], ...Object.entries(dati.GADGET).map(([k, g]) => [k, 'Serve: ' + g.nome])];
     return `<h1>Imprevisti</h1><p class="intro">Ogni sabato ne può uscire uno. «Bosco ×» agisce su quello che resta da trovare, «Gerla ×» sui funghi già presi. Il peso dice quanto è probabile un esito rispetto agli altri della stessa risposta.</p>
-    <div class="due"><ul class="elenco">${dati.IMPREVISTI.map((x, k) => `<li><button type="button" data-fai="apri" data-arg="${k}" aria-current="${k === aperto}">${esc(x.titolo)}<small>${freq ? `${Math.round(freq[x.id] * 100) || 0} stagioni su 100` : '&nbsp;'}</small></button></li>`).join('')}<li>${azione('nuovoImprevisto', 'Nuovo imprevisto', '', 'forte')}</li></ul>
+    <div class="due"><ul class="elenco">${dati.IMPREVISTI.map((x, k) => `<li><button type="button" data-fai="apri" data-arg="${k}" aria-current="${k === aperto}">${esc(x.titolo)}<small>${x.storia ? `${esc(dati.PERSONAGGI[x.storia]?.nome ?? '?')}, puntata ${x.puntata ?? '?'}${x.tono ? `, da ${x.tono}` : ''}. ` : ''}${freq ? `${Math.round(freq[x.id] * 100) || 0} stagioni su 100` : '&nbsp;'}</small></button></li>`).join('')}<li>${azione('nuovoImprevisto', 'Nuovo imprevisto', '', 'forte')}</li></ul>
     <div class="scheda"><div class="anteprima">${scena(i.scena)}</div>
       ${campo('Titolo', `${v}.titolo`)}${campo('Domanda', `${v}.testo`, 'area')}
       <div class="riga">${campo('Scena', `${v}.scena`, 'uno', { voci: NOMI_SCENE.map(n => [n, n]) })}${campo('Momento', `${v}.momento`, 'uno', { voci: Object.entries(MOMENTI) })}${campo('Dalle ore', `${v}.quando.dalle`, 'num', { passo: 0.5, facoltativo: true, vuoto: '0' })}${campo('Prima delle', `${v}.quando.prima`, 'num', { passo: 0.5, facoltativo: true, vuoto: '24' })}</div>
       <div class="riga"><div class="campo"><span>Dove (nessuno: ovunque)</span>${fra(`${v}.quando.paesi`, Object.entries(dati.PAESI).map(([k, p]) => [k, p.nome]))}</div><div class="campo"><span>Quando (nessuno: sempre)</span>${fra(`${v}.quando.mesi`, [[8, 'agosto'], [9, 'settembre'], [10, 'ottobre']])}</div></div>
+      <div class="riga">${campo('Storia di', `${v}.storia`, 'uno', { voci: [['', 'Nessuno, è un imprevisto qualunque'], ...Object.entries(dati.PERSONAGGI).map(([k, c]) => [k, c.nome])] })}${i.storia ? campo('Puntata', `${v}.puntata`, 'num') + campo('Capita se', `${v}.tono`, 'uno', { voci: [['', 'In ogni caso'], ['amico', 'Ti è amico'], ['nemico', 'Ce l’ha con te']] }) : ''}</div>
       <h2>Risposte</h2>${i.scelte.map((s, n) => { const w = `${v}.scelte.${n}`; return `<fieldset class="risposta"><legend>Risposta ${n + 1}</legend>
         <div class="riga">${campo('Testo', `${w}.testo`, 'testo', { classe: 'largo' })}${campo('Gadget', `${w}.serve`, 'uno', { voci: gadget })}</div>
         ${esitiBarra(w)}
         ${s.esiti.map((e, m) => { const z = `${w}.esiti.${m}`; return `<div class="esito">${campo(`Esito ${m + 1}`, `${z}.testo`, 'area')}
-          <div class="riga">${campo('Peso', `${z}.p`, 'num', { facoltativo: true, vuoto: '1' })}${campo('Bosco ×', `${z}.resa`, 'num', { passo: 0.05, facoltativo: true, vuoto: '1' })}${campo('Gerla ×', `${z}.gerla`, 'num', { passo: 0.05, facoltativo: true, vuoto: '1' })}${campo('Reputazione', `${z}.rep`, 'num', { facoltativo: true, vuoto: '0' })}${campo('Franchi', `${z}.franchi`, 'num', { facoltativo: true, vuoto: '0' })}${campo('Dritta', `${z}.dritta`, 'si')}<div class="campo"><span>Punti</span><span data-punti="${z}">${chip(e)}</span></div>${s.esiti.length > 1 ? azione('via', 'Togli esito', z, 'togli') : ''}</div></div>`; }).join('')}
+          <div class="riga">${campo('Peso', `${z}.p`, 'num', { facoltativo: true, vuoto: '1' })}${campo('Bosco ×', `${z}.resa`, 'num', { passo: 0.05, facoltativo: true, vuoto: '1' })}${campo('Gerla ×', `${z}.gerla`, 'num', { passo: 0.05, facoltativo: true, vuoto: '1' })}${campo('Reputazione', `${z}.rep`, 'num', { facoltativo: true, vuoto: '0' })}${campo('Franchi', `${z}.franchi`, 'num', { facoltativo: true, vuoto: '0' })}${i.storia ? campo('Legame', `${z}.legame`, 'num', { facoltativo: true, vuoto: '0' }) : ''}${campo('Dritta', `${z}.dritta`, 'si')}${campo('Insegna un segno', `${z}.segno`, 'si')}<div class="campo"><span>Punti</span><span data-punti="${z}">${chip(e)}</span></div>${s.esiti.length > 1 ? azione('via', 'Togli esito', z, 'togli') : ''}</div></div>`; }).join('')}
         <p class="comandi">${azione('nuovoEsito', 'Aggiungi esito', w)}${i.scelte.length > 1 ? azione('via', 'Elimina risposta', w, 'togli') : ''}</p></fieldset>`; }).join('')}
       <p class="comandi">${azione('nuovaRisposta', 'Aggiungi risposta', v, 'forte')}${azione('duplica', 'Duplica imprevisto', aperto)}${dati.IMPREVISTI.length > 1 ? azione('via', 'Elimina imprevisto', v, 'togli') : ''}</p></div></div>`;
   }],
@@ -91,6 +101,24 @@ const PAGINE = {
         ${salva.length ? `<p class="usi">Salva da: ${salva.map(esc).join(', ')}.</p>` : ''}<p class="usi">${usi.length ? `Sblocca risposte in: ${usi.map(esc).join(', ')}.` : 'Non sblocca risposte. Puoi collegarlo dalla sezione Imprevisti.'}</p>
         <p class="comandi">${azione('via', 'Elimina gadget', v, 'togli')}</p></section>`;
     }).join('')}</div><p class="comandi">${azione('nuovoGadget', 'Nuovo gadget', '', 'forte')}</p>`],
+
+  funghi: ['Funghi e segni', () => `<h1>Funghi e segni</h1><p class="intro">Le specie sono inventate e devono restarlo: nessuno deve poter usare il gioco come guida nel bosco vero. Quali segni sono cattivi lo decide il caso, a ogni stagione.</p>
+    <div class="griglia">${Object.entries(dati.SPECIE).map(([k, s], i) => { const v = `SPECIE.${k}`, segni = Object.keys(dati.SEGNI); return `<section class="scheda"><div class="testa"><div data-fungo="${k}" data-segno="${segni[i % segni.length]}">${fungo(k, [segni[i % segni.length]])}</div><div>${campo('Nome', `${v}.nome`)}<div class="riga">${campo('Forma', `${v}.forma`, 'uno', { voci: NOMI_FORME.map(f => [f, f]) })}${campo('Colore', `${v}.colore`, 'colore')}${campo('Peso ×', `${v}.peso`, 'num', { passo: 0.1 })}</div></div></div>
+      <div class="campo"><span>Dove cresce</span>${fra(`${v}.dove`, Object.entries(dati.LUOGHI).map(([l, x]) => [l, x.nome]))}</div><p class="comandi">${azione('via', 'Elimina specie', v, 'togli')}</p></section>`; }).join('')}</div><p class="comandi">${azione('nuovaSpecie', 'Nuova specie', '', 'forte')}</p>
+    <section class="scheda"><h2>Segni</h2><p>Il disegno è fisso, il nome no. Si legge dopo «aveva» e «quello con».</p><div class="segni">${Object.keys(dati.SEGNI).map(k => `<div>${fungo(null, [k])}${campo('Nome', `SEGNI.${k}.nome`)}</div>`).join('')}</div></section>
+    <section class="scheda"><h2>Quando ne mangi uno cattivo</h2><p>{segno} diventa il nome del segno.</p>${foglie('INTOSSICAZIONI')}<h2>Il primo freddo</h2>${foglie('CAMBIO')}</section>`],
+
+  personaggi: ['Personaggi', () => `<h1>Personaggi</h1><p class="intro">Ogni personaggio ha una storia in tre puntate. Il legame sale o scende con le risposte e con le visite: sopra lo zero ti è amico, sotto ce l’ha con te.</p>
+    ${Object.entries(dati.PERSONAGGI).map(([k, c]) => { const v = `PERSONAGGI.${k}`; return `<section class="scheda"><h2>${esc(c.nome)}</h2>${campo('Nome', `${v}.nome`)}
+      <div class="fianco">${Object.entries({ amico: 'Ti è amico', nemico: 'Ce l’ha con te' }).map(([t, titolo]) => `<div><h3>${titolo}</h3>${campo('Che cosa fa per te', `${v}.${t}.nota`, 'area')}${editorEffetti(`${v}.${t}`, EFFETTI)}${campo('Finale di stagione', `${v}.${t}.finale`, 'area')}</div>`).join('')}</div>
+      <h3>Se vai a trovarlo la domenica</h3>${campo('Racconto', `${v}.visita.testo`, 'area')}<div class="riga">${campo('Reputazione', `${v}.visita.rep`, 'num', { facoltativo: true, vuoto: '0' })}${campo('Franchi', `${v}.visita.franchi`, 'num', { facoltativo: true, vuoto: '0' })}${campo('Dritta', `${v}.visita.dritta`, 'si')}${campo('Insegna un segno', `${v}.visita.segno`, 'si')}</div>
+      <h3>Le puntate</h3><ul class="puntate">${dati.IMPREVISTI.map((i, n) => [i, n]).filter(([i]) => i.storia === k).sort(([a], [b]) => a.puntata - b.puntata).map(([i, n]) => `<li><button type="button" data-fai="vaiImprevisto" data-arg="${n}">${i.puntata}. ${esc(i.titolo)}</button> ${i.tono ? `se ${i.tono === 'amico' ? 'ti è amico' : 'ce l’ha con te'}` : ''}</li>`).join('')}</ul></section>`; }).join('')}`],
+
+  domenica: ['Commissioni e domenica', () => { const attivita = Object.entries(dati.DOMENICA).map(([k, a]) => [k, a.testo]); return `<h1>Commissioni e domenica</h1><p class="intro">All’inizio il giocatore sceglie una commissione fra tre. {quanto} nel testo diventa la quantità richiesta.</p>
+    <div class="griglia">${dati.COMMISSIONI.map((c, i) => { const v = `COMMISSIONI.${i}`; return `<section class="scheda">${campo('Nome', `${v}.nome`)}${campo('Richiesta', `${v}.testo`, 'area')}<div class="riga">${campo('Che cosa si conta', `${v}.tipo`, 'uno', { voci: Object.entries(TRAGUARDI).map(([k, t]) => [k, t.nome]) })}${c.tipo === 'specie' ? campo('Specie', `${v}.quale`, 'uno', { voci: Object.entries(dati.SPECIE).map(([k, s]) => [k, s.nome]) }) : ''}</div>
+      <div class="riga">${campo('Quanto', `${v}.quanto`, 'num', { passo: 0.1 })}${campo('Entro il sabato n.', `${v}.entro`, 'num', { facoltativo: true, vuoto: '8' })}${campo('Reputazione', `${v}.premio.rep`, 'num', { facoltativo: true, vuoto: '0' })}${campo('Franchi', `${v}.premio.franchi`, 'num', { facoltativo: true, vuoto: '0' })}</div>${campo('Ringraziamento', `${v}.grazie`, 'area')}<p class="usi" data-riuscita="${c.id}"></p><p class="comandi">${azione('via', 'Elimina commissione', v, 'togli')}</p></section>`; }).join('')}</div><p class="comandi">${azione('aggiungi', 'Nuova commissione', 'COMMISSIONI', 'forte')}</p>
+    <section class="scheda"><h2>Le attività della domenica</h2>${Object.keys(dati.DOMENICA).map(k => `<fieldset class="risposta"><legend>${esc(dati.DOMENICA[k].testo)}</legend>${foglie(`DOMENICA.${k}`)}<h3>Effetti sul sabato dopo</h3>${editorEffetti(`DOMENICA.${k}`, EFFETTI, 'domani')}</fieldset>`).join('')}</section>
+    <section class="scheda"><h2>Occasioni</h2><p>Ogni domenica ne capita una e rende speciale un’attività.</p>${dati.OCCASIONI.map((o, i) => { const v = `OCCASIONI.${i}`; return `<fieldset class="risposta"><legend>${esc(o.nome)}</legend><div class="riga">${campo('Nome', `${v}.nome`)}${campo('Attività', `${v}.attivita`, 'uno', { voci: attivita })}</div>${campo('Testo', `${v}.testo`, 'area')}<div class="riga">${campo('Reputazione', `${v}.premio.rep`, 'num', { facoltativo: true, vuoto: '0' })}${campo('Franchi', `${v}.premio.franchi`, 'num', { facoltativo: true, vuoto: '0' })}${campo('Segni insegnati', `${v}.premio.segni`, 'num', { facoltativo: true, vuoto: '0' })}</div>${editorEffetti(v, EFFETTI)}<p class="comandi">${azione('via', 'Elimina occasione', v, 'togli')}</p></fieldset>`; }).join('')}<p class="comandi">${azione('aggiungi', 'Nuova occasione', 'OCCASIONI', 'forte')}</p></section>`; }, mostraRiuscite],
 
   bosco: ['Bosco', () => {
     const gadget = [['', 'Niente'], ...Object.entries(dati.GADGET).map(([k, x]) => [k, x.nome])], scene = NOMI_SCENE.map(n => [n, n]);
@@ -120,21 +148,20 @@ const PAGINE = {
   testi: ['Altri testi', () => `<h1>Altri testi</h1><p class="intro">Un parametro fra graffe, come {costoGrotto}, diventa il suo valore nel gioco.</p>
     ${Object.entries({ CH: 'Controllore in Svizzera', IT: 'Forestali in Italia' }).map(([k, t]) => `<section class="scheda"><h2>${t}</h2>${campo('Titolo', `CONTROLLO.${k}.titolo`)}${campo('Domanda', `CONTROLLO.${k}.testo`, 'area')}${campo('Terza risposta', `CONTROLLO.${k}.terza`)}${campo('Se riesce', `CONTROLLO.${k}.terzaBene`, 'area')}${campo('Se va male', `CONTROLLO.${k}.terzaMale`, 'area')}</section>`).join('')}
     <section class="scheda"><h2>Risposte ai controlli</h2>${foglie('MOSSE')}</section>
-    <section class="scheda"><h2>La domenica</h2>${foglie('DOMENICA')}</section>
     <section class="scheda"><h2>Detti sulla luna</h2>${dati.LUNE.map((_, i) => campo(`Detto ${i + 1}`, `LUNE.${i}`)).join('')}</section>
     <section class="scheda"><h2>Titoli finali</h2>${dati.TITOLI.map((t, i) => `<div class="riga">${campo('Da punti', `TITOLI.${i}.0`, 'num', { passo: 100 })}${campo('Titolo', `TITOLI.${i}.1`)}${campo('Motto', `TITOLI.${i}.2`, 'testo', { classe: 'largo' })}</div>`).join('')}</section>`],
 };
 const frasi = via => leggi(via).map((_, i) => `<div class="effetto">${campo(`Frase ${i + 1}`, `${via}.${i}`)}${azione('via', 'Togli', `${via}.${i}`, 'togli')}</div>`).join('') + `<p class="comandi">${azione('aggiungi', 'Aggiungi frase', via)}</p>`;
-// Effetti di gadget ed eventi: quelli presenti si modificano, gli altri si aggiungono dal menu
-function editorEffetti(via, catalogo) {
-  const presenti = leggi(via).effetti, forma = e => e.tipo === 'si' || e.neutro === false ? 'si' : e.tipo === 'prob' ? 'quota' : 'num';
-  return `${Object.keys(presenti).map(k => { const w = `${via}.effetti.${k}`; return `<div class="effetto">${forma(catalogo[k]) === 'si' ? `<div class="campo"><span>${catalogo[k].nome}</span><b>Attivo</b></div>` : campo(catalogo[k].nome, w, forma(catalogo[k]), { passo: k === 'ritardo' ? 0.5 : catalogo[k].neutro === 0 ? 1 : 0.05 })}${azione('togliEffetto', 'Togli', w, 'togli')}</div>`; }).join('')}
-    <label class="campo"><span>Aggiungi un effetto</span><select data-effetto="${via}"><option value="">Scegli…</option>${Object.entries(catalogo).filter(([k]) => !(k in presenti)).map(([k, e]) => `<option value="${k}">${e.nome}</option>`).join('')}</select></label>`;
+// Effetti: quelli presenti si modificano, gli altri si aggiungono dal menu. chiave: dove stanno nei dati.
+function editorEffetti(via, catalogo, chiave = 'effetti') {
+  const presenti = leggi(via)[chiave] ?? {}, forma = e => e.tipo === 'si' || e.neutro === false ? 'si' : e.tipo === 'prob' ? 'quota' : 'num';
+  return `${Object.keys(presenti).map(k => { const w = `${via}.${chiave}.${k}`; return `<div class="effetto">${forma(catalogo[k]) === 'si' ? `<div class="campo"><span>${catalogo[k].nome}</span><b>Attivo</b></div>` : campo(catalogo[k].nome, w, forma(catalogo[k]), { passo: k === 'ritardo' ? 0.5 : catalogo[k].neutro === 0 ? 1 : 0.05 })}${azione('togliEffetto', 'Togli', w, 'togli')}</div>`; }).join('')}
+    <label class="campo"><span>Aggiungi un effetto</span><select data-effetto="${via}" data-chiave="${chiave}"><option value="">Scegli…</option>${Object.entries(catalogo).filter(([k]) => !(k in presenti)).map(([k, e]) => `<option value="${k}">${e.nome}</option>`).join('')}</select></label>`;
 }
 // Tutti i testi dentro un ramo dei dati, un campo ciascuno
-const NOMI = { dichiara: 'Dichiara', nascondi: 'Nascondi', chiacchiera: 'Attacca bottone', con: 'con', testo: 'risposta', nota: 'nota', bene: 'se riesce', male: 'se va male', esiti: '', buoni: 'buoni', tossici: 'velenosi', sempre: '', titolo: 'titolo', vendi: 'Vendi', controllo: 'Controllo', risotto: 'Risotto', grotto: 'Grotto', sopralluogo: 'Sopralluogo' };
+const NOMI = { dichiara: 'Dichiara', nascondi: 'Nascondi', chiacchiera: 'Attacca bottone', con: 'con', testo: 'risposta', nota: 'nota', bene: 'se riesce', male: 'se va male', esiti: '', buoni: 'buoni', tossici: 'velenosi', sempre: '', titolo: 'titolo', vendi: 'Vendi', controllo: 'Controllo', risotto: 'Risotto', grotto: 'Grotto', sopralluogo: 'Sopralluogo', riposo: 'Divano', visita: 'Visita', pancia: 'Mal di pancia', ospedale: 'Ospedale' };
 function foglie(via, passi = []) {
-  return Object.entries(leggi(via)).filter(([k]) => k !== 'scena').map(([k, v]) => {
+  return Object.entries(leggi(via)).filter(([k]) => k !== 'scena' && k !== 'domani').map(([k, v]) => {
     const qui = [...passi, NOMI[k] ?? dati.GADGET[k]?.nome ?? k].filter(Boolean);
     return typeof v === 'string' ? campo(esc(qui.join(', ')), `${via}.${k}`, v.length > 70 ? 'area' : 'testo') : foglie(`${via}.${k}`, qui);
   }).join('');
@@ -143,17 +170,24 @@ function foglie(via, passi = []) {
 // ---- Simulatore ----
 const respiro = () => new Promise(ok => setTimeout(ok));
 const tutti = () => Object.fromEntries(Object.keys(STRATEGIE).map(k => [k, simula(k, 500)]));
-let base, base300; // risultati della versione salvata
+let base, base300, commissioni = {}; // risultati della versione salvata
 function disegnaBarre() {
   setTimeout(() => {
     if (!$('#barre')) return;
     const ora = tutti(), max = Math.max(...Object.values(ora).map(r => r.punti), ...Object.values(base).map(r => r.punti));
     freq = ora.tipico.visti;
-    $('#barre').innerHTML = `<table class="tabella"><thead><tr><th>Giocatore</th><th class="lunga">Punti${modificato() ? ', la tacca è la versione salvata' : ''}</th><th>Differenza</th><th>Kg</th><th>Verbali</th><th>Tappe</th><th>Incidenti</th><th>Ospedale</th><th>Franchi finali</th></tr></thead><tbody>${Object.entries(ora).map(([k, r]) => {
+    $('#barre').innerHTML = `<table class="tabella"><thead><tr><th>Giocatore</th><th class="lunga">Punti${modificato() ? ', la tacca è la versione salvata' : ''}</th><th>Differenza</th><th>Kg</th><th>Verbali</th><th>Tappe</th><th>Incidenti</th><th>Ospedale</th><th>Commissioni</th><th>Storie finite</th><th>Franchi finali</th></tr></thead><tbody>${Object.entries(ora).map(([k, r]) => {
       const d = Math.round(r.punti - base[k].punti);
-      return `<tr title="${STRATEGIE[k].nome}: ${num(r.punti)} punti, prima ${num(base[k].punti)}"><th>${STRATEGIE[k].nome}</th><td class="lunga"><span class="stecca"><i style="width:${Math.max(0, r.punti / max * 100)}%"></i>${modificato() ? `<u style="left:${Math.max(0, base[k].punti / max * 100)}%"></u>` : ''}</span><b>${r.punti < 0 ? segno(Math.round(r.punti)) : num(r.punti)}</b></td><td>${d ? segno(d) : '='}</td><td>${num(r.kg, 1)}</td><td>${num(r.verbali, 1)}</td><td>${num(r.tappe, 1)}</td><td>${num(r.guai, 1)}</td><td>${num(r.ospedale, 1)}</td><td>${segno(Math.round(r.franchi))}</td></tr>`;
+      return `<tr title="${STRATEGIE[k].nome}: ${num(r.punti)} punti, prima ${num(base[k].punti)}"><th>${STRATEGIE[k].nome}</th><td class="lunga"><span class="stecca"><i style="width:${Math.max(0, r.punti / max * 100)}%"></i>${modificato() ? `<u style="left:${Math.max(0, base[k].punti / max * 100)}%"></u>` : ''}</span><b>${r.punti < 0 ? segno(Math.round(r.punti)) : num(r.punti)}</b></td><td>${d ? segno(d) : '='}</td><td>${num(r.kg, 1)}</td><td>${num(r.verbali, 1)}</td><td>${num(r.tappe, 1)}</td><td>${num(r.guai, 1)}</td><td>${num(r.ospedale, 1)}</td><td>${Math.round(r.commissione * 100)}%</td><td>${num(r.storie, 1)}</td><td>${segno(Math.round(r.franchi))}</td></tr>`;
     }).join('')}</tbody></table>`;
   });
+}
+// Quante volte il giocatore tipico riesce in ogni commissione, senza farci caso
+function mostraRiuscite() {
+  setTimeout(() => pagina.querySelectorAll('[data-riuscita]').forEach(n => {
+    const [riuscite, volte] = commissioni[n.dataset.riuscita] ?? [0, 0];
+    n.textContent = volte ? `Il giocatore tipico ci riesce ${Math.round(riuscite / volte * 100)} volte su 100, senza farci apposta.` : '';
+  }));
 }
 async function calcolaGadget() {
   const nomi = Object.keys(STRATEGIE), senza = nomi.map(k => simula(k, 300).punti), righe = [];
@@ -181,6 +215,8 @@ function aggiorna(messaggio) {
     if (errori.length) return;
     const r = simula('tipico', 300), d = Math.round(r.punti - base300);
     freq = r.visti;
+    commissioni = r.incarichi;
+    if (ultimaPagina === 'domenica') mostraRiuscite();
     $('#polso').innerHTML = `<b>${num(r.punti)}</b> punti medi<br>del giocatore tipico${d ? `<br><strong>${segno(d)}</strong> con le modifiche` : ''}`;
     if (ultimaPagina === 'simulatore') disegnaBarre();
   }, 350);
@@ -198,7 +234,9 @@ const codice = (nome, occupati) => { let c = nome, n = 2; while (occupati.includ
 
 const FAI = {
   apri: k => { aperto = +k; mostra(); scrollTo(0, 0); },
+  vaiImprevisto: k => { aperto = +k; location.hash = 'imprevisti'; },
   gadget: calcolaGadget,
+  nuovaSpecie: () => { dati.SPECIE[codice('specie', Object.keys(dati.SPECIE))] = { nome: 'Nuova specie', forma: NOMI_FORME[0], colore: '#a4552b', peso: 1, dove: Object.keys(dati.LUOGHI).slice(0, 1) }; mostra(); },
   nuovoImprevisto: () => {
     dati.IMPREVISTI.push({ id: codice('nuovo', dati.IMPREVISTI.map(i => i.id)), titolo: 'Nuovo imprevisto', testo: 'Che cosa succede?', scena: 'raccolto', momento: 'strada', quando: {}, scelte: [{ testo: 'Prima risposta', esiti: [{ testo: 'Che cosa ne esce?' }] }] });
     aperto = dati.IMPREVISTI.length - 1; mostra(); scrollTo(0, 0);
@@ -213,6 +251,8 @@ const FAI = {
       GUAI: () => ({ titolo: 'Nuovo guaio', scena: 'niente', perdi: 0.5, testo: 'Che cosa va storto?' }), SORPRESE: () => ({ testo: 'E una cosa inaspettata.', rep: 1 }),
       EVENTI: () => ({ id, nome: 'Nuovo evento', testo: 'Che cosa succede in valle?', valli: Object.keys(dati.VALLI).slice(0, 1), effetti: {} }),
       FONTI: () => ({ id, nome: 'Nuova fonte', dice: 'bene', verita: 0.5, frasi: ['«Vai in {valle}».'] }), RIVALI: () => ({ id, nome: 'Nuovo rivale', strategia: 'tipico', battuta: '«Ci vediamo al grotto».' }),
+      COMMISSIONI: () => ({ id, nome: 'Nuova commissione', testo: 'Che cosa ti chiedono? Servono {quanto} kg.', tipo: 'kg', quanto: 5, premio: { rep: 5 }, grazie: 'Come ti ringraziano?' }),
+      OCCASIONI: () => ({ id, nome: 'Nuova occasione', testo: 'Che cosa succede oggi?', attivita: 'grotto', premio: { rep: 2 } }),
     }[via]?.() ?? (via.startsWith('FONTI') ? '«Vai in {valle}».' : 'Una frase nuova.'));
     mostra();
   },
@@ -226,17 +266,20 @@ pagina.addEventListener('input', e => {
   const c = e.target, { via, tipo } = c.dataset;
   if (c.dataset.effetto) {
     const evento = c.dataset.effetto.startsWith('EVENTI'), e = (evento ? EFFETTI_EVENTO : EFFETTI)[c.value];
-    leggi(c.dataset.effetto).effetti[c.value] = evento ? { 1: 1.2, 0: 1, false: true }[e.neutro] : { si: true, per: 1.1, piu: 0.1, prob: 0.5 }[e.tipo];
+    (leggi(c.dataset.effetto)[c.dataset.chiave] ??= {})[c.value] = evento ? { 1: 1.2, 0: 1, false: true }[e.neutro] : { si: true, per: 1.1, piu: 0.1, prob: 0.5 }[e.tipo];
     mostra();
     return aggiorna();
   }
   if (!via) return;
-  if (tipo === 'lista') { const v = [...pagina.querySelectorAll(`[data-via="${via}"]:checked`)].map(x => /^\d+$/.test(x.value) ? +x.value : x.value); scrivi(via, v.length ? v : via.endsWith('.valli') ? [] : undefined); }
-  else if (tipo === 'si') scrivi(via, c.checked || (/\.(dritta|primo)$/.test(via) ? undefined : false));
+  if (tipo === 'lista') { const v = [...pagina.querySelectorAll(`[data-via="${via}"]:checked`)].map(x => /^\d+$/.test(x.value) ? +x.value : x.value); scrivi(via, v.length ? v : /\.(valli|dove)$/.test(via) ? [] : undefined); }
+  else if (tipo === 'si') scrivi(via, c.checked || (/\.(dritta|primo|segno)$/.test(via) ? undefined : false));
   else if (tipo === 'uno') {
     scrivi(via, c.value || undefined);
     // un guaio con un gadget che salva ha bisogno anche del suo racconto
     if (via.endsWith('.salva')) { const x = leggi(via.slice(0, -6)); if (!c.value) delete x.salvo; else x.salvo ??= `Per fortuna avevi con te: ${dati.GADGET[c.value].nome}.`; mostra(); }
+    // una puntata appartiene a un personaggio, un imprevisto qualunque no
+    if (via.endsWith('.storia')) { const x = leggi(via.slice(0, -7)); if (c.value) x.puntata ??= 1; else { delete x.puntata; delete x.tono; x.scelte.forEach(s => s.esiti.forEach(e => { delete e.legame; })); } mostra(); }
+    if (/^COMMISSIONI\.\d+\.tipo$/.test(via)) { const x = leggi(via.slice(0, -5)); if (c.value === 'specie') x.quale ??= Object.keys(dati.SPECIE)[0]; else delete x.quale; mostra(); }
   }
   else if (tipo === 'testo') scrivi(via, c.value);
   else {
@@ -247,6 +290,7 @@ pagina.addEventListener('input', e => {
   }
   if (via.endsWith('.scena') && via.startsWith('IMPREVISTI')) pagina.querySelector('.anteprima').innerHTML = scena(c.value);
   if (via.endsWith('.titolo') && via.startsWith('IMPREVISTI')) pagina.querySelector('.elenco [aria-current=true]').firstChild.textContent = c.value;
+  if (via.startsWith('SPECIE.')) { const n = pagina.querySelector(`[data-fungo="${via.split('.')[1]}"]`); n.innerHTML = fungo(n.dataset.fungo, [n.dataset.segno]); }
   pagina.querySelectorAll('[data-odds]').forEach(n => { n.outerHTML = esitiBarra(n.dataset.odds); });
   pagina.querySelectorAll('[data-punti]').forEach(n => { n.innerHTML = chip(leggi(n.dataset.punti)); });
   aggiorna();
@@ -281,7 +325,7 @@ $('#salva').addEventListener('click', async () => {
 addEventListener('beforeunload', e => { if (modificato()) e.preventDefault(); });
 addEventListener('hashchange', mostra);
 
-function prendiBase() { base = tutti(); base300 = simula('tipico', 300).punti; freq = base.tipico.visti; }
+function prendiBase() { base = tutti(); base300 = simula('tipico', 300).punti; freq = base.tipico.visti; commissioni = base.tipico.incarichi; }
 prendiBase();
 mostra();
 fetch('/api/dati').then(r => r.ok && r.json()).then(r => { puoSalvare = !!r?.salva; }).catch(() => {}).finally(() => aggiorna());

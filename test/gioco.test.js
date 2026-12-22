@@ -8,7 +8,7 @@ import { controlla } from '../src/controlla.js';
 import { testoDati } from '../strumenti/scrivi-dati.mjs';
 import { creaServer } from '../strumenti/server.mjs';
 
-const { VALLI, PARAMETRI: P, INFRAZIONI, GUAI, FONTI, EVENTI } = dati;
+const { VALLI, PARAMETRI: P, INFRAZIONI, GUAI, FONTI, EVENTI, SEGNI, SPECIE, IMPREVISTI, PERSONAGGI, COMMISSIONI, DOMENICA, OCCASIONI } = dati;
 // eventi: di base nessuno, così gli orari di arrivo sono quelli della tabella
 const conUscita = (scelta, turno = 0, zaino = [], eventi = {}) => { const p = g.nuovaPartita('prova'); p.stagione.sabati.forEach(s => { s.eventi = eventi; }); p.turno = turno; p.gadget = [...zaino]; p.zaino = [...zaino]; g.parti(p, scelta); return p; };
 const copia = () => structuredClone({ ...dati });
@@ -48,14 +48,104 @@ test('sequestro: tutto senza patentino, solo l’eccesso se è il peso; il recid
   assert.equal(g.affrontaControllo(ti, 'dichiara').franchi, -INFRAZIONI.peso.multa * (1 + P.recidiva));
 });
 
-test('funghi dubbi: il controllo salva, il risotto tossico brucia un sabato, il compost non rende', () => {
-  const con = (tossico, attivita) => { const p = conUscita({ valle: 'blenio', ora: 'alba' }); p.uscita.dubbi = { kg: 1, tossico }; g.domenica(p, attivita); return p; };
-  assert.equal(con(false, 'controllo').kg, 1);
-  assert.equal(con(true, 'controllo').kg, 0);
-  assert.equal(con(true, 'controllo').convalescenza, false);
-  assert.equal(con(true, 'risotto').convalescenza, true);
-  assert.equal(con(false, 'risotto').kg, 1);
-  assert.equal(con(false, 'grotto').kg, 0);
+// Una domenica con la gerla decisa da noi: un segno cattivo, uno buono, nessuna occasione
+const segniDi = p => { const cattivi = g.segniCattivi(p); return { cattivo: cattivi.find(s => !p.taccuino[s]), buono: Object.keys(SEGNI).find(s => !cattivi.includes(s)) }; };
+const conGerla = (...tipi) => {
+  const p = conUscita({ valle: 'blenio', ora: 'alba' }), s = segniDi(p);
+  p.stagione.sabati.forEach(x => { x.occasione = null; });
+  p.uscita.gerla = tipi.map(cattivo => ({ specie: 'luis', cattivo, segni: [cattivo ? s.cattivo : s.buono], kg: 0.5 }));
+  p.uscita.kg = p.kg = tipi.length / 2;
+  return { p, ...s };
+};
+
+test('un fungo è cattivo se e solo se ha un segno cattivo della stagione, e i segni non si coprono', () => {
+  let tot = 0, cattivi = 0;
+  for (let i = 0; i < 300; i++) {
+    const p = conUscita({ valle: 'blenio', ora: 'alba' }, i % g.SABATI); p.caso = g.creaCaso('f' + i);
+    const via = g.proposte(p)[0], r = g.avanza(p, via);
+    for (const f of r.funghi) {
+      tot++; cattivi += f.cattivo;
+      assert.equal(f.cattivo, f.segni.some(s => g.segniCattivi(p).includes(s)));
+      assert.equal(new Set(f.segni.map(s => SEGNI[s].zona)).size, f.segni.length);
+      assert.ok(SPECIE[f.specie].dove.includes(via), 'cresce davvero qui');
+    }
+    if (r.funghi.length) assert.ok(Math.abs(r.funghi.reduce((s, f) => s + f.kg, 0) - r.kg) < 1e-9);
+  }
+  assert.ok(Math.abs(cattivi / tot - P.tossici) < 0.05);
+});
+
+test('nella gerla finisce solo quello che raccogli, e quando si alleggerisce cadono gli ultimi', () => {
+  const p = conUscita({ valle: 'blenio', ora: 'alba' }), fungo = kg => ({ specie: 'luis', segni: ['baffi'], cattivo: false, kg });
+  p.uscita.prato = [fungo(0.5), fungo(0.3), fungo(0.4)];
+  assert.equal(g.raccogli(p, [0, 2]).length, 2);
+  assert.equal(p.uscita.kg, 0.9); assert.equal(p.uscita.prato.length, 0);
+  g.scegli(p, { esiti: [{ testo: 'x', gerla: 0.5 }] });
+  assert.equal(p.uscita.gerla.length, 1); assert.equal(p.uscita.gerla[0].kg, 0.5);
+});
+
+test('domenica: il controllo toglie i cattivi e insegna, a cena uno è mal di pancia, tanti sono ospedale', () => {
+  const c = conGerla(true, false), rc = g.domenica(c.p, 'controllo');
+  assert.equal(c.p.kg, 0.5); assert.equal(c.p.convalescenza, false); assert.equal(rc.malanno, null);
+  assert.equal(c.p.taccuino[c.cattivo], 'cattivo'); assert.equal(rc.scoperti.length, P.lezione);
+  const m = conGerla(true, false), rm = g.domenica(m.p, 'riposo');
+  assert.equal(rm.malanno, 'pancia'); assert.equal(rm.colpevole, m.cattivo); assert.equal(m.p.convalescenza, false);
+  assert.equal(m.p.rep, -P.repPancia); assert.equal(m.p.taccuino[m.buono], undefined, 'del buono non hai le prove');
+  const o = conGerla(...Array(P.cattiviOspedale).fill(true)); assert.equal(g.domenica(o.p, 'grotto').malanno, 'ospedale'); assert.ok(o.p.convalescenza);
+  const r = conGerla(true, false, false); assert.equal(g.domenica(r.p, 'risotto').malanno, 'ospedale', 'col risotto ne basta uno');
+  const b = conGerla(false, false), rb = g.domenica(b.p, 'risotto');
+  assert.equal(b.p.rep, P.repRisotto); assert.equal(b.p.kg, 1 - P.kgRisotto); assert.equal(rb.malanno, null); assert.equal(b.p.taccuino[b.buono], 'buono', 'digerito: era buono');
+});
+
+test('primo freddo: un segno in più diventa cattivo e i buoni sono da riscoprire', () => {
+  const p = g.nuovaPartita('freddo');
+  while (p.turno + 1 < P.cambioSegni) {
+    assert.equal(g.segniCattivi(p).length, P.segniCattivi);
+    while (g.insegna(p)); // impara tutto
+    g.prossimoSabato(p);
+  }
+  assert.ok(p.cambio); assert.equal(g.segniCattivi(p).length, P.segniCattivi + 1);
+  assert.deepEqual(Object.values(p.taccuino), Array(P.segniCattivi).fill('cattivo'));
+  assert.equal(g.insegna(p), p.stagione.segni.nuovo, 'per primo si insegna quello cattivo');
+});
+
+test('la domenica cambia il sabato dopo, e solo quello', () => {
+  const { p } = conGerla(false); p.kg = 3;
+  g.domenica(p, 'riposo'); g.prossimoSabato(p);
+  assert.equal(g.effetto(p, 'rischio'), DOMENICA.riposo.domani.rischio);
+  g.parti(p, { valle: 'blenio', ora: 'alba' }); g.domenica(p, 'vendi');
+  assert.equal(g.effetto(p, 'rischio'), 1);
+  const s = conGerla(false); g.domenica(s.p, 'sopralluogo'); assert.equal(s.p.dritte.length, 2);
+  // l'occasione vale solo per la sua attività
+  const o = OCCASIONI.find(x => x.id === 'sagra'), con = a => { const { p } = conGerla(false); p.stagione.sabati[0].occasione = 'sagra'; return g.domenica(p, a).rep; };
+  assert.equal(con('grotto'), P.repGrotto + o.premio.rep); assert.equal(con('riposo'), 0);
+});
+
+test('personaggi: una puntata alla volta, la versione dipende da come li hai trattati', () => {
+  const p = conUscita({ valle: 'blenio', ora: 'alba' }), ep = (chi, n, tono) => IMPREVISTI.find(i => i.storia === chi && i.puntata === n && (!tono || i.tono === tono));
+  const escono = () => { const visti = new Set(); for (let i = 0; i < 300; i++) { p.caso = g.creaCaso('p' + i); const x = g.pescaImprevisto(p); if (x.storia === 'renzo') visti.add(x.id); } return [...visti]; };
+  assert.deepEqual(escono(), [ep('renzo', 1).id]);
+  p.uscita.imprevisto = { ...ep('renzo', 1), momento: 'strada' };
+  const i = g.imprevistoOra(p, 'strada'); g.scegli(p, i.scelte.find(s => s.esiti.every(e => e.legame > 0)));
+  assert.equal(g.tono(p, 'renzo'), 'amico');
+  assert.deepEqual(escono(), [], 'non due puntate lo stesso sabato');
+  p.turno++;
+  assert.deepEqual(escono(), [ep('renzo', 2, 'amico').id]);
+  p.storie.renzo.legame = -1;
+  assert.deepEqual(escono(), [ep('renzo', 2, 'nemico').id]);
+  assert.equal(g.effetto(p, 'resa'), PERSONAGGI.renzo.nemico.effetti.resa);
+  p.kg = 1; g.domenica(p, 'visita', 'renzo'); assert.equal(g.tono(p, 'renzo'), 'amico', 'una visita fa fare pace');
+});
+
+test('commissione: premio una volta sola, malus se scade', () => {
+  const { p } = conGerla(false); p.commissione = { ...COMMISSIONI[0], tipo: 'kg', quanto: 0.5, entro: 5, premio: { rep: 6, franchi: 10 }, esito: null };
+  assert.equal(g.domenica(p, 'riposo').commissione, 'compiuta'); assert.equal(p.rep, 6);
+  g.prossimoSabato(p); g.parti(p, { valle: 'blenio', ora: 'alba' }); g.domenica(p, 'riposo'); assert.equal(p.rep, 6);
+  const m = conGerla(false).p; m.commissione = { ...COMMISSIONI[0], tipo: 'kg', quanto: 99, entro: 1, esito: null };
+  assert.equal(g.domenica(m, 'riposo').commissione, 'mancata'); assert.equal(m.rep, -P.repMancata);
+  for (let i = 0; i < 50; i++) assert.equal(new Set(g.creaStagione('c' + i).commissioni).size, 3);
+  // ogni commissione è possibile, ma nessuna è regalata
+  const { incarichi } = simula('tipico', 600);
+  for (const [id, [ok, n]] of Object.entries(incarichi)) assert.ok(n > 0 && ok > 0 && ok / n < 0.95, `${id}: ${ok} su ${n}`);
 });
 
 test('bottega: si compra solo coi soldi, lo zaino ha un limite, si può cambiare', () => {
@@ -79,8 +169,10 @@ test('i gadget cambiano davvero le probabilità', () => {
   assert.ok(g.riuscita(con, 'nascondi') > g.riuscita(senza, 'nascondi'));
   assert.ok(senza.uscita.buio && !con.uscita.buio);
   assert.ok(con.uscita.resa > senza.uscita.resa && g.rischioControllo(con) > g.rischioControllo(senza));
-  const conferma = zaino => { let giusti = 0, tot = 0; for (let i = 0; i < 3000; i++) { const p = conUscita({ valle: 'blenio', ora: 'alba' }, 0, zaino); p.caso = g.creaCaso('v' + i); const { dubbi } = g.avanza(p, g.proposte(p)[0]); if (dubbi?.verdetto) { tot++; giusti += dubbi.verdetto.tossico === dubbi.tossico; } } return giusti / tot; };
-  assert.ok(Math.abs(conferma(['app']) - dati.GADGET.app.effetti.riconosce) < 0.04, 'l’app sbaglia quanto dichiarato');
+  const pareri = zaino => { let giusti = 0, dati = 0, tot = 0; for (let i = 0; i < 1500; i++) { const p = conUscita({ valle: 'blenio', ora: 'alba' }, 0, zaino); p.caso = g.creaCaso('v' + i); for (const f of g.avanza(p, g.proposte(p)[0]).funghi) { tot++; if (f.parere) { dati++; giusti += f.parere.cattivo === f.cattivo; } } } return [dati / tot, giusti / dati]; };
+  const [quanti, giusti] = pareri(['app']), [letti, sicuri] = pareri(['libro']);
+  assert.ok(quanti === 1 && Math.abs(giusti - dati.GADGET.app.effetti.riconosce) < 0.03, 'l’app sbaglia quanto dichiarato');
+  assert.ok(sicuri === 1 && Math.abs(letti - dati.GADGET.libro.effetti.identifica) < 0.03, 'il libro parla poco ma non sbaglia');
 });
 
 test('senza bilancino il peso è una stima, con il bilancino è esatto', () => {
@@ -126,7 +218,7 @@ test('fermarsi al momento giusto conta: né alla prima tappa né all’ultima', 
   assert.ok(migliore > 1 && migliore < P.tappeMassime, `conviene fermarsi a ${migliore}`);
 });
 
-test('eventi di valle: cambiano folla, controlli, orario, soldi e dubbi', () => {
+test('eventi di valle: cambiano folla, controlli, orario, soldi e funghi', () => {
   const con = id => conUscita({ valle: 'leventina', ora: 'alba' }, 1, [], id ? { leventina: id } : {}), prima = EVENTI.length;
   EVENTI.push({ id: 'prova', nome: 'x', testo: 'x', valli: ['leventina'], effetti: { folla: 0.5, controllo: 2, ritardo: 1, franchi: 40, rep: 3, esperti: true } });
   try {
@@ -134,8 +226,8 @@ test('eventi di valle: cambiano folla, controlli, orario, soldi e dubbi', () => 
     assert.equal(b.uscita.arrivo, a.uscita.arrivo + 1);
     assert.equal(b.franchi, a.franchi + 40); assert.equal(b.rep, a.rep + 3);
     assert.ok(g.rischioControllo(b) > g.rischioControllo(a));
-    b.caso = () => 0; const r = g.avanza(b, g.proposte(b)[0]);
-    assert.ok(r.identificati && !b.uscita.dubbi, 'gli esperti risolvono i dubbi sul posto');
+    b.uscita.resto = 6; const r = g.avanza(b, g.proposte(b)[0]);
+    assert.ok(r.funghi.length && r.funghi.every(f => f.parere.certo && f.parere.cattivo === f.cattivo), 'gli esperti li riconoscono tutti');
   } finally { EVENTI.length = prima; }
 });
 
@@ -188,7 +280,7 @@ test('c’è sempre un imprevisto disponibile, in ogni valle e a ogni ora', () =
 test('i dati pubblicati sono validi e il controllo trova gli errori', () => {
   assert.deepEqual(controlla(copia()), []);
   const rotto = cambia => { const d = copia(); cambia(d); return controlla(d).length > 0; };
-  assert.ok(rotto(d => { d.PARAMETRI.dubbi = 1.4; }));
+  assert.ok(rotto(d => { d.PARAMETRI.tossici = 1.4; }));
   assert.ok(rotto(d => { d.IMPREVISTI[0].scelte[0].esiti[0].testo = ''; }));
   assert.ok(rotto(d => { d.IMPREVISTI[0].scelte[0].esiti[0].testo = '<img src=x>'; }));
   assert.ok(rotto(d => { d.IMPREVISTI[0].scelte[0].serve = 'jetpack'; }));
@@ -203,6 +295,17 @@ test('i dati pubblicati sono validi e il controllo trova gli errori', () => {
   assert.ok(rotto(d => { d.GUAI[0].perdi = 1.5; }));
   assert.ok(rotto(d => { d.RIVALI[0].strategia = 'baro'; }));
   assert.ok(rotto(d => { d.RIVALI.forEach(r => { r.primo = true; }); }), 'due sempre primi');
+  assert.ok(rotto(d => { d.SPECIE.luis.dove = []; }));
+  assert.ok(rotto(d => { d.SPECIE.luis.colore = 'rosso'; }));
+  assert.ok(rotto(d => { for (const s of Object.values(d.SPECIE)) s.dove = ['nord']; }), 'posti senza funghi');
+  assert.ok(rotto(d => { d.PARAMETRI.segniCattivi = 10; }), 'nessun segno buono');
+  assert.ok(rotto(d => { d.IMPREVISTI = d.IMPREVISTI.filter(i => i.id !== 'duello'); }), 'storia senza una puntata');
+  assert.ok(rotto(d => { d.IMPREVISTI.find(i => !i.storia).scelte[0].esiti[0].legame = 1; }), 'legame senza personaggio');
+  assert.ok(rotto(d => { d.COMMISSIONI[0].entro = 12; }));
+  assert.ok(rotto(d => { d.COMMISSIONI.find(c => c.tipo === 'specie').quale = 'tartufo'; }));
+  assert.ok(rotto(d => { d.DOMENICA.riposo.domani.rischio = null; }));
+  assert.ok(rotto(d => { d.OCCASIONI[0].attivita = 'palestra'; }));
+  assert.ok(rotto(d => { d.CAMBIO.testo = 'Era {segno}'; }), 'segnaposto fuori posto');
   assert.ok(controlla(null).length && controlla({}).length);
 });
 
@@ -234,5 +337,9 @@ test('bilanciamento: leggere gli indizi paga, delinquere no, nessun gadget è ob
   console.log('punti medi', punti);
   assert.ok(punti.onesto > punti.aCaso * 1.5, 'gli indizi devono contare');
   assert.ok(punti.onesto > punti.bandito, 'il bandito non deve vincere in media');
+  const con = cambia => simula({ ...STRATEGIE.onesto, ...cambia }, 300).punti;
+  assert.ok(con({ raccoglie: STRATEGIE.aCaso.raccoglie }) < punti.onesto * 0.85, 'guardare i funghi deve contare');
+  // nessuna domenica va bene sempre
+  for (const a of Object.keys(DOMENICA)) assert.ok(con({ domenica: p => g.attivitaPossibili(p).includes(a) ? a : 'grotto' }) < punti.onesto, `${a} ogni domenica rende troppo`);
   for (const id of Object.keys(dati.GADGET)) assert.ok(simula('tipico', 300, [id]).punti < punti.tipico * 1.15, `${id} è troppo forte`);
 });
