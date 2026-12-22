@@ -4175,7 +4175,7 @@ export const DOMANDE = [
       "16"
     ],
     "spiegazione": "Dal 1912 al 1940, e cinque volte presidente della Confederazione. La Carmela ha controllato: assenze giustificate.",
-    "fonte": "https://hls-dhs-dss.ch/it/articles/003524/2010-03-25/"
+    "fonte": "https://hls-dhs-dss.ch/it/articles/003524/"
   },
   {
     "id": "frisch",
@@ -4267,7 +4267,7 @@ export const DOMANDE = [
       "1959",
       "1971"
     ],
-    "spiegazione": "Il 19 ottobre, con il sì del 63% degli uomini. Il voto federale è arrivato nel 1971. L’altro 37% è nel quaderno.",
+    "spiegazione": "Disse sì il 63% degli uomini, che votavano da soli. Il voto federale è arrivato nel 1971. L’altro 37% è nel quaderno.",
     "fonte": "https://www.rsi.ch/info/ticino-grigioni-e-insubria/Voto-femminile-Ticino-precursore--1244892.html"
   },
   {
@@ -4296,7 +4296,7 @@ export const DOMANDE = [
       "Il premio Nobel",
       "Il permesso di dimora"
     ],
-    "spiegazione": "Era nato vicino a Berna, da padre tedesco, e la domanda era ancora in sospeso. La Carmela dice che certe pratiche bisogna seguirle di persona.",
+    "spiegazione": "Era nato vicino a Berna, ma la domanda era ancora in sospeso. La Carmela dice che certe pratiche bisogna seguirle di persona.",
     "fonte": "https://www.zpk.org/it/paul-klee-biografia"
   },
   {
@@ -4714,7 +4714,7 @@ export const DOMANDE = [
       "Un incendio",
       "Un’alluvione"
     ],
-    "spiegazione": "Era il 25 aprile 1986. Poi arrivò la seconda valanga, quella delle lettere ai giornali contro la chiesa nuova.",
+    "spiegazione": "Era il 25 aprile 1986. Poi arrivò la seconda valanga, quella delle firme contro la chiesa nuova.",
     "fonte": "https://www.rsi.ch/info/ticino-grigioni-e-insubria/Doppio-anniversario-per-Mogno--946650.html"
   },
   {
@@ -4730,7 +4730,7 @@ export const DOMANDE = [
       "Per una vittoria sui Milanesi",
       "Per il compleanno di Napoleone"
     ],
-    "spiegazione": "Nel 1812 i bleniesi promisero di sfilare ogni anno, se tornavano vivi. Aquila, Leontica e Ponto Valentino mantengono la parola.",
+    "spiegazione": "Nel 1812 i soldati bleniesi fecero un voto: se tornavano vivi, avrebbero onorato la festa in divisa. Aquila, Leontica e Ponto Valentino mantengono la parola.",
     "fonte": "https://www.ticino.ch/it/commons/details/Milizie-storiche-Bleniesi/29970.html"
   },
   {
@@ -4989,7 +4989,7 @@ export const DOMANDE = [
       "La valle dei campanari",
       "La valle dei cento mulini"
     ],
-    "spiegazione": "Dipingevano facciate, cappelle e ritratti. Il Fausto ha chiesto il patentino anche a un cavalletto.",
+    "spiegazione": "Dipingevano le facciate delle case e le cappelle lungo i sentieri. Il Fausto ha chiesto il patentino anche a un cavalletto.",
     "fonte": "https://museionline.info/musei/pinacoteca-rossetti-valentini"
   },
   {
