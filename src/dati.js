@@ -179,7 +179,7 @@ export const SPECIE = {
     ]
   },
   "zia": {
-    "nome": "Finferlo della zia",
+    "nome": "Chanterelle della zia",
     "forma": "imbuto",
     "colore": "#f0a52e",
     "peso": 0.7,
@@ -1484,7 +1484,7 @@ export const IMPREVISTI = [
         "testo": "Prenota la lavanderia fino a Natale",
         "esiti": [
           {
-            "testo": "Vinci tu, per regolamento. Le sue camicie sanno ancora di finferlo.",
+            "testo": "Vinci tu, per regolamento. Le sue camicie sanno ancora di chanterelle.",
             "legame": -1,
             "rep": 2
           },
@@ -1846,7 +1846,7 @@ export const IMPREVISTI = [
         "testo": "«Non posso accettare»",
         "esiti": [
           {
-            "testo": "«Non era una domanda». Te lo ritrovi in tasca la sera, con mezzo chilo di finferli.",
+            "testo": "«Non era una domanda». Te lo ritrovi in tasca la sera, con mezzo chilo di chanterelles.",
             "legame": 1,
             "rep": 6
           }
@@ -2686,7 +2686,7 @@ export const SORPRESE = [
     "rep": 2
   },
   {
-    "testo": "E una nidiata di finferli che nessuno aveva visto.",
+    "testo": "E una nidiata di chanterelles che nessuno aveva visto.",
     "kg": 0.4
   },
   {
@@ -2815,8 +2815,8 @@ export const COMMISSIONI = [
   },
   {
     "id": "zia",
-    "nome": "I finferli della zia",
-    "testo": "La zia Dolores vuole {quanto} Finferli della zia. Solo quelli. Gli altri funghi, dice, sono invidiosi.",
+    "nome": "Le chanterelles della zia",
+    "testo": "La zia Dolores vuole {quanto} Chanterelles della zia. Solo quelle. Gli altri funghi, dice, sono invidiosi.",
     "tipo": "specie",
     "quale": "zia",
     "quanto": 3,
@@ -2824,7 +2824,7 @@ export const COMMISSIONI = [
       "rep": 6,
       "franchi": 50
     },
-    "grazie": "La zia li conta due volte. Poi ti dà la mancia, come quando avevi otto anni."
+    "grazie": "La zia le conta due volte. Poi ti dà la mancia, come quando avevi otto anni."
   },
   {
     "id": "monsignore",

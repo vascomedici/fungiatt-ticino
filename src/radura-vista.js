@@ -126,7 +126,7 @@ export function apriRadura(radice, r, { testo, spiega = true, comandi = [], fine
       frasi.push(`La guardia ti ferma: ${RADURA.fermo} passi persi ${f ? `e un sequestro, ${nome(f)}.` : 'a spiegare che sei qui per l’aria buona.'}`);
     }
     if (qui.length && !c('controllo').length) frasi.push(`Qui accanto: ${qui.length > 1 ? qui.map(segni).join('; ') : `${nome(qui[0])} con ${segni(qui[0])}`}.`);
-    for (const f of c('renzo')) { fumetti.renzo = RADURA.battute.renzo; if (!frasi.length) frasi.push(`Il Renzo si è preso ${f.visto ? `${nome(f)}, quello che guardavi tu.` : 'un fungo. Ha anche salutato.'}`); }
+    for (const f of c('renzo')) { fumetti.renzo = RADURA.battute.renzo; if (!frasi.length) frasi.push(`Il Renzo si è preso ${f.visto ? `${nome(f)}, il fungo che guardavi tu.` : 'un fungo. Ha anche salutato.'}`); }
     if (!r.fine && r.passi === casa + 3 && !frasi.length) frasi.push(`Si fa tardi: ${casa} passi alla macchina, te ne restano ${r.passi}.`);
     return frasi.join(' ');
   }
