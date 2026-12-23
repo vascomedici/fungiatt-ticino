@@ -519,7 +519,7 @@ function aCasa() {
 }
 function domenica() {
   const u = p.uscita, { gerla, kg, pesato } = u, sa = taccuinoACasa(), ignoti = gerla.filter(f => g.nonNoti(p, f)).length, o = g.occasione(p);
-  const oggi = [premio(o.premio), o.premio.segni && `${o.premio.segni} segni in più`].filter(Boolean).join(', ');
+  const oggi = [premio(o.premio), o.premio.segni && `${o.premio.segni} segni in più`, ...Object.entries(o.effetti ?? {}).map(([k, v]) => g.EFFETTI[k].dice(v)[1].toLowerCase())].filter(Boolean).join(', ');
   affiche({
     classe: 'domenica', ora: 'giorno', immagine: gerla.length && (ignoti || !sa) ? 'dubbi' : 'grotto', titolo: 'Cosa fai domenica?',
     testo: `${kg && !pesato ? `La bilancia di casa dice ${num(kg)} kg. ` : ''}${!gerla.length ? 'Niente funghi sul tavolo, e nemmeno un alibi.' : !sa ? riempi(MEMORIA.domenica) : ignoti ? `${ignoti === 1 ? 'Un fungo ha un segno' : `${ignoti} funghi hanno segni`} che non conosci. Se non passi dal controllo, li mangi a cena: uno cattivo è mal di pancia, da ${PARAMETRI.cattiviOspedale} in su è ospedale.` : 'I funghi li conosci tutti, almeno di vista.'} ${aiuto('domenica')}`,

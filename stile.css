@@ -360,8 +360,8 @@ button:disabled { cursor: not-allowed; color: var(--tenue); border-color: var(--
 .tavolo .fungo { width: 52px; }
 
 /* Commissione, personaggi, domenica */
-.domenica .azioni button:not(.bottone) { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 2px 12px; }
-.domenica .azioni button small { grid-column: 1 / -1; }
+.domenica .azioni button:not(.bottone) { display: grid; grid-template-columns: 1fr; align-content: start; gap: 2px; }
+.domenica .rischio { grid-area: auto; justify-self: start; margin-bottom: 3px; }
 .domenica .azioni button:has(.rischio) { background: #f9d868; }
 .domenica .azioni button:has(.rischio):hover { background: #f5cc4a; }
 .domenica .azioni button:has(.rischio) small { color: var(--inchiostro); }
@@ -470,9 +470,8 @@ button:disabled { cursor: not-allowed; color: var(--tenue); border-color: var(--
 
   .tappa .azioni { grid-template-columns: 1fr 1fr; }
   .tappa .azioni .bottone { grid-column: 1 / -1; }
-  .azioni button:has(.rischio), .domenica .azioni button:not(.bottone) { grid-template-columns: 1fr; }
+  .azioni button:has(.rischio) { grid-template-columns: 1fr; }
   .tappa .rischio { grid-area: auto; justify-self: start; }
-  .domenica .rischio { grid-area: auto; justify-self: start; margin-bottom: 3px; }
   .ovvia { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .prato { top: 0; padding: 6px 4px 4px; }
   .prato button { flex-basis: 104px; height: 100%; grid-template-rows: 1fr auto; align-items: end; }
