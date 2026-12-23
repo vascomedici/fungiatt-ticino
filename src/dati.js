@@ -357,7 +357,7 @@ export const GADGET = {
   "thermos": {
     "nome": "Thermos a doppio fondo",
     "prezzo": 25,
-    "testo": "La gabola più vecchia del bosco: sopra caffè, sotto porcini. Mai invertire.",
+    "testo": "Il trucco più vecchio del bosco: sopra caffè, sotto porcini. Mai invertire.",
     "effetti": {
       "nascondi": 0.15
     }
@@ -1225,7 +1225,7 @@ export const IMPREVISTI = [
         "serve": "campanaccio",
         "esiti": [
           {
-            "testo": "Ti scambiano per il capo. Per un’ora hai dodici capre e zero problemi.",
+            "testo": "Ti scambiano per il capo. Per un’ora hai dodici capre e zero gabole.",
             "resa": 1.2,
             "rep": 2
           }
@@ -1267,7 +1267,7 @@ export const IMPREVISTI = [
         ]
       },
       {
-        "testo": "Prova la gabola: «Conosco il presidente»",
+        "testo": "Butta lì: «Conosco il presidente»",
         "esiti": [
           {
             "testo": "{Siete davvero cugini. In valle lo sono tutti.|Gli hai aggiustato la caldaia la sera di Natale. Ti alza la sbarra e saluta la Panda.|Quello della Confederazione. L’hai detto con tanta sicurezza che ti alzano la sbarra.}",
@@ -2454,7 +2454,7 @@ export const PERSONAGGI = {
       "effetti": {
         "rischio": 0.75
       },
-      "nota": "Se ti perdi, sa sempre dove cercarti.",
+      "nota": "Se hai una gabola nel bosco, arriva prima lui della Rega.",
       "finale": "Il Renzo ti ha lasciato il posteggio {davanti al garage|all’ombra, in ditta|davanti al garage}. Per iscritto."
     },
     "nemico": {
@@ -2795,7 +2795,7 @@ export const FONTI = [
     "verita": 0.6,
     "frasi": [
       "Foto di un cestino vuoto, da {valle}. Quarantadue faccine tristi.",
-      "«Oggi {valle} una gabola, non andateci». Tre minuti dopo: messaggio eliminato."
+      "«Oggi {valle} è una gabola, non andateci». Tre minuti dopo: messaggio eliminato."
     ]
   },
   {
@@ -3015,7 +3015,7 @@ export const MOSSE = {
   },
   "nascondi": {
     "testo": "Nascondi i porcini sotto la giacca",
-    "nota": "La gabola classica. Se va bene, niente multa. Se va male, si moltiplica per {multaNascondi}.",
+    "nota": "Un classico. Se va bene, niente multa. Se va male, si moltiplica per {multaNascondi}.",
     "bene": "«Ha messo su un po’ di pancia?» «Il risotto». Sudi freddo, ma passi.",
     "male": "«Ha messo su un po’ di pancia?» La pancia perde aghi di pino.",
     "con": {
@@ -5420,7 +5420,7 @@ export const AIUTI = {
   },
   "tappa": {
     "titolo": "Fermarsi o andare avanti",
-    "testo": "La prima tappa è sicura, poi il rischio cresce. Se capita un guaio perdi una parte della gerla e la giornata finisce lì. Alcuni posti rendono di più col bagnato o con l’asciutto, col caldo o col freddo: leggi l’indizio e guarda il terreno."
+    "testo": "La prima tappa è sicura, poi il rischio cresce. Se capita una gabola, cioè un guaio, perdi una parte della gerla e la giornata finisce lì. Alcuni posti rendono di più col bagnato o con l’asciutto, col caldo o col freddo: leggi l’indizio e guarda il terreno."
   },
   "peso": {
     "titolo": "Quanto pesa la gerla",
