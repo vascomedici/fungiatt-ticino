@@ -16,7 +16,7 @@ Quattro sabati, una gerla e nessuna vergogna. Un gioco goliardico nel browser: s
 8. **Quiz.** Una volta a stagione, andando in valle o tornando a casa, tre personaggi ti fanno una domanda a testa sul Ticino e dintorni. La scusa cambia con la valle: la colonna al Gottardo, il postale in curva, la dogana. Una domanda su tre è tosta e vale anche reputazione. Ogni risposta giusta vale una dritta, sbagliare non costa niente. Dopo la risposta c'è il link alla fonte e, a volte, una curiosità.
 9. **Domenica.** Controllo, risotto, grotto, vendita, sopralluogo, divano o visita: ogni volta ne trovi al massimo quattro, e la scelta cambia anche il sabato dopo. Peso, orari e patentino contano ai controlli sulla strada.
 10. **Classifica del grotto.** I personaggi giocano la tua stessa stagione, chi meglio e chi peggio. Il Rezz è sempre primo.
-11. **Classifica condivisa.** Nella sfida del giorno i personaggi, segnati «del paese», e la gente vera stanno in una fila sola, così la classifica non è mai vuota. A fine partita ci si firma con un nome proposto dal gioco, oppure si gioca con gli amici a una tavolata aperta con un link. Si partecipa solo se si vuole, senza email né password.
+11. **Classifica condivisa.** Nella sfida del giorno i personaggi, segnati «del paese», e la gente vera stanno in una fila sola, così la classifica non è mai vuota. Con almeno 5 persone vere compare «Solo gente vera», che toglie i personaggi. A fine partita ci si firma con un nome proposto dal gioco, oppure si gioca con gli amici a una tavolata aperta con un link. Si partecipa solo se si vuole, senza email né password.
 
 I «?» spiegano le regole che non si vedono: che cosa cambia con l’ora di partenza, quanta pioggia ci vuole, quanto si rischia ai controlli.
 

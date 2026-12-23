@@ -13,6 +13,7 @@ const cifra = x => (x < 0 ? '−' : '') + Math.abs(x).toLocaleString('it-CH');
 const link = codice => `${location.origin}${location.pathname}#tavolata=${codice}`;
 const mestiere = tipo => declina(GIOCATORI[tipo]?.nome ?? '', { tipo, sesso: 'm' }).replace(/^(Il|La|Lo) /, '');
 const PRIMI = 10; // gli altri si aprono con un tocco
+const ABBASTANZA = 5; // da quanta gente vera in su si può fare a meno del paese: prima la classifica sarebbe quasi vuota
 
 // Il tavolo guardato per ultimo, se ci sei ancora seduto
 export const ilMioTavolo = () => (carta.tavolate.find(t => t.codice === carta.tavolo) ?? carta.tavolate[0])?.codice;
@@ -99,18 +100,20 @@ export function riquadro(qui, { giorno, scheda = 'tutti', corta = false, titola 
   function tutti(c, avviso) {
     titola('Classifica di oggi', aiuto('classifica'));
     const punti = tuoi(c), voci = c?.voci ?? [], finta = punti !== null && !voci.some(v => v.tu) && !c?.sotto, altri = c ? c.giocato - (c.tuo !== null) : 0, daFirmare = c && finta && (c.tuo !== null || daMandare() !== null);
+    const filtro = voci.length + finta >= ABBASTANZA, delPaese = filtro && carta.soloVeri ? [] : paese;
     // sotto l'ultimo in vista c'è gente che non si vede: lì il posto del paese non si può sapere
-    const fondo = c?.altri ? voci.at(-1).punti : -Infinity, visibili = paese.filter(r => r.primo || r.punti >= fondo), io = finta && { nome: mioNome(), punti, tu: true, finta };
+    const fondo = c?.altri ? voci.at(-1).punti : -Infinity, visibili = delPaese.filter(r => r.primo || r.punti >= fondo), io = finta && { nome: mioNome(), punti, tu: true, finta };
     const fila = conPosto(inFila(visibili, [...voci, ...(finta && punti >= fondo ? [io] : [])]));
-    if (c?.sotto) fila.push({ ...c.sotto, posto: c.sotto.posto + paese.filter(r => r.primo || r.punti > c.sotto.punti).length });
+    if (c?.sotto) fila.push({ ...c.sotto, posto: c.sotto.posto + delPaese.filter(r => r.primo || r.punti > c.sotto.punti).length });
     if (finta && punti < fondo) fila.push({ ...io, posto: null });
     const chi = !c ? '' : altri > 0 ? `Oggi ${altri === 1 ? 'ha giocato una persona' : `hanno giocato in ${altri}`}, oltre ${punti === null ? 'al paese' : 'a te e al paese'}.` : punti === null ? 'Per ora ha giocato solo il paese. Ecco chi c’è da battere.' : 'Per ora, oltre a te, ha giocato solo il paese.';
     const amici = carta.tavolate.length ? '' : `<div class="vera-amici">${gioca && punti === null ? '' : `<p>${CLASSIFICA.invito}</p>`}<button type="button" class="piatto" data-amici>${gioca ? 'Gioca con gli amici' : 'Sfida gli amici'}</button></div>`;
-    corpo(`${avviso}${chi && `<p>${chi}</p>`}${c ? confronto(c) : ''}${elenco(fila, corta)}
+    corpo(`${avviso}${chi && `<p>${chi}</p>`}${c ? confronto(c) : ''}${filtro ? `<label class="solo-veri"><input type="checkbox"${carta.soloVeri ? ' checked' : ''}> Solo gente vera</label>` : ''}${elenco(fila, corta)}
       ${daFirmare ? `<div class="vera-invito"><p>In classifica ti chiami<b class="firma">${esc(mioNome())}</b></p><div class="cambia" hidden>${scelte()}</div>
         <p class="comandi"><button type="button" class="bottone" data-entra>Firma la classifica</button> <button type="button" class="piatto" data-cambia>Cambia nome</button></p><small>Così ti vedono tutti, e dalla prossima sfida ci entri da sé. Al server arrivano solo questo nome e le scelte della sfida.</small>${sbaglio}</div>` : ''}
       ${gioca && punti === null ? `<p><button type="button" class="bottone" data-gioca>${aMeta ? 'Riprendi la sfida di oggi' : 'Gioca la sfida di oggi'}</button></p>` : ''}${amici}
       ${carta.pubblico ? `<details class="vera-dati"><summary>Cambia nome</summary>${scelte()}<p class="comandi"><button type="button" class="bottone" data-entra>Salva il nome</button> <button type="button" class="piatto" data-esci>Toglimi da questa classifica</button></p>${sbaglio}</details>` : ''}${dati()}`);
+    qui.querySelector('.solo-veri input')?.addEventListener('change', e => { salva({ soloVeri: e.target.checked }); tutti(c, avviso); qui.querySelector('.solo-veri input').focus(); });
     al('[data-tutta]', () => { tutta = true; tutti(c, avviso); });
     al('[data-gioca]', () => gioca());
     al('[data-amici]', () => vai('nuova'));
