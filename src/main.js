@@ -345,7 +345,7 @@ function quiz(poi) {
     rep += e.rep;
     affiche({
       classe: 'quiz esito', immagine: 'chiede_' + d.chi, titolo: `${e.giusta ? 'Giusto' : 'No'}: ${d.giusta}`, testo: d.spiegazione,
-      extra: (e.giusta ? `<p><b>${PERSONAGGI[d.chi].nome.split(',')[0]}.</b> ${!e.doppione ? dono.testo : finita ? QUIZ.finita : QUIZ.doppione}</p>${e.scoperti.length ? `<ul class="ripasso">${e.scoperti.map(ingrandito).join('')}</ul>` : ''}${chips && `<ul class="effetti">${chips}</ul>`}` : `<p class="nota">Hai detto: ${x}.</p>`) + daDove(d),
+      extra: (d.curiosita ? `<p><b>Lo sapevi?</b> ${d.curiosita}</p>` : '') + (e.giusta ? `<p><b>${PERSONAGGI[d.chi].nome.split(',')[0]}.</b> ${!e.doppione ? dono.testo : finita ? QUIZ.finita : QUIZ.doppione}</p>${e.scoperti.length ? `<ul class="ripasso">${e.scoperti.map(ingrandito).join('')}</ul>` : ''}${chips && `<ul class="effetti">${chips}</ul>`}` : `<p class="nota">Hai detto: ${x}.</p>`) + daDove(d),
       azioni: [{ testo: n + 1 < domande.length ? 'Prossima domanda' : 'Com’è andata?', principale: true, vai: n + 1 < domande.length ? () => domanda(n + 1) : fine }],
     });
   };

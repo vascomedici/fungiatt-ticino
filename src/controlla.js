@@ -122,6 +122,8 @@ export function controlla(d) {
   }
   if (unici(d.DOMANDE, 'Domande')) {
     for (const x of d.DOMANDE) serve(x.chi in d.PERSONAGGI && ['testo', 'giusta', 'spiegazione', 'fonte'].every(k => pieno(x[k])) && Array.isArray(x.sbagliate) && x.sbagliate.length === 2 && new Set([x.giusta, ...x.sbagliate]).size === 3 && x.sbagliate.every(pieno) && (x.valli === undefined || (Array.isArray(x.valli) && x.valli.every(v => v in d.VALLI))), `Domanda «${x.testo}»: servono chi la fa, tre risposte diverse, spiegazione e fonte.`);
+    for (const x of d.DOMANDE) serve(x.curiosita === undefined || pieno(x.curiosita), `Domanda «${x.testo}»: la curiosità è vuota. Scrivila o toglila.`);
+    for (const x of d.DOMANDE) serve(d.DOMANDE.find(y => y.testo === x.testo) === x, `La domanda «${x.testo}» c’è due volte.`);
     // la fonte nel gioco è un link: chi legge deve poter andare a controllare
     for (const x of d.DOMANDE) serve(/^https?:\/\/[^\s"<>]+\.[^\s"<>]+$/.test(x.fonte), `Domanda «${x.testo}»: la fonte dev’essere l’indirizzo di una pagina, con https:// davanti.`);
     for (const [chi, c] of Object.entries(d.PERSONAGGI)) for (const tosta of [false, true]) serve(d.DOMANDE.some(x => x.chi === chi && !!x.difficile === tosta), `${c.nome}: serve almeno una domanda ${tosta ? 'tosta' : 'normale'}.`);

@@ -4381,6 +4381,7 @@ export const DOMANDE = [
       "1992"
     ],
     "spiegazione": "Il 5 settembre 1980. La prima coda non è stata messa a verbale.",
+    "curiosita": "Quando aprì, era la galleria stradale più lunga del mondo.",
     "fonte": "https://en.wikipedia.org/wiki/Gotthard_Road_Tunnel"
   },
   {
@@ -4411,6 +4412,7 @@ export const DOMANDE = [
       "Il Salmo svizzero"
     ],
     "spiegazione": "È un canto di montagna, ed è diventato un rito. A Lugano dicono di non conoscerlo.",
+    "curiosita": "L’Ambrì è tornato nella massima serie nel 1985, e da allora non è più retrocesso.",
     "fonte": "https://en.wikipedia.org/wiki/HC_Ambr%C3%AC-Piotta"
   },
   {
@@ -4423,6 +4425,7 @@ export const DOMANDE = [
       "«Skyfall»"
     ],
     "spiegazione": "È del 1995, e il salto è di 220 metri. Per andare a funghi non serve.",
+    "curiosita": "Nel 2002, in un sondaggio di Sky Movies, quel salto fu votato la migliore acrobazia della storia del cinema.",
     "fonte": "https://en.wikipedia.org/wiki/Contra_Dam"
   },
   {
@@ -4574,6 +4577,7 @@ export const DOMANDE = [
       "A Berna"
     ],
     "spiegazione": "Il 1° dicembre. A Locarno misero solo le iniziali, e tanto è bastato per tenersi il nome.",
+    "curiosita": "Il Consiglio di Stato preferì restare in disparte: ad accogliere le delegazioni fu il sindaco di Locarno, Giovan Battista Rusca.",
     "fonte": "https://hls-dhs-dss.ch/it/articles/062308/"
   },
   {
@@ -4638,6 +4642,7 @@ export const DOMANDE = [
       "Una fune"
     ],
     "spiegazione": "Va ad aderenza naturale, fino a 2253 metri. Il Renzo ci ha provato con le gomme estive.",
+    "curiosita": "All’inizio doveva viaggiare solo d’estate. Furono gli albergatori a insistere per avere i treni anche d’inverno.",
     "fonte": "https://it.wikipedia.org/wiki/Ferrovia_del_Bernina"
   },
   {
@@ -4874,6 +4879,7 @@ export const DOMANDE = [
       "2906 metri"
     ],
     "spiegazione": "Chiude più o meno da novembre a maggio. In quei mesi il Renzo guarda la webcam e sospira.",
+    "curiosita": "Nel 1850 il viaggio da Milano a Basilea, fra diligenza, treno e battello, durava circa 50 ore.",
     "fonte": "https://it.wikipedia.org/wiki/Passo_del_San_Gottardo"
   },
   {
@@ -5045,6 +5051,7 @@ export const DOMANDE = [
       "Engadina"
     ],
     "spiegazione": "Dal fiume Moesa. Sono Grigioni, ma l’acqua scende a Bellinzona e i pettegolezzi pure.",
+    "curiosita": "C’è chi, da una parte e dall’altra del confine, vorrebbe farlo passare al Ticino.",
     "fonte": "https://it.wikipedia.org/wiki/Moesano"
   },
   {
@@ -5088,6 +5095,7 @@ export const DOMANDE = [
       "Da «Natale», quando lo regalavano"
     ],
     "spiegazione": "In origine era il telefono da automobile. Poi è diventato quello che suona a messa.",
+    "curiosita": "Il modello del 1983 era portatile, ma stava in una valigetta e pesava 12 chili.",
     "fonte": "https://de.wikipedia.org/wiki/Natel"
   },
   {
@@ -5100,6 +5108,7 @@ export const DOMANDE = [
       "Che è finito"
     ],
     "spiegazione": "Viene dal tedesco «Aktion». Con le azioni si riempiono gli armadi, e anche il quaderno.",
+    "curiosita": "I linguisti lo chiamano calco semantico: la parola c’era già, il significato nuovo è arrivato da fuori.",
     "fonte": "https://it.wikipedia.org/wiki/Italiano_svizzero"
   },
   {
@@ -5112,6 +5121,7 @@ export const DOMANDE = [
       "Mandarlo indietro"
     ],
     "spiegazione": "Viene dal francese «commander». Il cameriere non si offende.",
+    "curiosita": "Circa 15 abitanti della Svizzera su 100 usano l’italiano tutti i giorni.",
     "fonte": "https://it.wikipedia.org/wiki/Italiano_svizzero"
   },
   {
@@ -5124,6 +5134,7 @@ export const DOMANDE = [
       "Chi fa le classi a scuola"
     ],
     "spiegazione": "La Carmela ne ha undici, in ordine alfabetico. Il tuo è sotto la F di funghi.",
+    "curiosita": "La parola arriva dal francese «classeur».",
     "fonte": "https://it.wikipedia.org/wiki/Italiano_svizzero"
   },
   {
@@ -5136,6 +5147,7 @@ export const DOMANDE = [
       "Malgrado la meteo"
     ],
     "spiegazione": "In Italia fa sorridere. Qui ci si organizza la vita.",
+    "curiosita": "Qui anche «la meteo» è femminile, probabilmente per influsso del francese. In Italia si dice «il meteo».",
     "fonte": "https://www.rsi.ch/cultura/%E2%80%9CA-dipendenza-della-meteo-prender%C3%B2-la-posta-o-andr%C3%B2-a-piedi%E2%80%9D--3554050.html"
   },
   {
@@ -5163,6 +5175,7 @@ export const DOMANDE = [
       "Il capo della dogana"
     ],
     "spiegazione": "È una repubblica, l’unica fra tanti re. Dura qualche giorno e poi torna il sindaco.",
+    "curiosita": "All’apertura il Comune gli cede le redini della città, che diventa «Libera Repubblica di Nebiopoli».",
     "fonte": "https://www.ticino.ch/it/events/details/Carnevale-Nebiopoli/12020.html"
   },
   {
@@ -5189,7 +5202,8 @@ export const DOMANDE = [
       "Piazza della Riforma",
       "Piazza del Sole"
     ],
-    "spiegazione": "Ottomila posti sotto le stelle. O sotto la pioggia, a dipendenza.",
+    "spiegazione": "Più di seimila posti sotto le stelle. O sotto la pioggia, a dipendenza.",
+    "curiosita": "Nel 1946 la prima serata si fece al Grand Hotel. In piazza si va dal 1971.",
     "fonte": "https://en.wikipedia.org/wiki/Locarno_Film_Festival"
   },
   {
@@ -5382,6 +5396,7 @@ export const DOMANDE = [
       "Il negozio"
     ],
     "spiegazione": "Dal tedesco «Rolladen». Li tira giù quasi del tutto: quel quasi è la parte importante.",
+    "curiosita": "Anche «franchetto» viene probabilmente da nord: ricalca lo svizzero tedesco «Fränkli».",
     "fonte": "https://it.wikipedia.org/wiki/Italiano_svizzero"
   },
   {
@@ -5442,6 +5457,7 @@ export const DOMANDE = [
       "Una zecca"
     ],
     "spiegazione": "In francese è «bleu». La Carmela lo nota prima di te, e sa già su quale radice.",
+    "curiosita": "In Svizzera l’italiano è la lingua principale di circa 720’000 persone, e non tutte vivono a sud delle Alpi.",
     "fonte": "https://it.wikipedia.org/wiki/Italiano_svizzero"
   },
   {
@@ -5481,6 +5497,7 @@ export const DOMANDE = [
       "Donna Leon"
     ],
     "spiegazione": "Quella di Tom Ripley. Stava molto per conto suo: per la Carmela è rimasto un caso aperto.",
+    "curiosita": "Il suo primo romanzo, «Sconosciuti in treno», è del 1950. L’anno dopo era già un film di Alfred Hitchcock.",
     "fonte": "https://it.wikipedia.org/wiki/Patricia_Highsmith"
   },
   {
@@ -5505,6 +5522,7 @@ export const DOMANDE = [
       "Patate"
     ],
     "spiegazione": "Poi finirono i soldi, e nel 1927 dovette vendere. La Carmela ne parla come di una vicina.",
+    "curiosita": "Era nata a San Pietroburgo. Il marito, un diplomatico, se ne andò nel 1897, e lei restò sulle isole.",
     "fonte": "https://it.wikipedia.org/wiki/Isole_di_Brissago"
   },
   {
@@ -5517,6 +5535,7 @@ export const DOMANDE = [
       "Il Camoscio d’oro"
     ],
     "spiegazione": "Il leone è di Venezia. Il camoscio non ha mai fatto domanda.",
+    "curiosita": "Il festival nacque nel 1946 in meno di tre mesi, dopo che Lugano aveva votato no a un anfiteatro per i film.",
     "fonte": "https://it.wikipedia.org/wiki/Locarno_Film_Festival"
   },
   {
@@ -5791,6 +5810,7 @@ export const DOMANDE = [
       "Dalla Valle Verzasca"
     ],
     "spiegazione": "Ha la forma di una tazza rovesciata e il carattere di chi lo fa.",
+    "curiosita": "Era rimasta una sola famiglia a produrlo. A rilanciarlo è stato il primo Presidio Slow Food della Svizzera.",
     "fonte": "https://www.fondazioneslowfood.com/it/presidi-slow-food/zincarlin-della-valle-di-muggio/"
   },
   {
@@ -5821,6 +5841,7 @@ export const DOMANDE = [
       "Della polenta uncia"
     ],
     "spiegazione": "Contava tutto e tutti. Oggi conterebbe le auto ferme al San Gottardo.",
+    "curiosita": "I dati del primo censimento federale, nel 1850, li elaborò quasi da solo: il Parlamento non aveva dato i soldi.",
     "fonte": "https://en.wikipedia.org/wiki/Stefano_Franscini"
   },
   {
@@ -5857,6 +5878,7 @@ export const DOMANDE = [
       "Dal pane grattugiato nella birra"
     ],
     "spiegazione": "Ogni famiglia ha la ricetta migliore del Ticino. Dirlo ad alta voce è pericoloso.",
+    "curiosita": "Una volta si cuoceva nel forno comunale: in casa il forno è arrivato molto più tardi.",
     "fonte": "https://www.rsi.ch/food/extra/territorio-e-tradizioni/Torta-di-pane-un%E2%80%99icona-della-Svizzera-italiana--3581172.html"
   },
   {
@@ -5911,6 +5933,7 @@ export const DOMANDE = [
       "Jean Tinguely"
     ],
     "spiegazione": "È nato a Borgonovo nel 1901. Le sue statue sono magre come la tua gerla.",
+    "curiosita": "Nel 2015 il suo «L’Homme au doigt» è stato venduto all’asta per 141 milioni di dollari.",
     "fonte": "https://en.wikipedia.org/wiki/Alberto_Giacometti"
   },
   {
@@ -5943,6 +5966,7 @@ export const DOMANDE = [
       "Farina bóna"
     ],
     "spiegazione": "Poi verdura, formaggio e burro. Il burro non si misura, si confessa.",
+    "curiosita": "Il segreto, dicono in valle, è la miscela di formaggi: uno d’alpe, grasso, e uno da grattugiare.",
     "fonte": "https://www.graubuenden.ch/it/ricette-specialita-grigioni/pizzoccheri"
   },
   {
@@ -5958,6 +5982,7 @@ export const DOMANDE = [
       "I pastori"
     ],
     "spiegazione": "Erano piccoli, quindi passavano nelle canne fumarie. Su questa la Pierina non scherza.",
+    "curiosita": "Su alcune carte delle Alpi del 1548 questa zona è già chiamata «Valle degli Spazzacamini».",
     "fonte": "https://it.wikipedia.org/wiki/Val_Vigezzo"
   },
   {
@@ -6053,6 +6078,7 @@ export const DOMANDE = [
       "Nella cattedrale di Coira"
     ],
     "spiegazione": "È del 1512, e dal 1887 sta a Basilea. La Pierina continua a dire che è in prestito.",
+    "curiosita": "Lo fece la bottega di Ivo Strigel, a Memmingen, in Baviera: di altari ne mandava in diverse valli dei Grigioni.",
     "fonte": "https://hls-dhs-dss.ch/it/articles/018312/2017-12-08/"
   },
   {
@@ -6232,6 +6258,7 @@ export const DOMANDE = [
       "Bottone"
     ],
     "spiegazione": "Dal francese «bouchon», per la forma. La Pierina avvisa: la bottiglia non la chiude.",
+    "curiosita": "Un tempo i büscion si facevano maturare nelle «ole», anfore di terracotta.",
     "fonte": "https://www.ticino.ch/it/commons/details/I-B%C3%BCsci%C3%B3n/143070.html"
   },
   {
@@ -6499,6 +6526,7 @@ export const DOMANDE = [
       "Barocco"
     ],
     "spiegazione": "È del Millecento, tutta pietra. La Pierina ci va in agosto e si porta il golf.",
+    "curiosita": "In basso, sulla facciata, ci sono animali e creature fantastiche di pietra, come nei bestiari medievali.",
     "fonte": "https://it.wikipedia.org/wiki/Chiesa_di_San_Nicolao_(Giornico)"
   },
   {
@@ -6515,6 +6543,7 @@ export const DOMANDE = [
       "Una fontana"
     ],
     "spiegazione": "È rarissima in Ticino. Del lupo si discuteva già allora, ma le riunioni erano più corte.",
+    "curiosita": "I documenti d’archivio la fanno risalire fra il Trecento e il Quattrocento.",
     "fonte": "https://cevio.ch/sport-e-tempo-libero/tempo-libero/la-trappola-del-lupo/"
   },
   {
@@ -6557,6 +6586,7 @@ export const DOMANDE = [
       "In riva al Lago Lemano"
     ],
     "spiegazione": "193 metri sul mare. Più in basso c’è solo chi raccoglie funghi di notte.",
+    "curiosita": "All’altro estremo c’è Juf, nei Grigioni: a 2126 metri è il villaggio più alto della Svizzera abitato tutto l’anno.",
     "fonte": "https://en.wikipedia.org/wiki/Geography_of_Switzerland"
   },
   {
@@ -6569,6 +6599,7 @@ export const DOMANDE = [
       "410 metri"
     ],
     "spiegazione": "Trattiene il lago di Vogorno, ed è fra le più alte della Svizzera.",
+    "curiosita": "Riempito il lago, la terra cominciò a tremare. Le scosse, dovute al peso dell’acqua, durarono fino al 1971.",
     "fonte": "https://en.wikipedia.org/wiki/Contra_Dam"
   },
   {
@@ -6608,6 +6639,7 @@ export const DOMANDE = [
       "Per la vista sul lago"
     ],
     "spiegazione": "Hanno più di 230 milioni di anni. Un po’ come il coltello della Pierina.",
+    "curiosita": "Dalle sue rocce, fino agli anni Cinquanta, si ricavava anche una pomata per la pelle: il Saurol.",
     "fonte": "https://en.wikipedia.org/wiki/Monte_San_Giorgio"
   },
   {
@@ -6620,6 +6652,7 @@ export const DOMANDE = [
       "Quelli che ci stanno nella gerla"
     ],
     "spiegazione": "E dalle 20 alle 7 niente raccolta. Il Fausto queste domande le fa anche fuori dal grotto.",
+    "curiosita": "La legge vieta anche di distruggere i funghi che non raccogli.",
     "fonte": "https://www.lexfind.ch/tol/20535/it"
   },
   {
@@ -6647,6 +6680,7 @@ export const DOMANDE = [
       "Bedretto"
     ],
     "spiegazione": "Circa 1500 metri. Quando in piano arriva l’autunno, lassù hanno già spalato.",
+    "curiosita": "È l’unico comune ticinese dove anche il tedesco è lingua ufficiale.",
     "fonte": "https://en.wikipedia.org/wiki/Bosco/Gurin"
   },
   {
@@ -6659,6 +6693,7 @@ export const DOMANDE = [
       "Nel lago di Vogorno"
     ],
     "spiegazione": "Sulla più grande c’è un giardino botanico. Anche i funghi, lì, avrebbero il cartellino.",
+    "curiosita": "Nel 1919 ci passò James Joyce, che stava scrivendo l’«Ulisse».",
     "fonte": "https://en.wikipedia.org/wiki/Brissago_Islands"
   },
   {
@@ -6674,6 +6709,7 @@ export const DOMANDE = [
       "In Valle Verzasca"
     ],
     "spiegazione": "Poi scende la Leventina, la Riviera e il Piano, e passa davanti a tutti i posteggi pieni.",
+    "curiosita": "Il cantone ha preso il nome dal fiume. E il nome del fiume, forse, vuol dire «quello che corre».",
     "fonte": "https://en.wikipedia.org/wiki/Ticino_(river)"
   },
   {
@@ -6686,6 +6722,7 @@ export const DOMANDE = [
       "Un porcino a cesta"
     ],
     "spiegazione": "Lo fanno dei volontari. È la domanda più facile e la risposta che conta di più.",
+    "curiosita": "A settembre 2025 i controllori ufficiali in Ticino erano tre, tutti nel Sottoceneri.",
     "fonte": "https://www.rsi.ch/info/ticino-grigioni-e-insubria/Funghi-stagione-al-via-ma-%E2%80%9Cserve-pazienza%E2%80%9D--3099404.html"
   },
   {
@@ -6775,6 +6812,7 @@ export const DOMANDE = [
       "Gesso"
     ],
     "spiegazione": "È bianco, e si cava dal 1946. Portarsi via un ricordo nella gerla non è previsto.",
+    "curiosita": "Grazie alla cava, nel 1984 è nata anche una scuola di scultura.",
     "fonte": "https://hls-dhs-dss.ch/it/articles/002273/2022-07-18/"
   },
   {
@@ -6850,6 +6888,7 @@ export const DOMANDE = [
       "Il ballottaggio"
     ],
     "spiegazione": "Due anni prima c’era stata una rivoluzione, armi alla mano. Da allora si litiga seduti.",
+    "curiosita": "Oggi il Ticino è l’unico cantone che elegge ancora così il suo governo.",
     "fonte": "https://www.rsi.ch/info/ticino-grigioni-e-insubria/Maggioritario-che-cosa-cambierebbe--1877470.html"
   },
   {
@@ -6985,6 +7024,7 @@ export const DOMANDE = [
       "Niente"
     ],
     "spiegazione": "Basta passarci un dito. Il Fausto apprezza chi si presenta con chiarezza.",
+    "curiosita": "Cresce in gruppo o in grandi cerchi, sotto le conifere e sotto le latifoglie.",
     "fonte": "https://it.wikipedia.org/wiki/Hydnum_repandum"
   },
   {
@@ -7012,16 +7052,17 @@ export const DOMANDE = [
     "fonte": "https://it.wikipedia.org/wiki/Lago_di_Lugano"
   },
   {
-    "id": "puntobasso",
+    "id": "larice",
     "chi": "fausto",
-    "testo": "Dov’è il punto più basso della Svizzera?",
-    "giusta": "Sul Lago Maggiore",
+    "testo": "Quale conifera delle Alpi perde tutti gli aghi in autunno?",
+    "giusta": "Il larice",
     "sbagliate": [
-      "A Basilea",
-      "A Chiasso"
+      "L’abete rosso",
+      "Il pino cembro"
     ],
-    "spiegazione": "193 metri. Da lì, dice il Fausto, si può solo salire.",
-    "fonte": "https://it.wikipedia.org/wiki/Geografia_della_Svizzera"
+    "spiegazione": "Prima diventano gialli, poi cadono. Il Fausto ogni anno gli chiede se è proprio sicuro.",
+    "curiosita": "Il suo legno resinoso non lascia passare l’acqua: nelle Alpi ci si fanno anche i tetti.",
+    "fonte": "https://it.wikipedia.org/wiki/Larix_decidua"
   },
   {
     "id": "rega",
@@ -7057,6 +7098,7 @@ export const DOMANDE = [
       "Un castagneto"
     ],
     "spiegazione": "È dove il Ticino entra nel lago. Il Fausto ci va con gli stivali e torna con le zanzare.",
+    "curiosita": "Molti uccelli ci fanno il nido, altri ci si fermano a riposare durante le migrazioni.",
     "fonte": "https://it.wikipedia.org/wiki/Bolle_di_Magadino"
   },
   {
@@ -7072,6 +7114,7 @@ export const DOMANDE = [
       "Un comprensorio sciistico"
     ],
     "spiegazione": "Sarebbe stato il secondo della Svizzera. Il Fausto aveva già stirato la divisa.",
+    "curiosita": "Al progetto si lavorava da sedici anni.",
     "fonte": "https://de.alparc.org/news/thumbs-down-for-the-adula-park"
   },
   {
@@ -7180,6 +7223,7 @@ export const DOMANDE = [
       "Dente di lupo"
     ],
     "spiegazione": "Rossa, molle e umida. Il Fausto la prima volta ha chiesto scusa e ha richiuso il cestino.",
+    "curiosita": "Se la tagli, perde un liquido rosso sangue.",
     "fonte": "https://it.wikipedia.org/wiki/Fistulina_hepatica"
   },
   {
@@ -7231,6 +7275,7 @@ export const DOMANDE = [
       "Dal Parco nazionale svizzero"
     ],
     "spiegazione": "Altrove li avevano fatti sparire. Sono tornati ovunque da lì, e senza patentino.",
+    "curiosita": "Nell’Ottocento ne erano rimasti meno di cento.",
     "fonte": "https://it.wikipedia.org/wiki/Capra_ibex"
   },
   {
@@ -7247,6 +7292,7 @@ export const DOMANDE = [
       "Castagni"
     ],
     "spiegazione": "Sono le valli di Lodano, Busai e Soladino. Il Fausto ci entra togliendosi il cappello.",
+    "curiosita": "La storia di queste faggete comincia circa 12’000 anni fa, alla fine dell’ultima era glaciale.",
     "fonte": "https://it.wikipedia.org/wiki/Lodano"
   },
   {

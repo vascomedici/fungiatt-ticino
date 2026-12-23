@@ -584,6 +584,8 @@ test('i dati pubblicati sono validi e il controllo trova gli errori', () => {
   assert.ok(rotto(d => { d.DOMANDE = d.DOMANDE.filter(x => x.chi !== 'fausto'); }), 'il Fausto senza domande');
   assert.ok(rotto(d => { d.DOMANDE.forEach(x => { if (x.chi === 'renzo') delete x.difficile; }); }), 'il Renzo senza domande toste');
   assert.ok(rotto(d => { d.DOMANDE[0].fonte = 'me l’ha detto il Renzo'; }), 'la fonte non è una pagina');
+  assert.ok(rotto(d => { d.DOMANDE[0].curiosita = ' '; }), 'curiosità vuota');
+  assert.ok(rotto(d => { d.DOMANDE[1].testo = d.DOMANDE[0].testo; }), 'la stessa domanda due volte');
   assert.ok(rotto(d => { d.MEMORIA.sera = ''; }));
   assert.ok(!rotto(d => { d.QUIZ.dal = 0; }), 'il quiz si può spegnere');
   assert.ok(controlla(null).length && controlla({}).length);
