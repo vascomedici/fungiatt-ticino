@@ -53,7 +53,16 @@ svg { display: block; }
 .avvertenza a, .nota a { color: inherit; padding-block: 14px; }
 .avvertenza { position: relative; margin-top: -1px; background: var(--gr); font-size: 13px; line-height: 1.45; color: #e8dcc6; padding: 4px clamp(24px, 6vw, 88px) 18px; }
 
+/* Un rimando che si tocca bene ma non pesa come un pulsante */
+.rimando { min-height: 44px; padding: 6px 4px; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.copertina .rimando { flex-basis: 100%; margin-block: -6px -12px; padding-inline: 0; text-align: left; color: var(--ink); }
+
 /* Testata */
+/* La casetta è piccola, ma attorno c'è spazio per il dito */
+.casa { position: relative; flex: none; width: 26px; height: 26px; padding: 0; border: 0; background: none; }
+.casa::after { content: ''; position: absolute; inset: -11px; }
+.casa svg { width: 100%; height: 100%; }
+@media (hover: hover) { .casa:hover { color: var(--rosso); } }
 .testata { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 12px clamp(16px, 3vw, 32px); border-bottom: 2px solid var(--inchiostro); }
 .testata .marchio { font: 700 22px/1 var(--titoli); padding-top: 5px; }
 .sabati { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
@@ -133,7 +142,9 @@ svg { display: block; }
    Stanno nello schermo, pulsanti compresi: il disegno prende l'altezza che avanza, uguale per tutti e tre. */
 .chi-va { display: flex; flex-direction: column; min-height: min(100vh, 860px); min-height: min(100svh, 860px); max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 32px); }
 .chi-va header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
-.chi-va h2 { font-size: clamp(34px, 6vw, 58px); letter-spacing: -.01em; }
+.chi-va h2 { flex: 1; font-size: clamp(34px, 6vw, 58px); letter-spacing: -.01em; }
+.chi-va .casa { align-self: center; }
+.a-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 12px; }
 .sesso { display: flex; margin: 0; padding: 0; border: 0; min-width: 0; }
 .sesso label { position: relative; cursor: pointer; }
 .sesso input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -250,6 +261,7 @@ button:disabled { cursor: not-allowed; color: var(--tenue); border-color: var(--
 .classifica li::before { content: counter(posto); font: 700 19px/1.3 var(--titoli); }
 .classifica span { font-weight: 600; }
 .classifica small { grid-column: 2 / -1; color: var(--tenue); font-size: 14px; }
+.classifica em { margin-left: 4px; padding: 1px 7px; border: 1px solid var(--riga); border-radius: 4px; color: var(--tenue); font: 500 13px/1.4 var(--testo, inherit); white-space: nowrap; }
 .classifica .tu { background: #f9d868; border-radius: 4px; border-color: transparent; }
 .primati { width: fit-content; margin: 0 24px 14px var(--bordo); padding: 3px 0; border-radius: 4px; background: var(--sky); font-weight: 600; color: var(--ink); }
 /* Schermo largo: il testo sta di fianco al fungiatt, non sopra */
@@ -531,7 +543,6 @@ main { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
 /* Classifica condivisa: un riquadro solo, nella schermata finale e nella sua pagina */
 .vera-pagina { max-width: 760px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 32px) 32px; }
 .vera-pagina h2 { font-size: clamp(32px, 6vw, 52px); letter-spacing: -.01em; }
-.vera-pagina header p { margin-top: 6px; font-size: 17px; }
 .vera { margin-top: 14px; }
 .vera-schede { display: flex; border-block: 2px solid var(--inchiostro); background: #efdcb4; overflow-x: auto; scrollbar-width: none; }
 .vera-schede button { flex: 1 0 auto; max-width: 240px; min-height: 46px; padding: 4px 16px 0; border: 0; background: none; font: 700 17px/1 var(--titoli); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -545,12 +556,15 @@ main { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
 .vera-corpo b { overflow-wrap: anywhere; }
 .vera .male { color: #7a1f17; font-weight: 600; }
 .vera-errore:empty { display: none; }
+.vera-invito .firma { display: block; font: 700 24px/1.15 var(--titoli); padding-top: 4px; }
+.vera-amici { display: grid; gap: 10px; justify-items: start; }
+.vera-corpo > .rimando { justify-self: start; margin-top: -8px; padding-inline: 0; }
+.vera-corpo > :empty { display: none; }
 .vera-invito { display: grid; gap: 12px; justify-items: start; padding: 14px 16px 16px; border-radius: 4px; background: #efdcb4; }
 .classifica .attesa { counter-increment: none; }
 .classifica .attesa::before { content: ''; }
 .classifica .attesa b { color: var(--tenue); }
 .nome-composto { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.nome-composto legend { margin-bottom: 6px; padding: 0; font-weight: 600; }
 .vera select, .vera input { min-height: 46px; max-width: 100%; padding: 8px 10px; border: 2px solid var(--inchiostro); border-radius: 4px; background: #fff6e6; color: inherit; font: inherit; }
 .vera .scritta-tua { display: grid; gap: 6px; width: min(100%, 420px); }
 .vera .scritta-tua span { font-weight: 600; }
@@ -560,9 +574,8 @@ main { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
 .piatto:hover { background: #f7e3b2; }
 :is(.vera, .vera-pagina) .comandi { display: flex; flex-wrap: wrap; gap: 10px; }
 .vera-dati summary { width: fit-content; padding-block: 10px; font-weight: 600; cursor: pointer; }
-.vera-dati[open] > * + * { margin-top: 10px; }
+.vera-dati[open] > * + * { margin-top: 14px; }
 .vera-dati p { font-size: 15px; }
-.vera-pagina .piede { margin-top: 24px; padding-top: 18px; border-top: 2px solid var(--inchiostro); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

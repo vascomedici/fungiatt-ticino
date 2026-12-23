@@ -25,6 +25,14 @@ export function salva(cambi) {
   try { localStorage.setItem(CHIAVE, JSON.stringify(carta)); return true; } catch { return false; }
 }
 export const mioNome = () => componi(CLASSIFICA, carta.nome);
+// Un nome a caso che non ha ancora nessuno. Per saperlo si chiede al server, senza dire chi si è. Se non risponde va bene quello di prima.
+export async function nomeLibero() {
+  try { return (await chiedi('nome', {}, { anonimo: true })).nome; } catch { return nomeACaso(); }
+}
+// Il primo nome proposto si controlla una volta sola, poi resta quello
+export async function proponiNome() {
+  if (!carta.proposto && !partecipa()) salva({ nome: await nomeLibero(), proposto: true });
+}
 export const partecipa = () => carta.pubblico || carta.tavolate.length > 0;
 
 // anonimo: per guardare senza dire chi si è

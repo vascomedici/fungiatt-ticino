@@ -102,11 +102,11 @@ function spiegaGuaio({ tipo, chi, altro, cosa }) {
 export const titoloFine = r => r.fine === 'rinuncia' ? 'Il tuo era lì' : r.aiuti ? 'Risolto, con un aiutino' : 'Risolto senza aiuti';
 
 // Apre il posto segreto dentro radice. testo: la prima riga. spiega: mostra le istruzioni prima di cominciare, e quando si chiudono chiama lette.
-// comandi: pulsanti in più. fine(r): cosa c'è alla fine sotto la griglia, { titolo, dentro, azioni }.
-export function apriRadura(radice, r, { testo = '', spiega = true, lette = () => {}, comandi = [], fine }) {
+// casa: il pulsante per uscire. cambiato: chiamata a ogni mossa. comandi: pulsanti in più. fine(r): cosa c'è alla fine sotto la griglia, { titolo, dentro, azioni }.
+export function apriRadura(radice, r, { testo = '', spiega = true, lette = () => {}, casa = '', cambiato = () => {}, comandi = [], fine }) {
   document.body.dataset.ora = 'giorno';
   radice.innerHTML = `<section class="gioco-radura">
-    <header class="testata"><h1>${RADURA.nome}</h1><button type="button" class="apri-regole">Regole</button></header>
+    <header class="testata">${casa}<h1>${RADURA.nome}</h1><button type="button" class="apri-regole">Regole</button></header>
     <div class="istruzioni" hidden></div>
     <div class="campo"><div class="disegno"></div><div class="caselle" role="group" aria-label="Radura, quattro caselle per quattro">${Array.from({ length: q.CASELLE }, (_, i) => `<button type="button" data-i="${i}" tabindex="${i ? -1 : 0}"></button>`).join('')}</div></div>
     <div class="pannello"><p class="voce" role="status" aria-live="polite"></p><div class="chi-dove" role="group" aria-label="Chi vuoi mettere"></div><div class="comandi"></div></div></section>`;
@@ -121,6 +121,7 @@ export function apriRadura(radice, r, { testo = '', spiega = true, lette = () =>
     return scelta?.vie.some(v => v.a === i) ? 'porcino raggiungibile' : c ? (c !== 'tuo' && r.messi[c].da === i ? NOMI[c][0] : porcinoDi(c)) : r.abeti.includes(i) ? 'abete' : r.cattivi.includes(i) ? 'fungo cattivo' : indizio ? `indizio, ${indizio.tipo === 'persona' ? 'da qui parte qualcuno' : 'qui c’è un porcino'}` : 'vuota';
   }
   function aggiorna() {
+    cambiato();
     const no = r.fine ? [] : q.guai(r, r.messi), messi = { ...r.messi };
     if (scelta) delete messi[scelta.chi];
     $('.disegno').innerHTML = tavola(r, { messi, scelta, rosse: scelta ? [] : [...new Set(no.flatMap(x => x.caselle))] });

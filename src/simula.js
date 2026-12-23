@@ -160,10 +160,11 @@ export function gioca(seme, s, gadget = [], chi = '', giocatore = null) {
 // I personaggi del paese giocano la stessa stagione del giocatore
 export const rivali = seme => RIVALI.map(r => ({ ...r, storia: gioca(seme, STRATEGIE[r.strategia], [], '/' + r.id).storia }));
 // Classifica dopo un certo numero di sabati, dal primo all'ultimo. Chi è segnato come «primo» lo è sempre, almeno di un punto.
-export function classificaGrotto(avversari, sabati, tuoi) {
-  const voci = [...avversari.map(r => ({ ...r, punti: r.storia[sabati - 1] })), { id: 'tu', nome: 'Tu', punti: tuoi }];
-  const mortali = voci.filter(r => !r.primo).sort((a, b) => b.punti - a.punti || (a.id === 'tu' ? -1 : 1));
-  return [...voci.filter(r => r.primo).map(r => ({ ...r, punti: Math.max(r.punti, mortali[0].punti + 1) })), ...mortali];
+export const classificaGrotto = (avversari, sabati, tuoi) => inFila(avversari.map(r => ({ ...r, punti: r.storia[sabati - 1] })), [{ id: 'tu', nome: 'Tu', punti: tuoi }]);
+// Paese e gente vera in una fila sola. A pari punti la gente vera sta davanti, nell'ordine in cui arriva. Chi non ha ancora giocato (punti null) va in fondo, senza posto.
+export function inFila(paese, veri) {
+  const mortali = [...veri.filter(v => v.punti !== null), ...paese.filter(r => !r.primo)].sort((a, b) => b.punti - a.punti), davanti = mortali[0]?.punti ?? -Infinity;
+  return [...paese.filter(r => r.primo).map(r => ({ ...r, punti: Math.max(r.punti, davanti + 1) })), ...mortali, ...veri.filter(v => v.punti === null)];
 }
 
 // Senza un personaggio preciso si gioca a turno con tutti

@@ -34,6 +34,9 @@ export function difetto(testo, { lungo = 20, riservati = true } = {}) {
   if (riservati && RISERVATI.has(chiaveNome(testo))) return 'Questo nome è già di qualcuno del paese.';
   return pulito(testo) ? null : 'Questo al tavolo non si può dire. Provane un altro.';
 }
+// Un nome già preso prende un numero: Marta, Marta_1, Marta_2. Nei nomi scelti il trattino basso non è ammesso, quindi non si confondono.
+export const conNumero = (nome, n) => n ? `${nome}_${n}` : nome;
+export const senzaNumero = nome => nome.replace(/_\d+$/, '');
 export const ordina = testo => String(testo ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
 
 // I nomi della classifica pubblica: [fungo, carattere, paese], come posizioni negli elenchi di CLASSIFICA

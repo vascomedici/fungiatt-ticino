@@ -16,11 +16,13 @@ Quattro sabati, una gerla e nessuna vergogna. Un gioco goliardico nel browser: s
 8. **Quiz.** Una volta a stagione, andando in valle o tornando a casa, tre personaggi ti fanno una domanda a testa sul Ticino e dintorni. La scusa cambia con la valle: la colonna al Gottardo, il postale in curva, la dogana. Una domanda su tre è tosta e vale anche reputazione. Ogni risposta giusta vale una dritta, sbagliare non costa niente. Dopo la risposta c'è il link alla fonte e, a volte, una curiosità.
 9. **Domenica.** Controllo, risotto, grotto, vendita, sopralluogo, divano o visita: ogni volta ne trovi al massimo quattro, e la scelta cambia anche il sabato dopo. Peso, orari e patentino contano ai controlli sulla strada.
 10. **Classifica del grotto.** I personaggi giocano la tua stessa stagione, chi meglio e chi peggio. Il Rezz è sempre primo.
-11. **Classifica condivisa.** Nella sfida del giorno ci si confronta con tutti gli altri, o con gli amici a una tavolata aperta con un link. Si partecipa solo se si vuole, senza email né password.
+11. **Classifica condivisa.** Nella sfida del giorno i personaggi, segnati «del paese», e la gente vera stanno in una fila sola, così la classifica non è mai vuota. A fine partita ci si firma con un nome proposto dal gioco, oppure si gioca con gli amici a una tavolata aperta con un link. Si partecipa solo se si vuole, senza email né password.
 
 I «?» spiegano le regole che non si vedono: che cosa cambia con l’ora di partenza, quanta pioggia ci vuole, quanto si rischia ai controlli.
 
-Record, giorni di fila, domande già viste e istruzioni già lette restano nel browser di chi gioca. Il record riparte da zero se cambia il numero di sabati, perché i punti non si potrebbero confrontare. Il gioco non invia dati, salvo a chi sceglie di partecipare alla classifica condivisa.
+La casetta in alto e il tasto indietro del telefono riportano alla copertina in qualunque momento. La partita resta da parte e riprende dalla stessa schermata, anche dopo aver chiuso la pagina: una sfida del giorno e una partita libera alla volta.
+
+Record, giorni di fila, domande già viste, istruzioni già lette e partite a metà restano nel browser di chi gioca. Il record riparte da zero se cambia il numero di sabati, perché i punti non si potrebbero confrontare. Il gioco non invia dati, salvo a chi sceglie di partecipare alla classifica condivisa.
 
 ## In locale
 
@@ -49,6 +51,7 @@ Nei testi le graffe cambiano le parole a seconda di chi gioca: `{lui|lei}` per m
 | Pagina per provarlo da solo | `radura.html`, `src/radura-pagina.js` |
 | Spiegazioni dei «?» | `src/aiuti.js` |
 | Record, giorni di fila e domande già viste | `src/record.js` |
+| Partite lasciate a metà | `src/ripresa.js` |
 | Illustrazioni, icone e cartina | `src/disegni.js` |
 | Schermate del gioco e dell'admin | `src/main.js`, `src/admin.js` |
 | Classifica condivisa: schermate e invio | `src/classifica-vista.js`, `src/classifica.js` |
@@ -62,12 +65,12 @@ Nei testi le graffe cambiano le parole a seconda di chi gioca: `{lui|lei}` per m
 
 Il browser manda le scelte della partita, non i punti: il server rigioca la stagione con le stesse regole e li conta. Vale il primo risultato della giornata. Chi gioca è riconosciuto da una chiave a caso che resta nel suo browser: il server ne conserva solo l'impronta.
 
-- **Nomi pubblici:** si compongono da tre elenchi (fungo, carattere, paese), quindi non c'è niente da moderare.
-- **Tavolate:** soprannome libero, visibile solo a chi è seduto. Passa dal filtro di `src/parolacce.js`, e chi ha aperto il tavolo può far alzare qualcuno. Senza soprannome vale il nome composto.
+- **Nomi pubblici:** si compongono da tre elenchi (fungo, carattere, paese), quindi non c'è niente da moderare. Quello proposto è libero, e chi ne sceglie uno già preso riceve un numero: `_1`, `_2`.
+- **Tavolate:** soprannome libero, visibile a chi è seduto. Quello di chi tiene il tavolo compare anche nell'invito. Passa dal filtro di `src/parolacce.js`, e chi ha aperto il tavolo può far alzare qualcuno. Senza soprannome vale il nome composto.
 - **Conservazione:** punteggi 60 giorni, giocatori inattivi un anno. Chi vuole si cancella da solo.
-- **Limiti:** chi chiude la pagina a metà può ricominciare, e chi usa un altro dispositivo può allenarsi. Il primo tentativo vale per quello che arriva in fondo. Chi è stato fatto alzare può tornare con il link da un altro browser, come una persona nuova.
+- **Limiti:** chi cancella i dati del browser può ricominciare, e chi usa un altro dispositivo può allenarsi. Chi è stato fatto alzare può tornare con il link da un altro browser, come una persona nuova.
 
-Se cambia l'ordine delle schermate in `src/main.js`, va cambiato anche `src/rigioca.js`. Se una modifica cambia i punti della giornata, la classifica di quel giorno non accetta più risultati e riparte il giorno dopo. Gioco e server vanno pubblicati insieme.
+Se cambia l'ordine delle schermate in `src/main.js`, va cambiato anche `src/rigioca.js`. Una schermata nuova va aggiunta a `SCHERMI` e comincia con `tappa`, così la partita si può riprendere da lì. Se una modifica cambia i punti della giornata, la classifica di quel giorno non accetta più risultati e riparte il giorno dopo. Gioco e server vanno pubblicati insieme.
 
 In locale la classifica funziona già, con un database nel file nascosto `.classifica.sqlite`. Online gira su Cloudflare, nel piano gratuito, con i dati nell'Unione europea. Per rifarla da zero su un altro account, da `server/`:
 

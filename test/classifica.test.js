@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GIOCATORI, CLASSIFICA, DOMANDE, IMPREVISTI, RIVALI } from '../src/dati.js';
 import { creaCaso, punti } from '../src/gioco.js';
+import { inFila } from '../src/simula.js';
 import { rigioca, rileggi } from '../src/rigioca.js';
 import { pulito, difetto, componi } from '../src/parolacce.js';
 import { gestisci } from '../server/classifica.js';
@@ -65,7 +66,6 @@ test('server: conta lui i punti e tiene il primo tentativo', async () => {
   const c = await chiedi('classifica', { chiave: chiave(0), giorno: OGGI }), attesi = partite.map(x => x.punti).sort((a, b) => b - a);
   assert.deepEqual(c.voci.map(v => v.punti), attesi);
   assert.deepEqual(c.voci.filter(v => v.tu).map(v => v.punti), [prima.punti]);
-  assert.ok(c.primo.nome === RIVALI.find(r => r.primo).nome && c.primo.punti > attesi[0]);
   assert.deepEqual([c.giocato, c.dietro], [6, attesi.filter(x => x < prima.punti).length]);
   assert.ok(!JSON.stringify(c).match(/[0-9a-f]{32}/), 'né chiavi né impronte escono dal server');
   assert.deepEqual((await chiedi('classifica', { giorno: OGGI })).voci.filter(v => v.tu), [], 'senza chiave non si è nessuno');
@@ -86,9 +86,32 @@ test('server: oltre i primi cinquanta vedi comunque il tuo posto', async () => {
   const { chiedi, manda } = banco(), partite = Array.from({ length: 55 }, (_, n) => aCaso(OGGI, TIPI[n % 3], n));
   for (const [n, x] of partite.entries()) await manda(n, x);
   const ultimo = partite.map((x, n) => [x.punti, n]).sort((a, b) => a[0] - b[0])[0], c = await chiedi('classifica', { chiave: chiave(ultimo[1]), giorno: OGGI });
-  assert.equal(c.voci.length, 50);
+  assert.deepEqual([c.voci.length, c.altri], [50, true]);
   assert.equal(c.sotto.punti, ultimo[0]);
   assert.equal(c.sotto.posto, 1 + partite.filter(x => x.punti > ultimo[0]).length);
+});
+
+test('nomi pubblici: chi arriva dopo prende un numero, e quelli proposti sono liberi', async () => {
+  const { env, chiedi, chi } = banco(), suo = componi(CLASSIFICA, nome(1)), profilo = async (n, quale = nome(1)) => (await chiedi('profilo', chi(n, { nome: quale }))).nome;
+  assert.deepEqual([await profilo(1), await profilo(2), await profilo(3)], [suo, suo + '_1', suo + '_2']);
+  assert.deepEqual([await profilo(2), await profilo(1)], [suo + '_1', suo], 'ognuno tiene il suo');
+  await profilo(1, nome(5));
+  assert.deepEqual([await profilo(4), await profilo(2)], [suo, suo + '_1'], 'un nome lasciato torna libero');
+  // presi tutti tranne uno, prima o poi si propone quello. Presi tutti, se ne propone uno lo stesso.
+  const tutti = CLASSIFICA.funghi.flatMap((_, a) => CLASSIFICA.caratteri.flatMap((_, b) => CLASSIFICA.paesi.map((_, c) => [a, b, c]))), liberi = [[0, 1, 2]];
+  await env.DB.batch(tutti.filter(x => x.join() !== liberi[0].join()).map((x, n) => env.DB.prepare('INSERT INTO giocatori (id, nome, pubblico, visto) VALUES (?, ?, 0, ?)').bind('t' + n, componi(CLASSIFICA, x), OGGI)));
+  const caso = Math.random, giri = [3, 1, 2, 0, 1, 2];
+  try { Math.random = () => { const n = giri.length % 3, l = [CLASSIFICA.funghi, CLASSIFICA.caratteri, CLASSIFICA.paesi][(3 - n) % 3]; return (giri.shift() + 0.5) / l.length; }; assert.deepEqual((await chiedi('nome', {})).nome, liberi[0]); } finally { Math.random = caso; }
+  await profilo(9, liberi[0]);
+  const ultimo = (await chiedi('nome', {})).nome;
+  assert.equal(await profilo(10, ultimo), componi(CLASSIFICA, ultimo) + '_1');
+});
+
+test('una fila sola: il Rezz davanti, il paese in mezzo alla gente vera, chi deve ancora andare in fondo', () => {
+  const paese = [{ nome: 'Rezz', primo: true, punti: 100 }, { nome: 'Renzo', punti: 500 }, { nome: 'Parroco', punti: 200 }], di = veri => inFila(paese, veri).map(v => [v.nome, v.punti]);
+  assert.deepEqual(di([]), [['Rezz', 501], ['Renzo', 500], ['Parroco', 200]]);
+  assert.deepEqual(di([{ nome: 'A', punti: 900 }, { nome: 'B', punti: 500 }, { nome: 'C', punti: 500 }, { nome: 'D', punti: null }]), [['Rezz', 901], ['A', 900], ['B', 500], ['C', 500], ['Renzo', 500], ['Parroco', 200], ['D', null]]);
+  assert.deepEqual(inFila(paese.slice(0, 1), [{ nome: 'D', punti: null }]).map(v => v.nome), ['Rezz', 'D']);
 });
 
 test('tavolate: si entra con il link, col proprio soprannome o con quello del gioco', async () => {
@@ -97,16 +120,22 @@ test('tavolate: si entra con il link, col proprio soprannome o con quello del gi
   assert.equal((await chiedi('apri', chi(1, { tavolata: 'I Cusin', soprannome: 'Stronzo' }))).stato, 422);
   const { codice } = await chiedi('apri', chi(1, { tavolata: ' I  Cusin ', soprannome: 'Vasco' }));
   assert.match(codice, /^[a-z2-9]{10}$/);
-  assert.deepEqual(await chiedi('invito', { codice }), { stato: 200, nome: 'I Cusin', seduti: 1 });
+  assert.deepEqual(await chiedi('invito', { codice }), { stato: 200, nome: 'I Cusin', capo: 'Vasco', seduti: 1 });
   assert.equal((await chiedi('invito', { codice: 'nonesiste' })).stato, 404);
-  assert.equal((await chiedi('siediti', chi(2, { codice, soprannome: 'VASCO' }))).stato, 409, 'nome già preso');
+  const nomi = async () => (await chiedi('classifica', { chiave: chiave(1), giorno: OGGI, tavolata: codice })).voci.map(v => v.nome).sort();
+  for (const _ of [1, 2]) { // chi ripete lo stesso nome tiene il suo numero
+    assert.equal((await chiedi('siediti', chi(2, { codice, soprannome: 'VASCO' }))).stato, 200);
+    assert.deepEqual(await nomi(), ['VASCO_1', 'Vasco'], 'nome già preso');
+  }
+  assert.equal((await chiedi('siediti', chi(2, { codice, soprannome: 'Vasco_2' }))).stato, 422, 'il numero lo mette solo il server');
   assert.equal((await chiedi('siediti', chi(2, { codice, soprannome: '<img>' }))).stato, 422);
   assert.equal((await chiedi('siediti', chi(2, { codice }))).stato, 200);
   assert.equal((await chiedi('siediti', chi(3, { codice, nome: nome(2) }))).stato, 200, 'due nomi uguali del gioco');
   assert.equal((await chiedi('classifica', { chiave: chiave(9), giorno: OGGI, tavolata: codice })).stato, 403, 'chi non è seduto non vede');
   await manda(2, x, { pubblico: false });
   const vista = await chiedi('classifica', { chiave: chiave(1), giorno: OGGI, tavolata: codice }), delGioco = componi(CLASSIFICA, nome(2));
-  assert.deepEqual(vista.voci.map(v => [v.nome, v.punti, v.tu]), [[delGioco, x.punti, false], [delGioco + ' 2', null, false], ['Vasco', null, true]]);
+  assert.equal(vista.migliore, null, 'nessuno si è firmato in quella di tutti');
+  assert.deepEqual(vista.voci.map(v => [v.nome, v.punti, v.tu]), [[delGioco, x.punti, false], [delGioco + '_1', null, false], ['Vasco', null, true]]);
   assert.deepEqual([vista.capo, vista.nome, vista.tavolate], [true, 'I Cusin', [{ codice, nome: 'I Cusin' }]]);
   assert.equal((await chiedi('classifica', { giorno: OGGI })).voci.length, 0, 'chi sta solo al tavolo non finisce in pubblico');
 

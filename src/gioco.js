@@ -57,15 +57,19 @@ function reputa(p, rep = 0) {
 }
 
 // Generatore con seme (mulberry32): stesso seme, stessa stagione per tutti
-export function creaCaso(seme) {
+// stato: da dove era arrivato, per riprendere una partita lasciata a metà
+export function creaCaso(seme, stato) {
   let a = 0;
   for (const c of seme) a = Math.imul(a ^ c.charCodeAt(0), 2654435761) + 1 | 0;
-  return () => {
+  a = stato ?? a;
+  const caso = () => {
     a = a + 0x6D2B79F5 | 0;
     let t = Math.imul(a ^ a >>> 15, 1 | a);
     t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
+  caso.stato = () => a;
+  return caso;
 }
 
 export function creaStagione(seme) {
