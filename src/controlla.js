@@ -81,6 +81,7 @@ export function controlla(d) {
     serve(pieno(i.titolo) && pieno(i.testo), `Imprevisto ${i.id}: servono titolo e testo.`);
     serve(NOMI_SCENE.includes(i.scena), `${i.titolo}: scena sconosciuta.`);
     serve(i.momento in MOMENTI, `${i.titolo}: manca il momento in cui capita.`);
+    serve(i.quando.valli === undefined || (Array.isArray(i.quando.valli) && i.quando.valli.length > 0 && i.quando.valli.every(v => v in d.VALLI)), `${i.titolo}: valle sconosciuta.`);
     serve(i.scelte.some(s => !s.serve), `${i.titolo}: serve almeno una risposta senza gadget.`);
     serve(i.storia ? i.storia in d.PERSONAGGI && [1, 2, 3].includes(i.puntata) && [undefined, 'amico', 'nemico'].includes(i.tono) : !i.puntata && !i.tono && i.scelte.every(s => s.esiti.every(e => e.legame === undefined)), `${i.titolo}: personaggio, puntata e legame non vanno d’accordo.`);
     for (const s of i.scelte) {
@@ -146,7 +147,7 @@ export function controlla(d) {
   if (Array.isArray(d.RIVALI)) for (const r of d.RIVALI) serve(r.strategia in STRATEGIE, `${r.nome}: modo di giocare sconosciuto.`);
   for (const [id, v] of Object.entries(d.VALLI)) {
     if (!serve(v.paese in d.PAESI && v.folla >= 0 && v.folla <= 1 && v.habitat > 0, `${v.nome ?? id}: valori non validi.`)) continue;
-    for (const c of Object.values(d.GIOCATORI).flatMap(o => o.partenze ?? [])) for (const [ora, h] of Object.entries(PARTENZE)) for (const mese of MESI) serve(d.IMPREVISTI.some(i => !i.storia && adatto(i, { paese: v.paese, arrivo: h + c.viaggio?.[id], mese, confine: oltreConfine(c, v.paese) })), `Nessun imprevisto possibile in ${v.nome}, da ${c.citta}, partenza ${ora}, mese ${mese}.`);
+    for (const c of Object.values(d.GIOCATORI).flatMap(o => o.partenze ?? [])) for (const [ora, h] of Object.entries(PARTENZE)) for (const mese of MESI) serve(d.IMPREVISTI.some(i => !i.storia && adatto(i, { valle: id, paese: v.paese, arrivo: h + c.viaggio?.[id], mese, confine: oltreConfine(c, v.paese) })), `Nessun imprevisto possibile in ${v.nome}, da ${c.citta}, partenza ${ora}, mese ${mese}.`);
   }
   serve(Array.isArray(d.LUNE) && d.LUNE.length > 0, 'Serve almeno un detto sulla luna.');
   serve(Array.isArray(d.TITOLI) && d.TITOLI.length > 1 && d.TITOLI.every(([s], i) => numero(s) && (!i || s < d.TITOLI[i - 1][0])), 'I titoli finali devono avere soglie decrescenti.');

@@ -4,7 +4,7 @@ export const SABATI = 4;
 const giorno = t => new Date(2027, 8, 11 + 7 * t); // da metà settembre
 export const MESI = [...new Set(Array.from({ length: SABATI }, (_, t) => giorno(t).getMonth() + 1))];
 // Parametri che sono probabilità o quote: da 0 a 1
-export const QUOTE = ['secondo', 'controlloInRegola', 'controlloInfrazione', 'controlloExtra', 'nascondi', 'chiacchiera', 'tossici', 'dueSegni', 'seguito', 'fuoriPosto', 'erroreOcchio', 'resaBuio', 'settimanaPiovosa', 'favonio', 'quotaTappa', 'rischioTappa', 'controlloTappa', 'sorpresa'];
+export const QUOTE = ['secondo', 'locale', 'controlloInRegola', 'controlloInfrazione', 'controlloExtra', 'nascondi', 'chiacchiera', 'tossici', 'dueSegni', 'seguito', 'fuoriPosto', 'erroreOcchio', 'resaBuio', 'settimanaPiovosa', 'favonio', 'quotaTappa', 'rischioTappa', 'controlloTappa', 'sorpresa'];
 export const PARTENZE = { notte: 4.5, alba: 6.25, giorno: 8.5 };
 const decimo = x => Math.round(x * 10) / 10;
 const traZeroEUno = x => Math.min(1, Math.max(0, x));
@@ -270,10 +270,10 @@ export function parti(p, { valle, ora, patentino: chiesto = false }) {
 }
 
 // ---- Imprevisti ----
-// confine: capita solo a chi per tornare a casa passa la dogana
+// confine: capita solo a chi per tornare a casa passa la dogana. valli: capita solo lì.
 export const oltreConfine = (partenza, paese) => (partenza.paese === 'IT') !== (paese === 'IT');
-export const adatto = ({ quando: q }, { paese, arrivo, mese, confine }) =>
-  (!q.confine || confine) && (!q.paesi || q.paesi.includes(paese)) && (!q.mesi || q.mesi.includes(mese)) && arrivo >= (q.dalle ?? 0) && arrivo < (q.prima ?? 24);
+export const adatto = ({ quando: q }, { valle, paese, arrivo, mese, confine }) =>
+  (!q.confine || confine) && (!q.valli || q.valli.includes(valle)) && (!q.paesi || q.paesi.includes(paese)) && (!q.mesi || q.mesi.includes(mese)) && arrivo >= (q.dalle ?? 0) && arrivo < (q.prima ?? 24);
 
 // Le storie vanno avanti una puntata alla volta, e cambiano se il personaggio ti è amico oppure no
 const inStoria = (p, { storia, puntata, tono: serve }) => {
@@ -281,22 +281,24 @@ const inStoria = (p, { storia, puntata, tono: serve }) => {
   const s = p.storie[storia];
   return puntata === (s?.puntata ?? 0) + 1 && (!s || s.turno < p.turno) && (!serve || serve === tono(p, storia));
 };
+// Quelli di una valle sola uscirebbero quasi mai: quando ce n'è uno, ogni tanto passa davanti agli altri
+const pescaLocale = (p, lista) => { const qui = lista.filter(i => i.quando.valli); return pesca(p, qui.length && p.caso() < P.locale ? qui : lista); };
 export function pescaImprevisto(p) {
-  const { paese, arrivo } = p.uscita, mese = p.stagione.sabati[p.turno].data.getMonth() + 1;
-  const confine = oltreConfine(p.partenza, paese), possibili = IMPREVISTI.filter(i => adatto(i, { paese, arrivo, mese, confine }) && inStoria(p, i));
+  const { valle, paese, arrivo } = p.uscita, mese = p.stagione.sabati[p.turno].data.getMonth() + 1;
+  const confine = oltreConfine(p.partenza, paese), possibili = IMPREVISTI.filter(i => adatto(i, { valle, paese, arrivo, mese, confine }) && inStoria(p, i));
   const nuovi = possibili.filter(i => !p.visti.includes(i.id));
   const adatti = nuovi.length ? nuovi : possibili; // finiti quelli nuovi, si ripetono
   const subito = adatti.find(i => i.subito), seguiti = adatti.filter(i => i.puntata > 1), inizi = adatti.filter(i => i.puntata === 1), altri = adatti.filter(i => !(i.puntata > 1));
   if (subito) return subito;
   // una storia comincia appena può, così c'è il tempo di finirla
   if (!Object.keys(p.storie).length && inizi.length) return pesca(p, inizi);
-  return pesca(p, seguiti.length && (!altri.length || p.caso() < P.seguito) ? seguiti : altri);
+  return seguiti.length && (!altri.length || p.caso() < P.seguito) ? pesca(p, seguiti) : pescaLocale(p, altri);
 }
 // La stagione è corta: certi sabati capita anche un secondo imprevisto, mai di una storia e mai nello stesso momento del primo
 export function secondoImprevisto(p, primo) {
-  const { paese, arrivo } = p.uscita, mese = p.stagione.sabati[p.turno].data.getMonth() + 1;
-  const l = IMPREVISTI.filter(i => !i.storia && !i.subito && i.momento !== primo.momento && !p.visti.includes(i.id) && adatto(i, { paese, arrivo, mese, confine: oltreConfine(p.partenza, paese) }));
-  return l.length ? pesca(p, l) : null;
+  const { valle, paese, arrivo } = p.uscita, mese = p.stagione.sabati[p.turno].data.getMonth() + 1;
+  const l = IMPREVISTI.filter(i => !i.storia && !i.subito && i.momento !== primo.momento && !p.visti.includes(i.id) && adatto(i, { valle, paese, arrivo, mese, confine: oltreConfine(p.partenza, paese) }));
+  return l.length ? pescaLocale(p, l) : null;
 }
 // Ogni imprevisto ha il suo momento: per strada, nel bosco (dopo la prima o la seconda tappa) o al ritorno
 export const MOMENTI = { strada: 'Per strada', bosco: 'Nel bosco', ritorno: 'Al ritorno' };
@@ -531,7 +533,7 @@ const dritta = (p, quante) => { p.dritte = classifica(p.stagione, Math.min(p.tur
 // I funghi cattivi si scoprono sempre: al controllo, oppure a cena. chi: il personaggio da visitare.
 export function domenica(p, attivita, chi) {
   const u = p.uscita, prima = p.kg, cattivi = u.gerla.filter(f => f.cattivo), segni = [...new Set(u.gerla.flatMap(f => f.segni))];
-  const f = { attivita, cattivi: cattivi.length, rep: 0, franchi: 0, danno: 0, scoperti: [], malanno: null };
+  const f = { attivita, cattivi: cattivi.length, rep: 0, franchi: 0, danno: 0, conto: 0, scoperti: [], malanno: null };
   const scopri = segno => { if (segno && !p.taccuino[segno]) { impara(p, segno); f.scoperti.push(segno); } }, lezione = () => { const s = insegna(p); if (s) f.scoperti.push(s); };
   const tolti = decimo(Math.min(u.kg, cattivi.reduce((s, x) => s + x.kg, 0)));
   f.kgCattivi = tolti;
@@ -546,6 +548,7 @@ export function domenica(p, attivita, chi) {
     scopri(f.colpevole);
     f.danno = f.malanno === 'ospedale' ? P.repOspedale : P.repPancia;
     p.convalescenza = f.malanno === 'ospedale';
+    if (p.convalescenza) f.conto = P.franchigia;
   } else segni.forEach(scopri); // tutto digerito: erano buoni
 
   p.oggi = { ...DOMENICA[attivita].domani };
@@ -573,7 +576,7 @@ export function domenica(p, attivita, chi) {
   }
   reputa(p, f.rep);
   f.danno = -reputa(p, -f.danno);
-  p.franchi += f.franchi;
+  p.franchi += f.franchi - f.conto;
   f.kg = decimo(p.kg - prima + tolti);
   const specie = {};
   u.gerla.filter(x => !x.cattivo).forEach(x => { specie[x.specie] = (specie[x.specie] ?? 0) + 1; });

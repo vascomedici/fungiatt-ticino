@@ -48,10 +48,10 @@ const PARAM = {
     cambioSegni: ['Primo freddo, dal sabato numero', 'Un segno buono diventa cattivo, e il gioco indica due sospetti. 0 vuol dire mai'], lezione: ['Segni spiegati a ogni controllo'],
   },
   'Mangiare e imparare': {
-    cattiviOspedale: ['Funghi cattivi a cena per finire in ospedale', 'Con meno è solo mal di pancia. Con il risotto ne basta uno'], repPancia: ['Reputazione persa col mal di pancia'], repOspedale: ['Reputazione persa in ospedale'],
+    cattiviOspedale: ['Funghi cattivi a cena per finire in ospedale', 'Con meno è solo mal di pancia. Con il risotto ne basta uno'], repPancia: ['Reputazione persa col mal di pancia'], repOspedale: ['Reputazione persa in ospedale'], franchigia: ['Franchi pagati in ospedale'],
     kgRisotto: ['Chili che servono per il risotto'], repRisotto: ['Reputazione dal risotto riuscito'], kgVisita: ['Chili che porti in visita'],
   },
-  'Personaggi e commissioni': { seguito: ['Una storia già cominciata va avanti', 'Ogni sabato in cui è possibile'], secondo: ['Capita anche un secondo imprevisto', 'Mai di una storia, e in un altro momento della giornata'], repMancata: ['Reputazione persa se manchi la commissione'] },
+  'Personaggi e commissioni': { seguito: ['Una storia già cominciata va avanti', 'Ogni sabato in cui è possibile'], secondo: ['Capita anche un secondo imprevisto', 'Mai di una storia, e in un altro momento della giornata'], locale: ['Gli imprevisti di una valle sola passano davanti', 'Quando ce n’è uno per la valle scelta'], repMancata: ['Reputazione persa se manchi la commissione'] },
   'Bosco a tappe': {
     kgMassimi: ['Chili nel bosco in una giornata perfetta'], quotaTappa: ['Parte che raccogli a ogni tappa'], affinita: ['Raccolto nel posto giusto', 'Moltiplicatore quando il sentiero è adatto a pioggia o temperatura'], fuoriPosto: ['Raccolto nella giornata sbagliata', 'Quando al sentiero serve un altro tempo'],
     rischioTappa: ['Rischio in più a ogni tappa', 'La prima è sempre sicura'], tappeMassime: ['Tappe al massimo'], sorpresa: ['Sorpresa, a ogni tappa'],
@@ -104,6 +104,7 @@ const PAGINE = {
       ${campo('Titolo', `${v}.titolo`)}${campo('Domanda', `${v}.testo`, 'area')}
       <div class="riga">${campo('Scena', `${v}.scena`, 'uno', { voci: NOMI_SCENE.map(n => [n, n]) })}${campo('Momento', `${v}.momento`, 'uno', { voci: Object.entries(MOMENTI) })}${campo('Dalle ore', `${v}.quando.dalle`, 'num', { passo: 0.5, facoltativo: true, vuoto: '0' })}${campo('Prima delle', `${v}.quando.prima`, 'num', { passo: 0.5, facoltativo: true, vuoto: '24' })}</div>
       <div class="riga"><div class="campo"><span>Dove (nessuno: ovunque)</span>${fra(`${v}.quando.paesi`, Object.entries(dati.PAESI).map(([k, p]) => [k, p.nome]))}</div><div class="campo"><span>Quando (nessuno: sempre)</span>${fra(`${v}.quando.mesi`, mesi)}</div>${campo('Solo a chi torna passando la dogana', `${v}.quando.confine`, 'si')}</div>
+      <div class="campo"><span>Solo in queste valli (nessuna: ovunque)</span>${fra(`${v}.quando.valli`, Object.entries(dati.VALLI).map(([k, x]) => [k, x.nome]))}</div>
       <div class="riga">${campo('Storia di', `${v}.storia`, 'uno', { voci: [['', 'Nessuno, è un imprevisto qualunque'], ...Object.entries(dati.PERSONAGGI).map(([k, c]) => [k, c.nome])] })}${i.storia ? campo('Puntata', `${v}.puntata`, 'num') + campo('Capita se', `${v}.tono`, 'uno', { voci: [['', 'In ogni caso'], ['amico', 'Ti è amico'], ['nemico', 'Ce l’ha con te']] }) : ''}</div>
       <h2>Risposte</h2>${i.scelte.map((s, n) => { const w = `${v}.scelte.${n}`; return `<fieldset class="risposta"><legend>Risposta ${n + 1}</legend>
         <div class="riga">${campo('Testo', `${w}.testo`, 'testo', { classe: 'largo' })}${campo('Gadget', `${w}.serve`, 'uno', { voci: gadget })}</div>

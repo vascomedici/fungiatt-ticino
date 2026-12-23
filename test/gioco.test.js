@@ -93,7 +93,8 @@ test('domenica: il controllo toglie i cattivi e insegna, a cena uno è mal di pa
   assert.equal(rm.malanno, 'pancia'); assert.equal(rm.colpevole, m.cattivo); assert.equal(m.p.convalescenza, false);
   assert.equal(m.p.rep, -P.repPancia); assert.equal(m.p.taccuino[m.buono], undefined, 'del buono non hai le prove');
   const o = conGerla(...Array(P.cattiviOspedale).fill(true)); assert.equal(g.domenica(o.p, 'grotto').malanno, 'ospedale'); assert.ok(o.p.convalescenza);
-  const r = conGerla(true, false, false); assert.equal(g.domenica(r.p, 'risotto').malanno, 'ospedale', 'col risotto ne basta uno');
+  const r = conGerla(true, false, false), prima = r.p.franchi, rr = g.domenica(r.p, 'risotto'); assert.equal(rr.malanno, 'ospedale', 'col risotto ne basta uno');
+  assert.equal(rr.conto, P.franchigia); assert.equal(r.p.franchi, prima - P.franchigia, 'l’ospedale si paga'); assert.equal(rm.conto, 0, 'il mal di pancia no');
   const b = conGerla(false, false), rb = g.domenica(b.p, 'risotto');
   assert.equal(b.p.rep, P.repRisotto); assert.equal(b.p.kg, 1 - P.kgRisotto); assert.equal(rb.malanno, null); assert.equal(b.p.taccuino[b.buono], 'buono', 'digerito: era buono');
 });
@@ -522,6 +523,20 @@ test('dogana: la passa solo chi per tornare a casa cambia paese', () => {
   assert.ok(visto > 0);
 });
 
+test('imprevisti di valle: capitano solo lì, e lì capitano davvero', () => {
+  const locali = IMPREVISTI.filter(i => i.quando.valli); assert.ok(locali.length);
+  for (const i of locali) for (const valle of Object.keys(VALLI)) {
+    let visto = 0;
+    for (let n = 0; n < 150; n++) { const p = conUscita({ valle, ora: 'alba' }, 1, [], {}); p.caso = g.creaCaso('locale' + n); p.uscita.imprevisti = [g.pescaImprevisto(p)]; visto += p.uscita.imprevisti.includes(i) || g.secondoImprevisto(p, p.uscita.imprevisti[0]) === i; }
+    if (i.quando.valli.includes(valle)) assert.ok(visto > 15, `${i.id} in ${valle}: ${visto}`); else assert.equal(visto, 0, `${i.id} in ${valle}`);
+  }
+});
+
+test('tassa sulla salute: la incontra solo il Frontaliere', () => {
+  const tassa = IMPREVISTI.find(i => i.id === 'tassasalute'), chi = Object.keys(GIOCATORI).filter(c => Object.keys(VALLI).some(valle => GIOCATORI[c].partenze.some(da => g.adatto(tassa, { valle, paese: VALLI[valle].paese, arrivo: 8, mese: 9, confine: g.oltreConfine(da, VALLI[valle].paese) }))));
+  assert.deepEqual(chi, ['frontaliere']);
+});
+
 test('c’è sempre un imprevisto disponibile, in ogni valle e a ogni ora', () => {
   for (const valle of Object.keys(VALLI)) for (const ora of Object.keys(g.PARTENZE)) {
     const p = g.nuovaPartita('i');
@@ -540,6 +555,7 @@ test('i dati pubblicati sono validi e il controllo trova gli errori', () => {
   assert.ok(rotto(d => { d.GADGET.app.effetti.riconosce = null; }));
   assert.ok(rotto(d => { delete d.VALLI; }));
   assert.ok(rotto(d => { delete d.IMPREVISTI[0].momento; }));
+  assert.ok(rotto(d => { d.IMPREVISTI[0].quando.valli = ['atlantide']; }), 'imprevisto in una valle che non c’è');
   assert.ok(rotto(d => { d.EVENTI[0].valli = []; }));
   assert.ok(rotto(d => { d.EVENTI[0].effetti.folla = null; }));
   assert.ok(rotto(d => { d.FONTI[0].frasi[0] = 'Senza segnaposto'; }));

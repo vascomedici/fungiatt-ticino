@@ -551,7 +551,7 @@ function dopoDomenica(r) {
   const sera = p.turno + 1 < g.SABATI ? ripasso() : '';
   const malanno = () => {
     const m = INTOSSICAZIONI[r.malanno], di = x => x.replaceAll('{segno}', SEGNI[r.colpevole].nome);
-    affiche({ immagine: m.scena, titolo: di(m.titolo), testo: di(m.testo), extra: effetti({ rep: -r.danno, kg: -r.kgCattivi }) + scoperti(r.scoperti.filter(s => s === r.colpevole)) + chiusura + sera, azioni: [avanti] });
+    affiche({ immagine: m.scena, titolo: di(m.titolo), testo: di(m.testo), extra: effetti({ rep: -r.danno, franchi: -r.conto, kg: -r.kgCattivi }) + scoperti(r.scoperti.filter(s => s === r.colpevole)) + chiusura + sera, azioni: [avanti] });
   };
   affiche({
     immagine: e.scena, titolo: e.titolo, testo: [r.chi ? PERSONAGGI[r.chi].visita.testo : e.testo, r.occasione && `${r.occasione.nome}: ${r.occasione.testo}`].filter(Boolean).join(' '),

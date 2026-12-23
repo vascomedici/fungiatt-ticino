@@ -49,8 +49,10 @@ export const PARAMETRI = {
   "cattiviOspedale": 3,
   "repPancia": 2,
   "repOspedale": 5,
+  "franchigia": 30,
   "seguito": 0.9,
-  "secondo": 0.4,
+  "secondo": 0.6,
+  "locale": 0.9,
   "fuoriPosto": 0.65,
   "kgRisotto": 0.5,
   "repRisotto": 6,
@@ -1550,6 +1552,451 @@ export const IMPREVISTI = [
     ]
   },
   {
+    "id": "lupo",
+    "titolo": "Il lupo",
+    "testo": "Fra gli alberi qualcosa di grigio ti guarda. In paese l’hanno già visto in sei: sei lupi diversi, uno scodinzolava.",
+    "scena": "lupo",
+    "momento": "bosco",
+    "quando": {},
+    "scelte": [
+      {
+        "testo": "Fotografalo",
+        "esiti": [
+          {
+            "testo": "Foto mossa, grigia, bellissima. Al grotto nascono subito due partiti: chi vede un lupo e chi vede un sasso.",
+            "rep": 3
+          },
+          {
+            "testo": "Era un sasso. Hai dodici foto del sasso, e in una ha anche gli occhi chiusi.",
+            "resa": 0.75
+          }
+        ]
+      },
+      {
+        "testo": "Chiedigli che cosa ne pensa",
+        "esiti": [
+          {
+            "testo": "Non risponde. In tutta la valle è l’unico senza un’opinione sul lupo.",
+            "rep": 2,
+            "resa": 0.9
+          }
+        ]
+      },
+      {
+        "testo": "Torna indietro piano",
+        "esiti": [
+          {
+            "testo": "Un passo alla volta, senza voltarti. Finisci in un vallone dove non va mai nessuno, ed è pieno.",
+            "resa": 1.3
+          },
+          {
+            "testo": "Retromarcia perfetta per trecento metri. Poi il riale.",
+            "gerla": 0.7
+          }
+        ]
+      },
+      {
+        "testo": "Suona il campanaccio",
+        "serve": "campanaccio",
+        "esiti": [
+          {
+            "p": 7,
+            "testo": "Adesso, per lui, sei ufficialmente una pecora. Ti segue con interesse. Gli altri fungiatt, invece, spariscono.",
+            "resa": 1.35,
+            "rep": 1
+          },
+          {
+            "p": 3,
+            "testo": "Arrivano le capre della Rosina, tutte e dodici. Lui fa due conti e se ne va.",
+            "rep": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cane",
+    "titolo": "Il cane da protezione",
+    "testo": "Bianco, enorme, seduto in mezzo al sentiero. La Rosina l’ha preso per difendere le capre dal lupo. Per ora le difende dai fungiatt.",
+    "scena": "cane",
+    "momento": "bosco",
+    "quando": {},
+    "scelte": [
+      {
+        "testo": "Passa al largo, come dice il cartello",
+        "esiti": [
+          {
+            "p": 7,
+            "testo": "Il cartello non lo legge nessuno, quindi al largo non passa nessuno. È pieno.",
+            "resa": 1.3
+          },
+          {
+            "p": 3,
+            "testo": "Giro lunghissimo. Lui ti accompagna fino in fondo, per sicurezza. La sua.",
+            "resa": 0.75
+          }
+        ]
+      },
+      {
+        "testo": "Parlagli con calma",
+        "esiti": [
+          {
+            "testo": "Ascolta tutto, ci pensa, si sposta. In valle è il primo che cambia idea.",
+            "rep": 3
+          },
+          {
+            "testo": "Ti ha contato. Adesso sei la tredicesima capra e dal gregge non si esce.",
+            "resa": 0.6,
+            "rep": 1
+          }
+        ]
+      },
+      {
+        "testo": "Offrigli il panino",
+        "esiti": [
+          {
+            "testo": "Mangia il panino, poi controlla la gerla. Non è corruttibile: è solo un buongustaio.",
+            "gerla": 0.8,
+            "rep": 1
+          }
+        ]
+      },
+      {
+        "testo": "Manda a parlare l’Ugo",
+        "serve": "bassotto",
+        "esiti": [
+          {
+            "testo": "Sessanta chili contro nove. Dopo un minuto comanda l’Ugo.",
+            "resa": 1.3,
+            "rep": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sussidi",
+    "titolo": "Il muro a secco",
+    "testo": "Un contadino della Valle di Muggio sta rifacendo il muro, da solo, sotto il sole. Ti saluta senza fermarsi: «In Sottoceneri sa süda, in Sopraceneri süssidi».",
+    "scena": "muro",
+    "momento": "strada",
+    "quando": {
+      "valli": [
+        "muggio"
+      ]
+    },
+    "scelte": [
+      {
+        "testo": "Passagli i sassi",
+        "esiti": [
+          {
+            "testo": "Due metri di muro e la schiena da buttare. Ti dà un formaggino e il permesso di raccogliere dietro la nevèra.",
+            "rep": 1,
+            "resa": 1.1
+          }
+        ]
+      },
+      {
+        "testo": "Aiutalo col formulario",
+        "esiti": [
+          {
+            "testo": "Ventisei pagine per centoventi franchi. Alla voce «altre entrate» scrivete porcini, e lui divide.",
+            "franchi": 40,
+            "rep": 1
+          },
+          {
+            "testo": "Manca l’allegato C. Dov’è l’allegato C lo spiega l’allegato D, che manca.",
+            "resa": 0.7
+          }
+        ]
+      },
+      {
+        "testo": "Chiedi se c’è un sussidio anche per i fungiatt",
+        "esiti": [
+          {
+            "p": 4,
+            "testo": "C’è. Trenta franchi, dopo un rapporto di novanta pagine sul tuo cestino.",
+            "franchi": 30
+          },
+          {
+            "p": 6,
+            "testo": "Ride così forte che viene giù il muro. Lo rifate insieme.",
+            "rep": 1,
+            "resa": 0.65
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sopraceneri",
+    "titolo": "La versione del Sopraceneri",
+    "testo": "L’alpigiano ha saputo che cosa dicono in Valle di Muggio: «In Sottoceneri sa süda, in Sopraceneri süssidi». Posa il secchio. «Laggiù sudano perché fa caldo».",
+    "scena": "alpe",
+    "momento": "strada",
+    "quando": {
+      "valli": [
+        "leventina",
+        "blenio"
+      ]
+    },
+    "scelte": [
+      {
+        "testo": "Dagli ragione",
+        "esiti": [
+          {
+            "testo": "«E poi là le mucche hanno l’ascensore». Ti vende mezza forma e ti indica il versante buono.",
+            "franchi": -20,
+            "resa": 1.2,
+            "rep": 1
+          }
+        ]
+      },
+      {
+        "testo": "Difendi il Sottoceneri",
+        "esiti": [
+          {
+            "p": 6,
+            "testo": "Ti mette in mano la forca: «Allora fammi vedere». Dopo un’ora sudi per tutto il Sottoceneri, e lui ti dà del tu.",
+            "rep": 3,
+            "resa": 0.75
+          },
+          {
+            "p": 4,
+            "testo": "Dibattito civile, durata due ore. Vi lasciate sul confine naturale: il Ceneri.",
+            "resa": 0.7
+          }
+        ]
+      },
+      {
+        "testo": "Chiedigli quanto prende",
+        "esiti": [
+          {
+            "testo": "Ti mostra i conti. Alla seconda pagina il caffè glielo offri tu.",
+            "franchi": -5,
+            "rep": 2
+          },
+          {
+            "testo": "Cala il silenzio. Si ferma anche il campanaccio.",
+            "rep": -2,
+            "resa": 0.9
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ristorni",
+    "titolo": "Il blocco dei porcini",
+    "testo": "{Il Renzo ha bloccato metà dei porcini del cugino di Luino, «a titolo cautelativo». Il cugino, per risposta, trattiene il gorgonzola. Al grotto guardano tutti te.|Il Renzo ti ferma la Panda e trattiene metà della gerla, «a titolo cautelativo». Tu hai ancora in macchina il gorgonzola che gli avevi promesso.|Il Renzo ha bloccato metà dei porcini del cugino di Luino, «a titolo cautelativo». Il cugino, per risposta, trattiene il gorgonzola. Dicono che uno svizzero tedesco è neutrale.}",
+    "scena": "ristorni",
+    "momento": "ritorno",
+    "quando": {
+      "paesi": [
+        "TI"
+      ]
+    },
+    "scelte": [
+      {
+        "testo": "Proponi un tavolo tecnico",
+        "esiti": [
+          {
+            "testo": "Il tavolo è quello del grotto. Dopo tre ore e due litri si firma una lettera d’intenti, sulla tovaglietta.",
+            "franchi": -30,
+            "rep": 3
+          }
+        ]
+      },
+      {
+        "testo": "Metti {la differenza|sul tavolo il gorgonzola|la differenza}",
+        "esiti": [
+          {
+            "testo": "{Ci perdi qualche porcino. Il Renzo la chiama vittoria, e il cugino pure.|Ti ridà quasi tutto. Il Renzo la chiama vittoria, e tu pure.|Ci perdi qualche porcino. Il Renzo la chiama vittoria, e il cugino pure.}",
+            "gerla": 0.85,
+            "rep": 2
+          }
+        ]
+      },
+      {
+        "testo": "Trattieni qualcosa anche tu",
+        "esiti": [
+          {
+            "testo": "Gli trattieni il decespugliatore. Accordo in quattro minuti, e la via intera ti ringrazia.",
+            "rep": 4
+          },
+          {
+            "testo": "Adesso trattengono tutti qualcosa. Il grotto, per esempio, la tua gerla.",
+            "gerla": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bilaterali",
+    "titolo": "Gli accordi bilaterali",
+    "testo": "Due patriziati si contendono lo stesso bosco. Sul tavolo c’è l’accordo: milleottocento pagine, più l’allegato sui cestini. Manca solo qualcuno di neutrale, e passavi tu.",
+    "scena": "assemblea",
+    "momento": "strada",
+    "quando": {
+      "paesi": [
+        "TI",
+        "GR"
+      ]
+    },
+    "scelte": [
+      {
+        "testo": "Proponi di votare",
+        "esiti": [
+          {
+            "testo": "Serve la doppia maggioranza, dei fungiatt e dei funghi. I funghi si astengono, e tu nel frattempo entri.",
+            "resa": 1.1,
+            "rep": 1
+          }
+        ]
+      },
+      {
+        "testo": "Firma senza leggere",
+        "esiti": [
+          {
+            "testo": "Libero accesso al bosco. In cambio i porcini li misuri in millimetri, ma nessuno controlla.",
+            "resa": 1.5
+          },
+          {
+            "testo": "A pagina 1204 c’era la pulizia dei sentieri. Il rastrello è già pronto.",
+            "resa": 0.6
+          }
+        ]
+      },
+      {
+        "testo": "Leggi tutto",
+        "esiti": [
+          {
+            "p": 4,
+            "testo": "A pagina tre c’è scritto che il bosco è di un terzo patriziato. Ti ringrazia il terzo.",
+            "rep": 3,
+            "resa": 0.9
+          },
+          {
+            "p": 6,
+            "testo": "Arrivi a pagina quaranta. Intanto si sono messi d’accordo, contro di te.",
+            "resa": 0.75
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tassasalute",
+    "titolo": "La tassa sulla salute",
+    "testo": "Al valico c’è uno sportello nuovo. «Come sta?». «Bene». «Allora sono venti euro».",
+    "scena": "dogana",
+    "momento": "ritorno",
+    "quando": {
+      "paesi": [
+        "TI",
+        "GR"
+      ],
+      "confine": true
+    },
+    "scelte": [
+      {
+        "testo": "Paga",
+        "esiti": [
+          {
+            "testo": "Ricevuta, timbro, e la colonna dietro ti applaude. Ti senti già meno bene.",
+            "franchi": -20,
+            "rep": 2
+          }
+        ]
+      },
+      {
+        "testo": "Tossisci",
+        "esiti": [
+          {
+            "testo": "«Guarisca presto», e alza la sbarra. Tossisci fino a casa, per coerenza.",
+            "rep": 1
+          },
+          {
+            "testo": "Ti fa visitare. Stai benissimo: quaranta.",
+            "franchi": -40
+          }
+        ]
+      },
+      {
+        "testo": "«Vecchi{o|a} frontalier{e|a} sarà lei»",
+        "esiti": [
+          {
+            "testo": "Ti spiega che «vecchio» è una categoria fiscale. Dopo mezz’ora non è più sicuro nemmeno lui, e passi.",
+            "rep": 2,
+            "gerla": 0.9
+          }
+        ]
+      },
+      {
+        "testo": "Tira fuori il nocino: «Alla salute»",
+        "serve": "nocino",
+        "esiti": [
+          {
+            "testo": "«Alla salute», risponde. Tassa pagata.",
+            "rep": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "aggregazione",
+    "titolo": "L’aggregazione",
+    "testo": "Due comuni si uniscono e sono d’accordo su tutto, tranne che sul nome. Il cartello all’entrata, per ora, è bianco. Ti passano il pennello.",
+    "scena": "cartello",
+    "momento": "strada",
+    "quando": {
+      "paesi": [
+        "TI",
+        "GR"
+      ]
+    },
+    "scelte": [
+      {
+        "testo": "Scrivi tutti e due i nomi",
+        "esiti": [
+          {
+            "testo": "Il cartello adesso è lungo quattordici metri e fa ombra al campo sportivo. Però sono contenti.",
+            "rep": 2,
+            "resa": 0.95
+          }
+        ]
+      },
+      {
+        "testo": "Scrivi «Comune di Porcino»",
+        "esiti": [
+          {
+            "p": 4,
+            "testo": "Passa all’unanimità. Hai la cittadinanza onoraria, con diritto di raccolta.",
+            "rep": 3,
+            "resa": 1.3
+          },
+          {
+            "p": 6,
+            "testo": "Nasce subito il comitato contrario. Si riunisce nel tuo posteggio.",
+            "resa": 0.65
+          }
+        ]
+      },
+      {
+        "testo": "Proponi di restare divisi",
+        "esiti": [
+          {
+            "testo": "Si guardano, si abbracciano e ti rincorrono insieme. L’aggregazione è fatta.",
+            "rep": 1,
+            "resa": 0.85
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "duello",
     "titolo": "Un porcino, due coltelli",
     "scena": "duello",
@@ -2734,6 +3181,24 @@ export const EVENTI = [
       "franchi": -20,
       "rep": 4
     }
+  },
+  {
+    "id": "lupo",
+    "nome": "Avvistato il lupo",
+    "testo": "Una foto mossa e il paese diviso in due. Nel bosco poca gente, ma tutti i guardiacaccia.",
+    "valli": [
+      "leventina",
+      "blenio",
+      "vallemaggia",
+      "onsernone",
+      "malcantone",
+      "calanca",
+      "poschiavo"
+    ],
+    "effetti": {
+      "folla": 0.5,
+      "controllo": 1.5
+    }
   }
 ];
 
@@ -2745,7 +3210,8 @@ export const FONTI = [
     "verita": 0.35,
     "frasi": [
       "«In {valle} l’è pien!»",
-      "«{valle}, fidati. L’ha detto uno al lavoro»."
+      "«{valle}, fidati. L’ha detto uno al lavoro».",
+      "«In {valle} non trattengono niente, nemmeno i porcini. Vai!»"
     ]
   },
   {
@@ -2755,7 +3221,8 @@ export const FONTI = [
     "verita": 0.15,
     "frasi": [
       "«{valle}? Niente. Zero. Resta a casa».",
-      "«In {valle} ho trovato solo una zecca». E chiude in fretta il baule."
+      "«In {valle} ho trovato solo una zecca». E chiude in fretta il baule.",
+      "«{valle}? C’è il lupo. Anzi, due. Stai a casa»."
     ]
   },
   {
@@ -2765,7 +3232,8 @@ export const FONTI = [
     "verita": 0.75,
     "frasi": [
       "«Da {valle} sono tornati in tre, tutti con la schiena storta».",
-      "«Il bagagliaio veniva da {valle}. Era basso, basso»."
+      "«Il bagagliaio veniva da {valle}. Era basso, basso».",
+      "«Chi torna da {valle} non parla più nemmeno di politica. Mangia e tace»."
     ]
   },
   {
@@ -2775,7 +3243,8 @@ export const FONTI = [
     "verita": 0.85,
     "frasi": [
       "«Non dovrei dirlo, ma in confessione si parla molto di {valle}».",
-      "«Domenica erano in pochi. Tutti in {valle}, a ringraziare altrove»."
+      "«Domenica erano in pochi. Tutti in {valle}, a ringraziare altrove».",
+      "«Per {valle} non serve la doppia maggioranza: sono già tutti lassù»."
     ]
   },
   {
@@ -2785,7 +3254,8 @@ export const FONTI = [
     "verita": 0.4,
     "frasi": [
       "«Conosco uno che conosce uno di {valle}. Dice che spuntano».",
-      "«Con questa luna, {valle}. È scienza»."
+      "«Con questa luna, {valle}. È scienza».",
+      "«In {valle} crescono anche senza sussidi»."
     ]
   },
   {
@@ -2795,7 +3265,8 @@ export const FONTI = [
     "verita": 0.6,
     "frasi": [
       "Foto di un cestino vuoto, da {valle}. Quarantadue faccine tristi.",
-      "«Oggi {valle} è una gabola, non andateci». Tre minuti dopo: messaggio eliminato."
+      "«Oggi {valle} è una gabola, non andateci». Tre minuti dopo: messaggio eliminato.",
+      "Sondaggio su {valle}: 51% «niente», 49% «colpa del lupo»."
     ]
   },
   {
@@ -2805,7 +3276,8 @@ export const FONTI = [
     "verita": 0.65,
     "frasi": [
       "«Su per {valle} salgono con la gerla vuota e scendono in piedi: seduti non ci stanno».",
-      "«In {valle} oggi il bus sapeva di risotto»."
+      "«In {valle} oggi il bus sapeva di risotto».",
+      "«In {valle} fingono di litigare sul lupo, così nessuno chiede dei porcini»."
     ]
   }
 ];
@@ -2962,7 +3434,8 @@ export const RITROVI = {
     "Solo gambi tagliati: qualcuno è passato prima.",
     "Era un sasso. Bellissimo, ma un sasso.",
     "Una scarpa. Sola, come te.",
-    "Il muschio è bellissimo. Purtroppo non si frigge."
+    "Il muschio è bellissimo. Purtroppo non si frigge.",
+    "Un formulario per i sussidi, compilato fino a pagina due."
   ],
   "pochi": [
     "Piccoli, ma con personalità.",
@@ -3522,6 +3995,15 @@ export const OCCASIONI = [
     "premio": {
       "rep": 4
     }
+  },
+  {
+    "id": "voto",
+    "nome": "Domenica di votazioni",
+    "testo": "{Quattro schede e mezzo paese davanti all’albo. Tutti sanno come hai votato, tranne te.|Tu qui non voti, però ti spiegano tutti come avresti dovuto farlo.|Hai già votato a casa, per posta. Al grotto ti spiegano lo stesso dove hai sbagliato.}",
+    "attivita": "grotto",
+    "premio": {
+      "rep": 4
+    }
   }
 ];
 
@@ -3534,7 +4016,7 @@ export const INTOSSICAZIONI = {
   "ospedale": {
     "scena": "ospedale",
     "titolo": "Era quello con {segno}",
-    "testo": "La dottoressa mostra il fungo ai tirocinanti, poi mostra te. Il prossimo sabato lo passi qui."
+    "testo": "La dottoressa mostra il fungo ai tirocinanti, poi mostra te. Il prossimo sabato lo passi qui. {La cassa malati paga tutto, dopo la franchigia. La franchigia la paghi tu.|Ti chiedono se sei assicurat{o|a} di qua o di là. Nel dubbio, intanto, paghi tu.|Per risparmiare hai scelto la franchigia più alta. Ecco, adesso risparmi.}"
   }
 };
 
