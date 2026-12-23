@@ -559,6 +559,8 @@ main { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
 .vera .male { color: #7a1f17; font-weight: 600; }
 .vera-errore:empty { display: none; }
 .vera-invito .firma { display: block; font: 700 24px/1.15 var(--titoli); padding-top: 4px; }
+.vera .partito { padding: 12px 16px; border-radius: 4px; background: #cfe3bd; }
+.vera .partito b { display: block; }
 .vera-amici { display: grid; gap: 10px; justify-items: start; }
 .vera-corpo > .rimando { justify-self: start; margin-top: -8px; padding-inline: 0; }
 .vera-corpo > :empty { display: none; }
@@ -574,6 +576,7 @@ main { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
 .vera .scritta-tua input::placeholder { color: #6f7a6c; opacity: 1; }
 .piatto { min-height: 46px; padding: 8px 16px; border: 2px solid var(--inchiostro); border-radius: 4px; background: none; font-weight: 600; }
 .piatto:hover { background: #f7e3b2; }
+@media (hover: none) { .da-computer { display: none; } } /* sul telefono il link si copia già dal menu di condivisione */
 :is(.vera, .vera-pagina) .comandi { display: flex; flex-wrap: wrap; gap: 10px; }
 .vera-dati summary { width: fit-content; padding-block: 10px; font-weight: 600; cursor: pointer; }
 .vera-dati[open] > * + * { margin-top: 14px; }

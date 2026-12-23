@@ -22,10 +22,10 @@ export const ilMioTavolo = () => (carta.tavolate.find(t => t.codice === carta.ta
 // Nella pagina intera ci sono anche titola, che scrive il titolo, gioca, che porta alla sfida, aMeta, se è già cominciata, e indietro.
 export function riquadro(qui, { giorno, scheda = 'tutti', corta = false, titola = () => {}, gioca, aMeta, indietro }) {
   const paese = inFila(rivali(giorno).map(r => ({ nome: r.nome, battuta: r.battuta, primo: r.primo, paese: true, punti: r.storia.at(-1) })), []);
-  let giro = 0, tutta = false;
+  let giro = 0, tutta = false, invitato = ''; // invitato: com'è partito l'ultimo invito, per dire che cosa viene dopo
   const corpo = html => { qui.querySelector('.vera-corpo').innerHTML = html; };
   const errore = e => { const n = qui.querySelector('.vera-errore') ?? qui.querySelector('.vera-corpo'); n.textContent = e.message; };
-  const vai = dove => { scheda = dove; tutta = false; if (!['tutti', 'nuova'].includes(dove)) salva({ tavolo: dove }); return disegna(); };
+  const vai = dove => { scheda = dove; tutta = false; invitato = ''; if (!['tutti', 'nuova'].includes(dove)) salva({ tavolo: dove }); return disegna(); };
   const al = (selettore, cosa) => qui.querySelectorAll(selettore).forEach(n => n.addEventListener(n.tagName === 'FORM' ? 'submit' : 'click', async e => {
     e.preventDefault();
     const b = n.tagName === 'FORM' ? n.querySelector('button:not([type])') : n;
@@ -50,7 +50,7 @@ export function riquadro(qui, { giorno, scheda = 'tutti', corta = false, titola 
     const mio = fila.findIndex(v => v.tu), vicini = fila.filter((v, i) => i < (piccola ? 3 : PRIMI) || (mio >= 0 && Math.abs(i - mio) < 2)), breve = !tutta && fila.length - vicini.length > 1;
     let prima = 0;
     return `<ol class="classifica">${(breve ? vicini : fila).map(v => {
-      const passo = v.posto ? v.posto - prima : 0, sotto = v.punti === null ? v.tu ? 'Tocca a te' : 'Deve ancora andare' : v.finta && !carta.pubblico ? 'Sei tu. Per ora lo vedi solo tu' : v.tu ? 'Sei tu' : v.tipo ? mestiere(v.tipo) : breve && piccola ? '' : v.battuta;
+      const passo = v.posto ? v.posto - prima : 0, sotto = v.punti === null ? v.gia ? 'Oggi hai già giocato' : v.tu ? 'Tocca a te' : 'Deve ancora andare' : v.finta && !carta.pubblico ? 'Sei tu. Per ora lo vedi solo tu' : v.tu ? 'Sei tu' : v.tipo ? mestiere(v.tipo) : breve && piccola ? '' : v.battuta;
       prima += passo;
       return `<li class="${v.tu ? 'tu' : ''}${v.posto ? '' : ' attesa'}"${v.posto ? ` style="counter-increment: posto ${passo}"` : ''}><b>${esc(v.nome)}${v.paese ? ' <em>del paese</em>' : ''}</b><span>${v.punti === null ? '' : cifra(v.punti)}</span>${sotto ? `<small>${sotto}</small>` : ''}</li>`;
     }).join('')}</ol>${breve ? '<button type="button" class="rimando" data-tutta>Mostra tutta la classifica</button>' : ''}`;
@@ -137,23 +137,36 @@ export function riquadro(qui, { giorno, scheda = 'tutti', corta = false, titola 
 
   function tavolo(c, avviso) {
     titola(c.nome);
-    const mio = senzaNumero(c.voci.find(v => v.tu)?.nome ?? ''), solo = c.voci.length === 1, giocato = c.voci.some(v => v.punti !== null), daGiocare = gioca && tuoi(c) === null;
-    const invita = grosso => `<button type="button" class="${grosso ? 'bottone' : 'piatto'}" data-invita>${solo ? 'Invita gli amici' : 'Invita qualcuno'}</button>`, vaiAFunghi = grosso => daGiocare ? `<button type="button" class="${grosso ? 'bottone' : 'piatto'}" data-gioca>${aMeta ? 'Riprendi la sfida di oggi' : 'Gioca la sfida di oggi'}</button>` : '';
-    corpo(`${avviso}${solo ? '<p>Il tavolo è pronto, mancano gli amici. Manda il link: si siedono da lì.</p>' : giocato ? '' : '<p>Oggi non è ancora andato nessuno del tavolo. Chi comincia?</p>'}
-      ${solo ? `<p class="comandi">${invita(true)} ${vaiAFunghi()}</p>` : ''}${elenco(conPosto(inFila(giocato ? paese.filter(r => r.primo).map(r => ({ ...r, punti: Math.max(r.punti, (c.migliore ?? -Infinity) + 1) })) : [], c.voci)))}
-      ${solo ? '' : `<p class="comandi">${vaiAFunghi(true)} ${invita()}</p>`}${sbaglio}
+    const mio = senzaNumero(c.voci.find(v => v.tu)?.nome ?? ''), solo = c.voci.length === 1, giocato = c.voci.some(v => v.punti !== null), gia = tuoi(c) !== null, daGiocare = gioca && !gia;
+    // giocata su questo telefono, ma il server non ne sa niente e non resta più nulla da mandare
+    const persa = gia && c.tuo === null && daMandare() === null, voci = c.voci.map(v => v.tu && v.punti === null ? { ...v, gia } : v);
+    const invita = grosso => `<button type="button" class="${grosso ? 'bottone' : 'piatto'}" data-invita>${invitato ? 'Manda di nuovo l’invito' : solo ? 'Invita gli amici' : 'Invita qualcuno'}</button> <button type="button" class="piatto da-computer" data-link>Copia solo il link</button>`, vaiAFunghi = grosso => daGiocare ? `<button type="button" class="${grosso ? 'bottone' : 'piatto'}" data-gioca>${aMeta ? 'Riprendi la sfida di oggi' : 'Gioca la sfida di oggi'}</button>` : '';
+    // Partito l'invito, il pulsante rosso diventa il passo dopo: giocare, oppure tornare alla copertina
+    const dopo = persa ? 'La sfida di oggi l’hai già giocata, ma quei punti non sono arrivati al server: a questo tavolo conti da domani.' : daGiocare ? 'Adesso tocca a te: i tuoi punti arrivano qui da soli.' : 'Tu oggi hai già giocato. Domani c’è una sfida nuova per tutti.';
+    const detto = invitato ? `<p class="partito"><b>${invitato}</b> Chi apre il link si siede a questo tavolo. ${dopo}</p>`
+      : solo ? `<p>Il tavolo è pronto, mancano gli amici. Manda il link: si siedono da lì.${daGiocare ? ' Intanto puoi già giocare.' : ''}</p>` : giocato ? '' : '<p>Oggi non è ancora andato nessuno del tavolo. Chi comincia?</p>';
+    const comandi = solo && !invitato ? `${invita(true)} ${vaiAFunghi()}` : `${vaiAFunghi(true) || (invitato && indietro ? '<button type="button" class="bottone" data-indietro>Torna alla copertina</button>' : '')} ${invita()}`;
+    corpo(`${avviso}${detto}${persa && !invitato ? `<p>${dopo}</p>` : ''}
+      ${solo || invitato ? `<p class="comandi">${comandi}</p>` : ''}${elenco(conPosto(inFila(giocato ? paese.filter(r => r.primo).map(r => ({ ...r, punti: Math.max(r.punti, (c.migliore ?? -Infinity) + 1) })) : [], voci)))}
+      ${solo || invitato ? '' : `<p class="comandi">${comandi}</p>`}${sbaglio}
       <details class="vera-dati"><summary>Opzioni del tavolo</summary><form>${soprannome(mio.length > 20 ? '' : mio)}<button class="piatto">Cambia nome</button></form>
         ${c.capo && !solo ? `<p>Il tavolo l’hai aperto tu, o te l’hanno lasciato: se serve, puoi far alzare qualcuno. Chi si alza così non può risedersi.</p><p class="comandi">${c.voci.filter(v => !v.tu).map(v => `<button type="button" class="piatto" data-via="${esc(v.nome)}">Fai alzare ${esc(v.nome)}</button>`).join('')}</p>` : ''}
         <p><button type="button" class="piatto" data-alzati>Alzati dal tavolo</button></p></details>${dati()}`);
     al('[data-tutta]', () => { tutta = true; tavolo(c, avviso); });
     al('[data-gioca]', () => gioca());
     al('form', async f => { await chiedi('siediti', { codice: c.codice, soprannome: f.soprannome.value }); salva({ soprannome: f.soprannome.value.trim() }); await disegna(); });
-    al('[data-invita]', async n => {
+    al('[data-indietro]', () => indietro());
+    const partito = come => { invitato = come; tavolo(c, avviso); const n = qui.querySelector('.partito'); n.tabIndex = -1; n.focus(); };
+    al('[data-link]', async () => {
+      try { await navigator.clipboard.writeText(link(c.codice)); } catch { throw new Error(`Non riesco a copiare. Il link è: ${link(c.codice)}`); }
+      partito('Link copiato: incollalo dove vuoi.');
+    });
+    al('[data-invita]', async () => {
       const testo = `Ti aspettiamo al tavolo «${c.nome}»: ogni giorno la stessa stagione di funghi per tutti.`;
       try {
-        if (navigator.share) await navigator.share({ text: testo, url: link(c.codice) });
-        else { await navigator.clipboard.writeText(`${testo}\n${link(c.codice)}`); n.textContent = 'Copiato: mandalo a chi vuoi'; }
-      } catch (e) { if (e.name !== 'AbortError') throw new Error(`Non riesco a condividere. Il link è: ${link(c.codice)}`); }
+        if (navigator.share) { await navigator.share({ text: testo, url: link(c.codice) }); partito('Invito mandato.'); }
+        else { await navigator.clipboard.writeText(`${testo}\n${link(c.codice)}`); partito('Invito copiato: incollalo in una chat.'); }
+      } catch (e) { if (e.name === 'AbortError') return; throw new Error(`Non riesco a condividere. Il link è: ${link(c.codice)}`); }
     });
     al('[data-alzati]', async n => {
       if (!sicuro(n, 'Sicuro? Tocca ancora')) return;
