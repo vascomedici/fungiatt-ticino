@@ -4191,6 +4191,349 @@ export const DOMANDE = [
     "fonte": "https://www.montagna.tv/226655/1823-2023-la-carrozzabile-dello-spluga-compie-200-anni/"
   },
   {
+    "id": "novena",
+    "chi": "renzo",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "Quale passo stradale collega la Val Bedretto al Vallese?",
+    "giusta": "La Novena",
+    "sbagliate": [
+      "La Furka",
+      "La Greina"
+    ],
+    "spiegazione": "È a 2478 metri: in Svizzera, tra i passi stradali, solo l’Umbrail è più in alto. Il Renzo ci porta i freni a prendere aria.",
+    "fonte": "https://it.wikipedia.org/wiki/Passo_della_Novena"
+  },
+  {
+    "id": "swissminiatur",
+    "chi": "renzo",
+    "testo": "In che scala sono i modelli della Swissminiatur, a Melide?",
+    "giusta": "1:25",
+    "sbagliate": [
+      "1:10",
+      "1:100"
+    ],
+    "spiegazione": "Più di 120 edifici e tre chilometri e mezzo di binari. È l’unica ferrovia che il Renzo supera a piedi.",
+    "fonte": "https://it.wikipedia.org/wiki/Swissminiatur"
+  },
+  {
+    "id": "favre",
+    "chi": "renzo",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "Chi diresse i lavori della prima galleria ferroviaria del San Gottardo?",
+    "giusta": "Louis Favre",
+    "sbagliate": [
+      "Alfred Escher",
+      "Pasquale Lucchini"
+    ],
+    "spiegazione": "Ginevrino. Morì d’infarto in galleria, sette mesi prima che i due fronti si incontrassero. Il Renzo questa la racconta senza battute.",
+    "fonte": "https://it.wikipedia.org/wiki/Louis_Favre"
+  },
+  {
+    "id": "wassen",
+    "chi": "renzo",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "Sulla vecchia linea del Gottardo, a che cosa servono le gallerie elicoidali?",
+    "giusta": "A guadagnare quota",
+    "sbagliate": [
+      "A vedere la chiesa",
+      "A risparmiare binari"
+    ],
+    "spiegazione": "Il treno sale girando su se stesso, e la chiesa di Wassen ti passa davanti tre volte. Il Renzo saluta tutte e tre le volte.",
+    "fonte": "https://it.wikipedia.org/wiki/Ferrovia_del_Gottardo"
+  },
+  {
+    "id": "figini",
+    "chi": "renzo",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "Quale leventinese vinse la discesa olimpica di Sarajevo, nel 1984?",
+    "giusta": "Michela Figini",
+    "sbagliate": [
+      "Maria Walliser",
+      "Doris De Agostini"
+    ],
+    "spiegazione": "Di Prato Leventina, e non aveva ancora diciott’anni. A quell’età il Renzo scendeva in slitta, e non sempre sopra la slitta.",
+    "fonte": "https://it.wikipedia.org/wiki/Michela_Figini"
+  },
+  {
+    "id": "lara",
+    "chi": "renzo",
+    "testo": "In quale gara Lara Gut-Behrami ha vinto l’oro olimpico a Pechino, nel 2022?",
+    "giusta": "Il supergigante",
+    "sbagliate": [
+      "La discesa",
+      "Lo slalom"
+    ],
+    "spiegazione": "È cresciuta a Comano e ha imparato a sciare ad Airolo. Ad Airolo il Renzo ha imparato a montare le catene.",
+    "fonte": "https://it.wikipedia.org/wiki/Lara_Gut-Behrami"
+  },
+  {
+    "id": "ambri",
+    "chi": "renzo",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "Quante volte l’Ambrì-Piotta ha vinto il campionato svizzero di hockey?",
+    "giusta": "Mai",
+    "sbagliate": [
+      "Due volte",
+      "Sette volte"
+    ],
+    "spiegazione": "Una Supercoppa europea però sì, in casa, alla Valascia. I sette titoli dal 1986 in poi sono del Lugano, e il Renzo chiede di non insistere.",
+    "fonte": "https://it.wikipedia.org/wiki/HC_Ambr%C3%AC-Piotta"
+  },
+  {
+    "id": "sanbernardino",
+    "chi": "renzo",
+    "testo": "In che anno ha aperto la galleria stradale del San Bernardino?",
+    "giusta": "1967",
+    "sbagliate": [
+      "1951",
+      "1980"
+    ],
+    "spiegazione": "Sei chilometri e mezzo, tredici anni prima di quella del Gottardo. Il Renzo la chiama «la scorciatoia», anche quando non lo è.",
+    "fonte": "https://it.wikipedia.org/wiki/Galleria_del_San_Bernardino"
+  },
+  {
+    "id": "corno",
+    "chi": "renzo",
+    "testo": "Da quale opera vengono le tre note del corno degli autopostali?",
+    "giusta": "Dal Guglielmo Tell",
+    "sbagliate": [
+      "Dalla Traviata",
+      "Dalla Carmen"
+    ],
+    "spiegazione": "Do diesis, mi, la: le ha scritte Rossini, e sui tornanti suonano dal 1924. Il Renzo risponde con il clacson, ma stona.",
+    "fonte": "https://www.postauto.ch/it/chi-siamo-e-attualita/organizzazione/corno-postale"
+  },
+  {
+    "id": "melide",
+    "chi": "renzo",
+    "testo": "Che cosa c’è sotto il ponte-diga di Melide?",
+    "giusta": "Una morena",
+    "sbagliate": [
+      "Una centrale elettrica",
+      "Un relitto"
+    ],
+    "spiegazione": "Un cordone di detriti lasciato dal ghiacciaio. Prima del 1847 lì si aspettava il traghetto, adesso si aspetta la colonna.",
+    "fonte": "https://it.wikipedia.org/wiki/Ponte_diga_di_Melide"
+  },
+  {
+    "id": "maloja",
+    "chi": "renzo",
+    "valli": [
+      "bregaglia"
+    ],
+    "testo": "Quale passo collega la Bregaglia all’Engadina?",
+    "giusta": "Il Maloja",
+    "sbagliate": [
+      "Il Bernina",
+      "L’Albula"
+    ],
+    "spiegazione": "1815 metri. Dalla parte dell’Engadina quasi non sale, da quella della Bregaglia è tutto tornanti: il Renzo lo misura in pastiglie dei freni.",
+    "fonte": "https://it.wikipedia.org/wiki/Passo_del_Maloja"
+  },
+  {
+    "id": "luzzone",
+    "chi": "renzo",
+    "valli": [
+      "blenio"
+    ],
+    "testo": "Che cosa si può fare sul muro della diga di Luzzone?",
+    "giusta": "Arrampicare",
+    "sbagliate": [
+      "Sciare",
+      "Guardare film"
+    ],
+    "spiegazione": "Centosessantacinque metri in verticale, con più di 650 appigli avvitati. Il Renzo è arrivato in cima anche lui, in auto.",
+    "fonte": "https://en.wikipedia.org/wiki/Luzzone_Dam"
+  },
+  {
+    "id": "carasc",
+    "chi": "renzo",
+    "testo": "Quanto è lungo il ponte tibetano Carasc, fra Monte Carasso e Sementina?",
+    "giusta": "270 metri",
+    "sbagliate": [
+      "70 metri",
+      "900 metri"
+    ],
+    "spiegazione": "E nel mezzo, sotto, ci sono 130 metri di niente. Il Renzo l’ha collaudato con lo sguardo: tiene.",
+    "fonte": "https://www.ticino.ch/it/commons/details/Ponte-tibetano-Carasc-/137557.html"
+  },
+  {
+    "id": "sansalvatore",
+    "chi": "renzo",
+    "testo": "Come si sale al San Salvatore senza camminare, dal 1890?",
+    "giusta": "In funicolare",
+    "sbagliate": [
+      "In seggiovia",
+      "In ascensore"
+    ],
+    "spiegazione": "L’inaugurazione slittò perché non era ancora arrivata l’autorizzazione da Berna. Certe tradizioni hanno radici profonde.",
+    "fonte": "https://it.wikipedia.org/wiki/Funicolare_Monte_San_Salvatore"
+  },
+  {
+    "id": "passogottardo",
+    "chi": "renzo",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "A che altitudine è il passo del San Gottardo?",
+    "giusta": "2106 metri",
+    "sbagliate": [
+      "1506 metri",
+      "2906 metri"
+    ],
+    "spiegazione": "Chiude più o meno da novembre a maggio. In quei mesi il Renzo guarda la webcam e sospira.",
+    "fonte": "https://it.wikipedia.org/wiki/Passo_del_San_Gottardo"
+  },
+  {
+    "id": "spluga",
+    "chi": "renzo",
+    "valli": [
+      "chiavenna"
+    ],
+    "testo": "Quale passo collega Chiavenna ai Grigioni, dalla parte del Reno?",
+    "giusta": "Lo Spluga",
+    "sbagliate": [
+      "Il San Jorio",
+      "Il Lucomagno"
+    ],
+    "spiegazione": "2117 metri, conosciuto fin dall’antichità. I Romani lo facevano a piedi, il Renzo in seconda.",
+    "fonte": "https://it.wikipedia.org/wiki/Passo_dello_Spluga"
+  },
+  {
+    "id": "promiscuo",
+    "chi": "renzo",
+    "valli": [
+      "poschiavo"
+    ],
+    "testo": "In certi tratti della Valposchiavo, dove passa il treno del Bernina?",
+    "giusta": "In mezzo alla strada",
+    "sbagliate": [
+      "Sotto il lago",
+      "Su una funivia"
+    ],
+    "spiegazione": "Binari nell’asfalto e auto in coda dietro. Il Renzo si lamenta che il treno non mette la freccia.",
+    "fonte": "https://it.wikipedia.org/wiki/Ferrovia_del_Bernina"
+  },
+  {
+    "id": "mendrisio09",
+    "chi": "renzo",
+    "valli": [
+      "muggio"
+    ],
+    "difficile": true,
+    "testo": "Chi vinse la gara in linea ai Mondiali di ciclismo di Mendrisio, nel 2009?",
+    "giusta": "Cadel Evans",
+    "sbagliate": [
+      "Fabian Cancellara",
+      "Paolo Bettini"
+    ],
+    "spiegazione": "Australiano. Cancellara si prese la cronometro. Il Renzo si prese una multa per divieto di sosta.",
+    "fonte": "https://it.wikipedia.org/wiki/Campionati_del_mondo_di_ciclismo_su_strada_2009"
+  },
+  {
+    "id": "acquarossa",
+    "chi": "renzo",
+    "valli": [
+      "blenio"
+    ],
+    "difficile": true,
+    "testo": "Fino al 1973 in Valle di Blenio c’era il treno. Dove finiva la linea?",
+    "giusta": "Ad Acquarossa",
+    "sbagliate": [
+      "A Olivone",
+      "A Malvaglia"
+    ],
+    "spiegazione": "Partiva da Biasca, dal 1911. Doveva arrivare fino a Olivone, ma non se ne fece niente. Il Renzo aspetta ancora la coincidenza.",
+    "fonte": "https://it.wikipedia.org/wiki/Ferrovia_Biasca-Acquarossa"
+  },
+  {
+    "id": "valmaggina",
+    "chi": "renzo",
+    "valli": [
+      "vallemaggia"
+    ],
+    "difficile": true,
+    "testo": "Fin dove arrivava la Valmaggina, il treno della Vallemaggia?",
+    "giusta": "A Bignasco",
+    "sbagliate": [
+      "A Cevio",
+      "A Fusio"
+    ],
+    "spiegazione": "Partiva da Locarno, dal 1907 al 1965. Adesso c’è la strada, e la domenica si va comunque in fila, uno dietro l’altro.",
+    "fonte": "https://it.wikipedia.org/wiki/Ferrovia_Locarno-Ponte_Brolla-Bignasco"
+  },
+  {
+    "id": "pontetresa",
+    "chi": "renzo",
+    "valli": [
+      "malcantone"
+    ],
+    "difficile": true,
+    "testo": "Quanto ci mise la corsa inaugurale del treno Lugano–Ponte Tresa, nel 1912?",
+    "giusta": "Tre ore",
+    "sbagliate": [
+      "Quaranta minuti",
+      "Un giorno intero"
+    ],
+    "spiegazione": "Dodici chilometri, con sosta in tutte le stazioni. Il Renzo dice che in auto, verso le cinque e mezza, il primato è in pericolo.",
+    "fonte": "https://it.wikipedia.org/wiki/Ferrovia_Lugano-Ponte_Tresa"
+  },
+  {
+    "id": "porlezza",
+    "chi": "renzo",
+    "valli": [
+      "cavargna"
+    ],
+    "difficile": true,
+    "testo": "Quali laghi univa il trenino Menaggio–Porlezza?",
+    "giusta": "Como e Lugano",
+    "sbagliate": [
+      "Como e Maggiore",
+      "Lugano e Varese"
+    ],
+    "spiegazione": "Aperto nel 1884, fermo dal 1939. Porlezza è lì sotto la Val Cavargna: per una volta il Renzo avrebbe trovato posto.",
+    "fonte": "https://it.wikipedia.org/wiki/Ferrovia_Menaggio-Porlezza"
+  },
+  {
+    "id": "colico",
+    "chi": "renzo",
+    "valli": [
+      "chiavenna"
+    ],
+    "difficile": true,
+    "testo": "Da quale stazione si stacca la ferrovia per Chiavenna, aperta nel 1886?",
+    "giusta": "Da Colico",
+    "sbagliate": [
+      "Da Sondrio",
+      "Da Lecco"
+    ],
+    "spiegazione": "A Chiavenna i binari finiscono: più in là ci sono le montagne e il Renzo, che offre un passaggio.",
+    "fonte": "https://it.wikipedia.org/wiki/Ferrovia_Colico-Chiavenna"
+  },
+  {
+    "id": "coppa22",
+    "chi": "renzo",
+    "difficile": true,
+    "testo": "Contro chi vinse il Lugano la finale di Coppa Svizzera del 2022?",
+    "giusta": "Il San Gallo",
+    "sbagliate": [
+      "Lo Young Boys",
+      "Il Basilea"
+    ],
+    "spiegazione": "Quattro a uno, a Berna, con il ticinese Mattia Croci-Torti in panchina. Il Renzo tornò in colonna, per una volta contento.",
+    "fonte": "https://it.wikipedia.org/wiki/Football_Club_Lugano"
+  },
+  {
     "id": "grigioni",
     "chi": "carmela",
     "valli": [
@@ -4546,6 +4889,361 @@ export const DOMANDE = [
     ],
     "spiegazione": "Per affettarlo lo si appoggia alla spalla, come lo strumento. Alla seconda bottiglia qualcuno chiede il bis.",
     "fonte": "https://www.fondazioneslowfood.com/it/presidi-slow-food/violino-di-capra-della-valchiavenna/"
+  },
+  {
+    "id": "rolladen",
+    "chi": "carmela",
+    "testo": "Quando la Carmela tira giù i rolladen, che cosa chiude?",
+    "giusta": "Le tapparelle",
+    "sbagliate": [
+      "Le tende",
+      "Il negozio"
+    ],
+    "spiegazione": "Dal tedesco «Rolladen». Li tira giù quasi del tutto: quel quasi è la parte importante.",
+    "fonte": "https://it.wikipedia.org/wiki/Italiano_svizzero"
+  },
+  {
+    "id": "sagex",
+    "chi": "carmela",
+    "testo": "Una cassetta di sagex: di che materiale è?",
+    "giusta": "Polistirolo",
+    "sbagliate": [
+      "Legno",
+      "Latta"
+    ],
+    "spiegazione": "È il nome di una marca svizzera. In Italia, se lo chiedi così, ti guardano come guarda la Carmela.",
+    "fonte": "https://it.wikipedia.org/wiki/Italiano_svizzero"
+  },
+  {
+    "id": "tippare",
+    "chi": "carmela",
+    "testo": "In ufficio ti chiedono di tippare una lettera. Che cosa fai?",
+    "giusta": "La scrivi al computer",
+    "sbagliate": [
+      "La strappi",
+      "La spedisci"
+    ],
+    "spiegazione": "Dal tedesco «tippen». La Carmela tippa con un dito solo, e arriva comunque prima del giornale.",
+    "fonte": "https://it.wikipedia.org/wiki/Italiano_svizzero"
+  },
+  {
+    "id": "debarcadero",
+    "chi": "carmela",
+    "testo": "Che cosa si aspetta al debarcadero?",
+    "giusta": "Il battello",
+    "sbagliate": [
+      "Il treno",
+      "La funivia"
+    ],
+    "spiegazione": "Dal francese «débarcadère». In Italia è l’imbarcadero: stesso molo, ma di là pensano a partire e di qua a scendere.",
+    "fonte": "https://it.wikipedia.org/wiki/Italiano_svizzero"
+  },
+  {
+    "id": "relegazione",
+    "chi": "carmela",
+    "testo": "Una squadra finisce in relegazione. Che cosa le succede?",
+    "giusta": "Retrocede",
+    "sbagliate": [
+      "Paga una multa",
+      "Gioca a porte chiuse"
+    ],
+    "spiegazione": "Dal francese «relégation». La Carmela lo dice anche di chi, al pranzo di famiglia, finisce al tavolo dei bambini.",
+    "fonte": "https://it.wikipedia.org/wiki/Italiano_svizzero"
+  },
+  {
+    "id": "blu",
+    "chi": "carmela",
+    "testo": "Sei inciampato e adesso hai un blu sul ginocchio. Che cos’è?",
+    "giusta": "Un livido",
+    "sbagliate": [
+      "Una toppa",
+      "Una zecca"
+    ],
+    "spiegazione": "In francese è «bleu». La Carmela lo nota prima di te, e sa già su quale radice.",
+    "fonte": "https://it.wikipedia.org/wiki/Italiano_svizzero"
+  },
+  {
+    "id": "buralista",
+    "chi": "carmela",
+    "testo": "In Ticino, dove lavora una buralista?",
+    "giusta": "Alla posta",
+    "sbagliate": [
+      "In tabaccheria",
+      "A scuola"
+    ],
+    "spiegazione": "In Italia il buralista vende le sigarette. Qui sta allo sportello, finché ne resta aperto uno.",
+    "fonte": "https://it.wikipedia.org/wiki/Italiano_svizzero"
+  },
+  {
+    "id": "remarque",
+    "chi": "carmela",
+    "testo": "Chi è lo scrittore di «Niente di nuovo sul fronte occidentale», sepolto a Ronco sopra Ascona?",
+    "giusta": "Erich Maria Remarque",
+    "sbagliate": [
+      "Thomas Mann",
+      "Ernst Jünger"
+    ],
+    "spiegazione": "Aveva sposato l’attrice Paulette Goddard, che prima era la moglie di Charlie Chaplin. La Carmela di lui ha letto soprattutto questo.",
+    "fonte": "https://it.wikipedia.org/wiki/Erich_Maria_Remarque"
+  },
+  {
+    "id": "highsmith",
+    "chi": "carmela",
+    "valli": [
+      "vallemaggia"
+    ],
+    "testo": "Quale giallista americana abitò ad Aurigeno e poi a Tegna?",
+    "giusta": "Patricia Highsmith",
+    "sbagliate": [
+      "Agatha Christie",
+      "Donna Leon"
+    ],
+    "spiegazione": "Quella di Tom Ripley. Stava molto per conto suo: per la Carmela è rimasto un caso aperto.",
+    "fonte": "https://it.wikipedia.org/wiki/Patricia_Highsmith"
+  },
+  {
+    "id": "monteverita",
+    "chi": "carmela",
+    "testo": "Dove nacque, sopra Ascona, una colonia di vegetariani e naturisti?",
+    "giusta": "Al Monte Verità",
+    "sbagliate": [
+      "Al Monte Brè",
+      "A Cardada"
+    ],
+    "spiegazione": "Ai primi del Novecento: niente carne, tanta aria e pochi vestiti. In paese ne parlarono parecchio, e non della verdura.",
+    "fonte": "https://it.wikipedia.org/wiki/Monte_Verit%C3%A0"
+  },
+  {
+    "id": "baronessa",
+    "chi": "carmela",
+    "testo": "Che cosa fece piantare la baronessa de Saint Léger sulle isole di Brissago?",
+    "giusta": "Piante da tutto il mondo",
+    "sbagliate": [
+      "Vigne di Merlot",
+      "Patate"
+    ],
+    "spiegazione": "Poi finirono i soldi, e nel 1927 dovette vendere. La Carmela ne parla come di una vicina.",
+    "fonte": "https://it.wikipedia.org/wiki/Isole_di_Brissago"
+  },
+  {
+    "id": "pardo",
+    "chi": "carmela",
+    "testo": "Qual è il premio principale del festival del film di Locarno?",
+    "giusta": "Il Pardo d’oro",
+    "sbagliate": [
+      "Il Leone d’oro",
+      "Il Camoscio d’oro"
+    ],
+    "spiegazione": "Il leone è di Venezia. Il camoscio non ha mai fatto domanda.",
+    "fonte": "https://it.wikipedia.org/wiki/Locarno_Film_Festival"
+  },
+  {
+    "id": "mina",
+    "chi": "carmela",
+    "testo": "Quale cantante fondò a Lugano, nel 1967, la sua casa discografica?",
+    "giusta": "Mina",
+    "sbagliate": [
+      "Ornella Vanoni",
+      "Patty Pravo"
+    ],
+    "spiegazione": "Insieme al papà. Dal 1978 non fa più concerti e non si fa vedere: la Carmela è alla finestra da allora.",
+    "fonte": "https://it.wikipedia.org/wiki/Mina_(cantante)"
+  },
+  {
+    "id": "martini",
+    "chi": "carmela",
+    "valli": [
+      "vallemaggia"
+    ],
+    "testo": "Chi ha scritto «Il fondo del sacco»?",
+    "giusta": "Plinio Martini",
+    "sbagliate": [
+      "Francesco Chiesa",
+      "Max Frisch"
+    ],
+    "spiegazione": "Insegnava a Cavergno, dov’era nato. Racconta la Vallemaggia di quando si partiva per la California, e non in vacanza.",
+    "fonte": "https://it.wikipedia.org/wiki/Plinio_Martini"
+  },
+  {
+    "id": "como",
+    "chi": "carmela",
+    "valli": [
+      "cavargna"
+    ],
+    "testo": "In quale provincia italiana è la Val Cavargna?",
+    "giusta": "Como",
+    "sbagliate": [
+      "Varese",
+      "Sondrio"
+    ],
+    "spiegazione": "Cavargna è il comune più in alto di tutta la provincia. Con una vista così, la Carmela non dormirebbe più.",
+    "fonte": "https://it.wikipedia.org/wiki/Cavargna"
+  },
+  {
+    "id": "berzona",
+    "chi": "carmela",
+    "valli": [
+      "onsernone"
+    ],
+    "testo": "In quale valle si trova Berzona, il paese degli scrittori?",
+    "giusta": "In Onsernone",
+    "sbagliate": [
+      "In Verzasca",
+      "In Val Colla"
+    ],
+    "spiegazione": "Ci hanno abitato Max Frisch, Alfred Andersch e Golo Mann. La Carmela dice che in paese finivano sempre le matite.",
+    "fonte": "https://it.wikipedia.org/wiki/Berzona"
+  },
+  {
+    "id": "masoni",
+    "chi": "carmela",
+    "difficile": true,
+    "testo": "Chi fu la prima donna eletta nel Consiglio di Stato ticinese?",
+    "giusta": "Marina Masoni",
+    "sbagliate": [
+      "Patrizia Pesenti",
+      "Laura Sadis"
+    ],
+    "spiegazione": "Nel 1995. Fino ad allora in governo sedevano solo uomini: la Carmela dice che si capiva dalla durata delle riunioni.",
+    "fonte": "https://it.wikipedia.org/wiki/Marina_Masoni"
+  },
+  {
+    "id": "storni",
+    "chi": "carmela",
+    "difficile": true,
+    "testo": "Quale poetessa argentina era nata a Sala Capriasca, nel 1892?",
+    "giusta": "Alfonsina Storni",
+    "sbagliate": [
+      "Gabriela Mistral",
+      "Victoria Ocampo"
+    ],
+    "spiegazione": "«Alfonsina y el mar» parla di lei. In Capriasca il mare non c’è, ma la canzone la canta anche la Carmela.",
+    "fonte": "https://it.wikipedia.org/wiki/Alfonsina_Storni"
+  },
+  {
+    "id": "orelli",
+    "chi": "carmela",
+    "valli": [
+      "leventina"
+    ],
+    "difficile": true,
+    "testo": "Che cosa racconta il primo romanzo di Giovanni Orelli, nato a Bedretto?",
+    "giusta": "L’anno di una valanga",
+    "sbagliate": [
+      "Lo scavo di una galleria",
+      "Un viaggio in Australia"
+    ],
+    "spiegazione": "«L’anno della valanga», 1965: un paese intero chiuso in casa dalla neve. Per la Carmela, un romanzo d’avventura.",
+    "fonte": "https://it.wikipedia.org/wiki/Giovanni_Orelli"
+  },
+  {
+    "id": "hildesheimer",
+    "chi": "carmela",
+    "valli": [
+      "poschiavo"
+    ],
+    "difficile": true,
+    "testo": "Quale scrittore, biografo di Mozart, visse a Poschiavo dal 1957?",
+    "giusta": "Wolfgang Hildesheimer",
+    "sbagliate": [
+      "Elias Canetti",
+      "Friedrich Dürrenmatt"
+    ],
+    "spiegazione": "Nel 1982 lo fecero cittadino onorario. Due anni dopo annunciò che smetteva di scrivere. La Carmela non ha mai annunciato niente del genere.",
+    "fonte": "https://de.wikipedia.org/wiki/Wolfgang_Hildesheimer"
+  },
+  {
+    "id": "varlin",
+    "chi": "carmela",
+    "valli": [
+      "bregaglia"
+    ],
+    "difficile": true,
+    "testo": "Quale pittore zurighese, amico di Dürrenmatt, è sepolto a Bondo?",
+    "giusta": "Varlin",
+    "sbagliate": [
+      "Ferdinand Hodler",
+      "Paul Klee"
+    ],
+    "spiegazione": "Si chiamava Willy Guggenheim, e Franca, la sua compagna, era di Bondo. La Carmela dice che è sempre così che si finisce in una valle.",
+    "fonte": "https://de.wikipedia.org/wiki/Varlin"
+  },
+  {
+    "id": "golomann",
+    "chi": "carmela",
+    "valli": [
+      "onsernone"
+    ],
+    "difficile": true,
+    "testo": "Quale figlio di Thomas Mann aveva casa a Berzona, vicino a Max Frisch?",
+    "giusta": "Golo",
+    "sbagliate": [
+      "Klaus",
+      "Michael"
+    ],
+    "spiegazione": "Era uno storico, e la casa se la fece costruire nel 1961. La Carmela avrebbe preferito un romanziere: lasciano le tende aperte.",
+    "fonte": "https://de.wikipedia.org/wiki/Golo_Mann"
+  },
+  {
+    "id": "valangin",
+    "chi": "carmela",
+    "valli": [
+      "onsernone"
+    ],
+    "difficile": true,
+    "testo": "Quale scrittore antifascista trovò rifugio a Comologno, in casa di Aline Valangin?",
+    "giusta": "Ignazio Silone",
+    "sbagliate": [
+      "Cesare Pavese",
+      "Italo Calvino"
+    ],
+    "spiegazione": "Il palazzo si chiama La Barca, a mille metri di quota. In valle il mare grosso arrivava da fuori.",
+    "fonte": "https://it.wikipedia.org/wiki/Aline_Valangin"
+  },
+  {
+    "id": "cassis",
+    "chi": "carmela",
+    "valli": [
+      "malcantone"
+    ],
+    "difficile": true,
+    "testo": "In quale paese del Malcantone è nato Ignazio Cassis?",
+    "giusta": "A Sessa",
+    "sbagliate": [
+      "A Caslano",
+      "A Curio"
+    ],
+    "spiegazione": "Medico, in Consiglio federale dal 2017. La Carmela sostiene che da Sessa a Berna si arriva solo se in paese ti danno il permesso.",
+    "fonte": "https://it.wikipedia.org/wiki/Ignazio_Cassis"
+  },
+  {
+    "id": "festival46",
+    "chi": "carmela",
+    "difficile": true,
+    "testo": "Nel 1946 Lugano bocciò un progetto, e il festival del film nacque a Locarno. Che cosa bocciò?",
+    "giusta": "Un anfiteatro",
+    "sbagliate": [
+      "Un tendone",
+      "Una tassa sui biglietti"
+    ],
+    "spiegazione": "In votazione, il 2 giugno. Il 23 agosto a Locarno si proiettava già. A Lugano l’argomento si tocca con i guanti.",
+    "fonte": "https://it.wikipedia.org/wiki/Locarno_Film_Festival"
+  },
+  {
+    "id": "carducci",
+    "chi": "carmela",
+    "valli": [
+      "chiavenna"
+    ],
+    "difficile": true,
+    "testo": "Quale poeta passava le estati a Madesimo, sopra Chiavenna?",
+    "giusta": "Giosuè Carducci",
+    "sbagliate": [
+      "Giovanni Pascoli",
+      "Gabriele D’Annunzio"
+    ],
+    "spiegazione": "Ci tornò per molte stagioni, e ne scrisse bene. La Carmela dice che per una recensione così oggi ti offrono la mezza pensione.",
+    "fonte": "https://it.wikipedia.org/wiki/Madesimo"
   },
   {
     "id": "capitale",
@@ -4998,6 +5696,346 @@ export const DOMANDE = [
     "fonte": "https://hls-dhs-dss.ch/it/articles/010128/2005-02-01/"
   },
   {
+    "id": "spampezie",
+    "chi": "pierina",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "Che ripieno hanno le spampezie, i biscottoni della Leventina?",
+    "giusta": "Noci",
+    "sbagliate": [
+      "Fichi",
+      "Patate"
+    ],
+    "spiegazione": "Durano così tanto che le famiglie le spedivano ai figli emigrati in America. La Pierina ne ha una in credenza, e non dice di che anno.",
+    "fonte": "https://www.ticino.ch/it/commons/details/Le-Spampezie/143071.html"
+  },
+  {
+    "id": "cicitt",
+    "chi": "pierina",
+    "valli": [
+      "vallemaggia"
+    ],
+    "testo": "Di quale animale sono i cicitt, le salsicce lunghe e sottili del Locarnese?",
+    "giusta": "Capra",
+    "sbagliate": [
+      "Maiale",
+      "Cinghiale"
+    ],
+    "spiegazione": "Una donna di Cavergno diceva che il nome viene da «ci, ci, ci», il richiamo per le capre. Che farebbero bene a non rispondere.",
+    "fonte": "https://www.ticino.ch/it/commons/details/Cicitt/143077.html"
+  },
+  {
+    "id": "sanlucio",
+    "chi": "pierina",
+    "valli": [
+      "cavargna"
+    ],
+    "testo": "Di chi è patrono San Lucio di Cavargna?",
+    "giusta": "Dei casari",
+    "sbagliate": [
+      "Dei minatori",
+      "Dei contrabbandieri"
+    ],
+    "spiegazione": "Con il siero avanzato faceva la mascarpa per i poveri. Lo riconosci perché in mano ha una formaggella: la Pierina approva il modello.",
+    "fonte": "https://it.wikipedia.org/wiki/San_Lucio_di_Cavargna"
+  },
+  {
+    "id": "buscion",
+    "chi": "pierina",
+    "testo": "Che cosa vuol dire «büscion», come il formaggino?",
+    "giusta": "Tappo",
+    "sbagliate": [
+      "Cespuglio",
+      "Bottone"
+    ],
+    "spiegazione": "Dal francese «bouchon», per la forma. La Pierina avvisa: la bottiglia non la chiude.",
+    "fonte": "https://www.ticino.ch/it/commons/details/I-B%C3%BCsci%C3%B3n/143070.html"
+  },
+  {
+    "id": "gra",
+    "chi": "pierina",
+    "valli": [
+      "vallemaggia",
+      "muggio"
+    ],
+    "testo": "A che cosa serve una grà?",
+    "giusta": "A seccare le castagne",
+    "sbagliate": [
+      "A stagionare il formaggio",
+      "A tenere le galline"
+    ],
+    "spiegazione": "Fuoco basso per tre settimane, e ogni tre o quattro giorni si rigira tutto. La Pierina ci va volentieri: fa caldo e si chiacchiera.",
+    "fonte": "https://www.ticino.ch/it/commons/details/Al-f%C3%BCm-dala-Gr%C3%A0-/146203.html"
+  },
+  {
+    "id": "bruzella",
+    "chi": "pierina",
+    "valli": [
+      "muggio"
+    ],
+    "testo": "Al mulino di Bruzella macinano anche un mais antico ticinese. Di che colore è?",
+    "giusta": "Rosso",
+    "sbagliate": [
+      "Blu",
+      "Nero"
+    ],
+    "spiegazione": "Si chiama Rosso del Ticino, ed è vivo grazie a pochi contadini testardi. La Pierina non vede altri modi di essere contadini.",
+    "fonte": "https://www.ticino.ch/it/blog/mulino-di-bruzella"
+  },
+  {
+    "id": "madonnasasso",
+    "chi": "pierina",
+    "testo": "Quale santuario sta sulla rupe sopra Locarno?",
+    "giusta": "La Madonna del Sasso",
+    "sbagliate": [
+      "La Madonna d’Ongero",
+      "La Madonna di Re"
+    ],
+    "spiegazione": "Nel 1480 un frate di Ivrea, Bartolomeo, lì vide la Madonna. La Pierina ci sale a piedi: la funicolare, dice, non conta.",
+    "fonte": "https://it.wikipedia.org/wiki/Orselina"
+  },
+  {
+    "id": "ollare",
+    "chi": "pierina",
+    "valli": [
+      "chiavenna"
+    ],
+    "testo": "Che cosa si faceva a Chiavenna con la pietra ollare?",
+    "giusta": "Pentole",
+    "sbagliate": [
+      "Campane",
+      "Tegole"
+    ],
+    "spiegazione": "Si lavora al tornio, e sul fuoco non teme niente. La Pierina ne ha una sul camino, e lì resta: nessuno riesce a spostarla.",
+    "fonte": "https://it.wikipedia.org/wiki/Pietra_ollare"
+  },
+  {
+    "id": "gazosa",
+    "chi": "pierina",
+    "testo": "Come chiamavano una volta la gazosa?",
+    "giusta": "Champagne dei poveri",
+    "sbagliate": [
+      "Latte dei frati",
+      "Acqua santa"
+    ],
+    "spiegazione": "Nella bottiglia c’era una biglia a fare da tappo. La Pierina la mette nel vino rosso, e guai a chi alza un sopracciglio.",
+    "fonte": "https://www.rsi.ch/food/extra/Storia-della-gazzosa-bevanda-iconica-della-Svizzera-italiana-16305733.html"
+  },
+  {
+    "id": "suvorov",
+    "chi": "pierina",
+    "valli": [
+      "leventina"
+    ],
+    "testo": "Quale generale russo passò il San Gottardo con il suo esercito, nel 1799?",
+    "giusta": "Suvorov",
+    "sbagliate": [
+      "Kutuzov",
+      "Potëmkin"
+    ],
+    "spiegazione": "Aveva quasi settant’anni e andava a combattere i francesi. La Pierina dice che a quell’età si comincia appena a camminare bene.",
+    "fonte": "https://it.wikipedia.org/wiki/Campagna_svizzera_di_Suvorov"
+  },
+  {
+    "id": "re",
+    "chi": "pierina",
+    "valli": [
+      "vigezzo"
+    ],
+    "testo": "Secondo la tradizione, che cosa successe a Re, in Val Vigezzo, nel 1494?",
+    "giusta": "Un affresco sanguinò",
+    "sbagliate": [
+      "Apparve un drago",
+      "Suonò una campana sommersa"
+    ],
+    "spiegazione": "Uno di Villette perse al gioco e, dalla rabbia, tirò un sasso alla Madonna. Da allora la Pierina a scopa perde con calma.",
+    "fonte": "https://it.wikipedia.org/wiki/Santuario_della_Madonna_del_Sangue"
+  },
+  {
+    "id": "brentan",
+    "chi": "pierina",
+    "valli": [
+      "bregaglia"
+    ],
+    "testo": "Di quali alberi è fatto il Brentan, a Castasegna?",
+    "giusta": "Castagni",
+    "sbagliate": [
+      "Larici",
+      "Noci"
+    ],
+    "spiegazione": "Una volta era il castagneto più grande d’Europa. Sullo stemma del paese c’è un castagno con sei frutti, e la Pierina li ha contati.",
+    "fonte": "https://it.wikipedia.org/wiki/Castasegna"
+  },
+  {
+    "id": "lagoposchiavo",
+    "chi": "pierina",
+    "valli": [
+      "poschiavo"
+    ],
+    "testo": "Come si è formato il lago di Poschiavo?",
+    "giusta": "Con una frana",
+    "sbagliate": [
+      "Con una diga",
+      "Con un meteorite"
+    ],
+    "spiegazione": "Via il ghiacciaio, venne giù un pezzo di montagna e chiuse la valle. La Pierina lo cita ogni volta che qualcuno si lamenta del trasloco.",
+    "fonte": "https://it.wikipedia.org/wiki/Lago_di_Poschiavo"
+  },
+  {
+    "id": "biologico",
+    "chi": "pierina",
+    "valli": [
+      "poschiavo"
+    ],
+    "testo": "Che cos’ha di particolare l’agricoltura della Valposchiavo?",
+    "giusta": "È quasi tutta biologica",
+    "sbagliate": [
+      "È quasi tutta in serra",
+      "È quasi tutta riso"
+    ],
+    "spiegazione": "Più del 90% dei terreni. La Pierina dice che una volta si chiamava «come si è sempre fatto».",
+    "fonte": "https://de.wikipedia.org/wiki/Puschlav"
+  },
+  {
+    "id": "arbedo",
+    "chi": "pierina",
+    "difficile": true,
+    "testo": "Chi vinse la battaglia di Arbedo, nel 1422?",
+    "giusta": "Il Ducato di Milano",
+    "sbagliate": [
+      "I Confederati",
+      "I Francesi"
+    ],
+    "spiegazione": "Comandava il Carmagnola. I Confederati persero tutto quello che avevano a sud delle Alpi. Poi, con pazienza, sono tornati.",
+    "fonte": "https://it.wikipedia.org/wiki/Battaglia_di_Arbedo"
+  },
+  {
+    "id": "ossola",
+    "chi": "pierina",
+    "valli": [
+      "vigezzo"
+    ],
+    "difficile": true,
+    "testo": "Quanto durò la repubblica partigiana dell’Ossola, nell’autunno del 1944?",
+    "giusta": "Circa quaranta giorni",
+    "sbagliate": [
+      "Quattro giorni",
+      "Un anno"
+    ],
+    "spiegazione": "Con un governo e le riforme già scritte. Poi gran parte della gente dovette rifugiarsi in Svizzera. La Pierina qui non scherza.",
+    "fonte": "https://it.wikipedia.org/wiki/Repubblica_partigiana_dell'Ossola"
+  },
+  {
+    "id": "barbarossa",
+    "chi": "pierina",
+    "valli": [
+      "chiavenna"
+    ],
+    "difficile": true,
+    "testo": "A chi chiese soldati il Barbarossa, a Chiavenna, nel 1176?",
+    "giusta": "A Enrico il Leone",
+    "sbagliate": [
+      "A Riccardo Cuor di Leone",
+      "A Guglielmo Tell"
+    ],
+    "spiegazione": "Si racconta che si mise in ginocchio, e il cugino disse di no. La Pierina: mai chiedere favori ai parenti, nemmeno da imperatore.",
+    "fonte": "https://en.wikipedia.org/wiki/Chiavenna"
+  },
+  {
+    "id": "acquafraggia",
+    "chi": "pierina",
+    "valli": [
+      "chiavenna"
+    ],
+    "difficile": true,
+    "testo": "Chi descrisse le cascate dell’Acquafraggia nel Codice Atlantico?",
+    "giusta": "Leonardo da Vinci",
+    "sbagliate": [
+      "Galileo Galilei",
+      "Alessandro Volta"
+    ],
+    "spiegazione": "Scrisse che «fanno belvedere». Dopo cinquecento anni la Pierina non ha niente da aggiungere.",
+    "fonte": "https://it.wikipedia.org/wiki/Cascate_dell'Acquafraggia"
+  },
+  {
+    "id": "miniere",
+    "chi": "pierina",
+    "valli": [
+      "cavargna"
+    ],
+    "difficile": true,
+    "testo": "Che cosa si estraeva in Val Cavargna, già nel 1430?",
+    "giusta": "Ferro",
+    "sbagliate": [
+      "Oro",
+      "Sale"
+    ],
+    "spiegazione": "Le miniere andarono avanti fino all’Ottocento. In valle il metallo piace ancora, ma ormai lo si trova soprattutto sotto forma di pentola.",
+    "fonte": "https://it.wikipedia.org/wiki/Val_Cavargna"
+  },
+  {
+    "id": "pece",
+    "chi": "pierina",
+    "valli": [
+      "calanca"
+    ],
+    "difficile": true,
+    "testo": "Che cosa vendevano in giro molti emigranti della Val Calanca?",
+    "giusta": "Pece e resina",
+    "sbagliate": [
+      "Orologi",
+      "Gelati"
+    ],
+    "spiegazione": "Altri facevano i cestai o i vetrai. La Pierina dice che chi vendeva resina lo riconoscevi dalla stretta di mano: non finiva più.",
+    "fonte": "https://de.wikipedia.org/wiki/Calancatal"
+  },
+  {
+    "id": "rasa",
+    "chi": "pierina",
+    "difficile": true,
+    "testo": "Che mestiere facevano quelli di Rasa, nelle Centovalli, al porto di Livorno?",
+    "giusta": "I facchini",
+    "sbagliate": [
+      "I cuochi",
+      "I guardiani del faro"
+    ],
+    "spiegazione": "Avevano il monopolio, fino al 1847. Allenati lo erano: a Rasa la strada non arriva neanche oggi, e la spesa sale in funivia.",
+    "fonte": "https://de.wikipedia.org/wiki/Rasa_TI"
+  },
+  {
+    "id": "sannicolao",
+    "chi": "pierina",
+    "valli": [
+      "leventina"
+    ],
+    "difficile": true,
+    "testo": "In quale stile è costruita la chiesa di San Nicolao, a Giornico?",
+    "giusta": "Romanico",
+    "sbagliate": [
+      "Gotico",
+      "Barocco"
+    ],
+    "spiegazione": "È del Millecento, tutta pietra. La Pierina ci va in agosto e si porta il golf.",
+    "fonte": "https://it.wikipedia.org/wiki/Chiesa_di_San_Nicolao_(Giornico)"
+  },
+  {
+    "id": "luera",
+    "chi": "pierina",
+    "valli": [
+      "vallemaggia"
+    ],
+    "difficile": true,
+    "testo": "A Sott Piodau, vicino a Cevio, c’è una «lüèra». Che cos’è?",
+    "giusta": "Una trappola per lupi",
+    "sbagliate": [
+      "Un forno per il pane",
+      "Una fontana"
+    ],
+    "spiegazione": "È rarissima in Ticino. Del lupo si discuteva già allora, ma le riunioni erano più corte.",
+    "fonte": "https://cevio.ch/sport-e-tempo-libero/tempo-libero/la-trappola-del-lupo/"
+  },
+  {
     "id": "sessa",
     "chi": "fausto",
     "valli": [
@@ -5370,6 +6408,416 @@ export const DOMANDE = [
     ],
     "spiegazione": "È l’associazione svizzera degli organi ufficiali di controllo dei funghi. In cent’anni nessuno li ha mai visti di fretta.",
     "fonte": "https://www.rsi.ch/info/ambiente/Raccolta-funghi-un%E2%80%99annata-particolare--3228978.html"
+  },
+  {
+    "id": "ovolo",
+    "chi": "fausto",
+    "testo": "Di che colore sono le lamelle dell’ovolo buono?",
+    "giusta": "Gialle",
+    "sbagliate": [
+      "Bianche",
+      "Nere"
+    ],
+    "spiegazione": "È giallo anche il gambo. Nell’amanita falloide sono bianche. E finché è chiuso nell’uovo, il Fausto non accetta scommesse.",
+    "fonte": "https://it.wikipedia.org/wiki/Amanita_caesarea"
+  },
+  {
+    "id": "satana",
+    "chi": "fausto",
+    "testo": "Che cosa fanno i tubuli del porcino malefico, se li tocchi?",
+    "giusta": "Diventano blu",
+    "sbagliate": [
+      "Diventano viola",
+      "Si staccano"
+    ],
+    "spiegazione": "E i pori sono rosso sangue. Però diventano blu anche dei boleti buoni: il colore da solo non basta, e il Fausto lo ripete volentieri.",
+    "fonte": "https://it.wikipedia.org/wiki/Boletus_satanas"
+  },
+  {
+    "id": "fiele",
+    "chi": "fausto",
+    "testo": "Che difetto ha il porcino di fiele?",
+    "giusta": "È amarissimo",
+    "sbagliate": [
+      "È velenosissimo",
+      "È durissimo"
+    ],
+    "spiegazione": "Sembra un porcino, ma ne basta uno in padella per rovinare il risotto a tutti. Al Fausto non lo dicono mai: lo capisce dalle facce.",
+    "fonte": "https://it.wikipedia.org/wiki/Tylopilus_felleus"
+  },
+  {
+    "id": "chiodini",
+    "chi": "fausto",
+    "testo": "Che cosa si fa ai chiodini prima di cucinarli?",
+    "giusta": "Si sbollentano",
+    "sbagliate": [
+      "Si marinano nel vino",
+      "Niente, vanno bene crudi"
+    ],
+    "spiegazione": "L’acqua si butta, poi si cuociono a lungo. Poco cotti fanno stare male, e il Fausto questa la dice senza sorridere.",
+    "fonte": "https://it.wikipedia.org/wiki/Armillaria_mellea"
+  },
+  {
+    "id": "parenti",
+    "chi": "fausto",
+    "testo": "Con chi sono imparentati più da vicino i funghi?",
+    "giusta": "Con gli animali",
+    "sbagliate": [
+      "Con le piante",
+      "Con i muschi"
+    ],
+    "spiegazione": "Lo dice la genetica: più con noi che con gli abeti. Il Fausto dice che con certi cercatori si vede.",
+    "fonte": "https://it.wikipedia.org/wiki/Fungi"
+  },
+  {
+    "id": "gigante",
+    "chi": "fausto",
+    "testo": "Qual è l’essere vivente più esteso del mondo?",
+    "giusta": "Un fungo dell’Oregon",
+    "sbagliate": [
+      "La balenottera azzurra",
+      "Una sequoia"
+    ],
+    "spiegazione": "Una Armillaria: 890 ettari sotto terra, un individuo solo. Il Fausto ha provato a calcolare la multa oltre i tre chili.",
+    "fonte": "https://it.wikipedia.org/wiki/Armillaria_ostoyae"
+  },
+  {
+    "id": "muscaria",
+    "chi": "fausto",
+    "testo": "Da quale animale prende il nome l’amanita muscaria?",
+    "giusta": "Dalla mosca",
+    "sbagliate": [
+      "Dal moscardino",
+      "Dal topo muschiato"
+    ],
+    "spiegazione": "Una volta ci si preparava un moschicida. È rossa, a puntini, bellissima: si fotografa e si va avanti.",
+    "fonte": "https://it.wikipedia.org/wiki/Amanita_muscaria"
+  },
+  {
+    "id": "steccherino",
+    "chi": "fausto",
+    "testo": "Che cos’ha lo steccherino sotto il cappello, al posto delle lamelle?",
+    "giusta": "Aculei",
+    "sbagliate": [
+      "Pori",
+      "Niente"
+    ],
+    "spiegazione": "Basta passarci un dito. Il Fausto apprezza chi si presenta con chiarezza.",
+    "fonte": "https://it.wikipedia.org/wiki/Hydnum_repandum"
+  },
+  {
+    "id": "coprino",
+    "chi": "fausto",
+    "testo": "Con che cosa diventa velenoso il coprino (Coprinopsis atramentaria)?",
+    "giusta": "Con l’alcol",
+    "sbagliate": [
+      "Con l’aglio",
+      "Con il formaggio"
+    ],
+    "spiegazione": "Anche a distanza di ore, a volte di giorni. Il Fausto lo ha sconsigliato a tutto il grotto in una volta sola.",
+    "fonte": "https://it.wikipedia.org/wiki/Coprinopsis_atramentaria"
+  },
+  {
+    "id": "ceresio",
+    "chi": "fausto",
+    "testo": "Come si chiama anche il lago di Lugano?",
+    "giusta": "Ceresio",
+    "sbagliate": [
+      "Verbano",
+      "Lario"
+    ],
+    "spiegazione": "Il Verbano è il Maggiore, il Lario è quello di Como. Il Fausto lo chiede a tutti quelli che dicono «tanto è sempre lago».",
+    "fonte": "https://it.wikipedia.org/wiki/Lago_di_Lugano"
+  },
+  {
+    "id": "puntobasso",
+    "chi": "fausto",
+    "testo": "Dov’è il punto più basso della Svizzera?",
+    "giusta": "Sul Lago Maggiore",
+    "sbagliate": [
+      "A Basilea",
+      "A Chiasso"
+    ],
+    "spiegazione": "193 metri. Da lì, dice il Fausto, si può solo salire.",
+    "fonte": "https://it.wikipedia.org/wiki/Geografia_della_Svizzera"
+  },
+  {
+    "id": "rega",
+    "chi": "fausto",
+    "testo": "Che numero ha la Rega?",
+    "giusta": "1414",
+    "sbagliate": [
+      "1411",
+      "1291"
+    ],
+    "spiegazione": "Con l’app parte anche la posizione. «Sono vicino a un abete», ricorda il Fausto, non è una posizione.",
+    "fonte": "https://www.rega.ch/"
+  },
+  {
+    "id": "zecche",
+    "chi": "fausto",
+    "testo": "Quale cantone, per Berna, non è zona a rischio di encefalite da zecche?",
+    "giusta": "Il Ticino",
+    "sbagliate": [
+      "Il Vallese",
+      "Uri"
+    ],
+    "spiegazione": "La borreliosi però le zecche la portano anche qui. A fine giornata il Fausto controlla il cestino, le gambe controllale tu.",
+    "fonte": "https://www.bag.admin.ch/it/meningoencefalite-primaverile-estiva-fsme-meningoencefalite-da-zecche-tbe-2"
+  },
+  {
+    "id": "bolle",
+    "chi": "fausto",
+    "testo": "Che cosa protegge la riserva delle Bolle di Magadino?",
+    "giusta": "Una zona umida",
+    "sbagliate": [
+      "Un ghiacciaio",
+      "Un castagneto"
+    ],
+    "spiegazione": "È dove il Ticino entra nel lago. Il Fausto ci va con gli stivali e torna con le zanzare.",
+    "fonte": "https://it.wikipedia.org/wiki/Bolle_di_Magadino"
+  },
+  {
+    "id": "parcadula",
+    "chi": "fausto",
+    "valli": [
+      "blenio"
+    ],
+    "testo": "Nel 2016 molti comuni votarono no al Parc Adula. Che cosa doveva diventare?",
+    "giusta": "Un parco nazionale",
+    "sbagliate": [
+      "Un lago artificiale",
+      "Un comprensorio sciistico"
+    ],
+    "spiegazione": "Sarebbe stato il secondo della Svizzera. Il Fausto aveva già stirato la divisa.",
+    "fonte": "https://de.alparc.org/news/thumbs-down-for-the-adula-park"
+  },
+  {
+    "id": "parcocalanca",
+    "chi": "fausto",
+    "valli": [
+      "calanca"
+    ],
+    "testo": "Quale valle ha il primo parco naturale regionale della Svizzera italiana?",
+    "giusta": "La Calanca",
+    "sbagliate": [
+      "La Verzasca",
+      "La Val Colla"
+    ],
+    "spiegazione": "Ha il marchio della Confederazione dal 2024. Un bosco con il marchio: il Fausto si è commosso.",
+    "fonte": "https://www.laregione.ch/cantone/grigioni/1682407/servizi"
+  },
+  {
+    "id": "breggia",
+    "chi": "fausto",
+    "valli": [
+      "muggio"
+    ],
+    "testo": "Che cos’è, dal 2001, il parco delle Gole della Breggia?",
+    "giusta": "Il primo geoparco svizzero",
+    "sbagliate": [
+      "Il primo zoo ticinese",
+      "Il primo parco acquatico"
+    ],
+    "spiegazione": "Milioni di anni di roccia, uno strato sopra l’altro, tutto in ordine. Il Fausto un archivio così non l’ha mai visto.",
+    "fonte": "https://www.tio.ch/newsblog/viaggi-turismo/1506723/parco-breggia-gole-tempo-viaggio"
+  },
+  {
+    "id": "tresa",
+    "chi": "fausto",
+    "valli": [
+      "malcantone"
+    ],
+    "testo": "Quale fiume porta l’acqua del lago di Lugano nel Lago Maggiore?",
+    "giusta": "La Tresa",
+    "sbagliate": [
+      "Il Vedeggio",
+      "La Magliasina"
+    ],
+    "spiegazione": "Per metà del percorso fa da confine. L’acqua entra ed esce senza dichiarare niente, e il Fausto lascia correre.",
+    "fonte": "https://it.wikipedia.org/wiki/Tresa"
+  },
+  {
+    "id": "foroglio",
+    "chi": "fausto",
+    "valli": [
+      "vallemaggia"
+    ],
+    "testo": "Quanto è alta la cascata di Foroglio, in Val Bavona?",
+    "giusta": "110 metri",
+    "sbagliate": [
+      "30 metri",
+      "400 metri"
+    ],
+    "spiegazione": "Tutti in un salto solo. Il Fausto consiglia la mantellina anche con il sole.",
+    "fonte": "https://it.wikipedia.org/wiki/Cascata_di_Foroglio"
+  },
+  {
+    "id": "gipeto",
+    "chi": "fausto",
+    "testo": "Che cosa mangia soprattutto il gipeto, l’avvoltoio delle Alpi?",
+    "giusta": "Ossa",
+    "sbagliate": [
+      "Marmotte vive",
+      "Mirtilli"
+    ],
+    "spiegazione": "Le lascia cadere sui sassi da molto in alto, finché si rompono. Il Fausto guarda su prima di sedersi.",
+    "fonte": "https://it.wikipedia.org/wiki/Gypaetus_barbatus"
+  },
+  {
+    "id": "marmotta",
+    "chi": "fausto",
+    "testo": "Quanto dura di solito il letargo della marmotta?",
+    "giusta": "Da ottobre ad aprile",
+    "sbagliate": [
+      "Solo gennaio",
+      "Due settimane"
+    ],
+    "spiegazione": "Il cuore rallenta e la temperatura scende sotto i dieci gradi. Il Fausto, a stagione chiusa, fa qualcosa di simile.",
+    "fonte": "https://it.wikipedia.org/wiki/Marmota_marmota"
+  },
+  {
+    "id": "satirione",
+    "chi": "fausto",
+    "testo": "Perché il satirione puzza di carogna?",
+    "giusta": "Per attirare le mosche",
+    "sbagliate": [
+      "Per scacciare i cervi",
+      "Perché è marcio"
+    ],
+    "spiegazione": "Si posano, si sporcano di spore e le portano in giro. Il Fausto lo trova a occhi chiusi, e avrebbe preferito di no.",
+    "fonte": "https://it.wikipedia.org/wiki/Phallus_impudicus"
+  },
+  {
+    "id": "linguabue",
+    "chi": "fausto",
+    "testo": "Come chiamano la Fistulina hepatica, che cresce sui castagni?",
+    "giusta": "Lingua di bue",
+    "sbagliate": [
+      "Naso di gatto",
+      "Dente di lupo"
+    ],
+    "spiegazione": "Rossa, molle e umida. Il Fausto la prima volta ha chiesto scusa e ha richiuso il cestino.",
+    "fonte": "https://it.wikipedia.org/wiki/Fistulina_hepatica"
+  },
+  {
+    "id": "dogane",
+    "chi": "fausto",
+    "testo": "Che cosa racconta il museo di Cantine di Gandria, sul lago di Lugano?",
+    "giusta": "Le dogane",
+    "sbagliate": [
+      "La pesca",
+      "I battelli"
+    ],
+    "spiegazione": "È in un vecchio posto di guardia, proprio sulla riva. Il Fausto ci porta i nipoti e finisce sempre per spiegare lui.",
+    "fonte": "https://it.wikipedia.org/wiki/Gandria"
+  },
+  {
+    "id": "camedo",
+    "chi": "fausto",
+    "difficile": true,
+    "testo": "Quale paese ticinese ha il record svizzero di pioggia in un giorno?",
+    "giusta": "Camedo",
+    "sbagliate": [
+      "Airolo",
+      "Chiasso"
+    ],
+    "spiegazione": "455 millimetri, il 26 agosto 1935. Dieci giorni dopo, secondo il Fausto, i funghi crescevano anche in sacrestia.",
+    "fonte": "https://www.meteoswiss.admin.ch/climate/the-climate-of-switzerland/records-and-extremes.html"
+  },
+  {
+    "id": "soccorso",
+    "chi": "fausto",
+    "difficile": true,
+    "testo": "Com’è il segnale di soccorso alpino?",
+    "giusta": "Sei segnali al minuto",
+    "sbagliate": [
+      "Tre segnali al minuto",
+      "Un segnale lunghissimo"
+    ],
+    "spiegazione": "Con la voce, il fischietto o la pila. Poi un minuto di pausa e si ricomincia. Chi ti ha sentito risponde con tre.",
+    "fonte": "https://de.wikipedia.org/wiki/Alpines_Notsignal"
+  },
+  {
+    "id": "stambecco",
+    "chi": "fausto",
+    "difficile": true,
+    "testo": "Da quale posto discendono tutti gli stambecchi delle Alpi?",
+    "giusta": "Dal Gran Paradiso",
+    "sbagliate": [
+      "Dal Monte Generoso",
+      "Dal Parco nazionale svizzero"
+    ],
+    "spiegazione": "Altrove li avevano fatti sparire. Sono tornati ovunque da lì, e senza patentino.",
+    "fonte": "https://it.wikipedia.org/wiki/Capra_ibex"
+  },
+  {
+    "id": "lodano",
+    "chi": "fausto",
+    "valli": [
+      "vallemaggia"
+    ],
+    "difficile": true,
+    "testo": "Dal 2021 un bosco della Vallemaggia è patrimonio dell’UNESCO. Di che alberi è?",
+    "giusta": "Faggi",
+    "sbagliate": [
+      "Larici",
+      "Castagni"
+    ],
+    "spiegazione": "Sono le valli di Lodano, Busai e Soladino. Il Fausto ci entra togliendosi il cappello.",
+    "fonte": "https://it.wikipedia.org/wiki/Lodano"
+  },
+  {
+    "id": "cadagno",
+    "chi": "fausto",
+    "difficile": true,
+    "testo": "Perché gli scienziati studiano il lago di Cadagno, in Val Piora?",
+    "giusta": "Le acque non si mescolano",
+    "sbagliate": [
+      "Non gela mai",
+      "È salato"
+    ],
+    "spiegazione": "Sotto è pieno di zolfo, in mezzo è rosso di batteri, sopra è acqua buona. Tre piani, e nessuna licenza edilizia.",
+    "fonte": "https://it.wikipedia.org/wiki/Lago_di_Cadagno"
+  },
+  {
+    "id": "ticinosuchus",
+    "chi": "fausto",
+    "difficile": true,
+    "testo": "Che animale era il Ticinosuchus, trovato sul Monte San Giorgio?",
+    "giusta": "Un rettile",
+    "sbagliate": [
+      "Un orso",
+      "Un pesce"
+    ],
+    "spiegazione": "Il nome vuol dire «feroce coccodrillo del Ticino». Correva forte, e al Fausto non risulta che si fermasse ai controlli.",
+    "fonte": "https://it.wikipedia.org/wiki/Ticinosuchus"
+  },
+  {
+    "id": "olivo",
+    "chi": "fausto",
+    "difficile": true,
+    "testo": "Che cosa fanno al buio le lamelle del fungo dell’olivo?",
+    "giusta": "Fanno luce",
+    "sbagliate": [
+      "Fanno rumore",
+      "Si chiudono"
+    ],
+    "spiegazione": "È velenoso, e c’è chi lo scambia per un finferlo gigante. Se il finferlo si accende, dice il Fausto, lascialo lì.",
+    "fonte": "https://it.wikipedia.org/wiki/Omphalotus_olearius"
+  },
+  {
+    "id": "equestre",
+    "chi": "fausto",
+    "difficile": true,
+    "testo": "Che cosa può danneggiare l’agarico equestre, una volta venduto al mercato?",
+    "giusta": "I muscoli",
+    "sbagliate": [
+      "I denti",
+      "L’udito"
+    ],
+    "spiegazione": "In Francia ci sono stati dei morti, e in Italia non si può più vendere. Il ricettario della nonna non lo sa, il Fausto sì.",
+    "fonte": "https://it.wikipedia.org/wiki/Tricholoma_equestre"
   }
 ];
 
