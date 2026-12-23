@@ -1037,8 +1037,8 @@ export const IMPREVISTI = [
   },
   {
     "id": "rolladen",
-    "titolo": "Il rolladen della Carmela",
-    "testo": "Attraversi il paese in punta di gomme. Al primo piano un rolladen si alza di due dita: ti ha visto, e fra poco lo saprà tutta la valle.",
+    "titolo": "I rolladen della Carmela",
+    "testo": "Attraversi il paese in punta di gomme. Al primo piano i rolladen si alzano di due dita: la Carmela ti ha visto, e fra poco lo saprà tutta la valle.",
     "scena": "rolladen",
     "momento": "strada",
     "quando": {
@@ -1052,7 +1052,7 @@ export const IMPREVISTI = [
         "testo": "Salutala con la mano",
         "esiti": [
           {
-            "testo": "Il rolladen risponde: su, giù, su. Da oggi sei un{o|a} a posto.",
+            "testo": "I rolladen rispondono: su, giù, su. Da oggi sei un{o|a} a posto.",
             "resa": 0.95,
             "rep": 3,
             "legame": 1
@@ -1087,7 +1087,7 @@ export const IMPREVISTI = [
             "legame": -1
           },
           {
-            "testo": "Il rolladen si chiude di colpo. Nel bosco trovi già sei dei suoi nipoti.",
+            "testo": "I rolladen si chiudono di colpo. Nel bosco trovi già sei dei suoi nipoti.",
             "resa": 0.65,
             "legame": -1
           }
@@ -1098,7 +1098,7 @@ export const IMPREVISTI = [
         "serve": "nocino",
         "esiti": [
           {
-            "testo": "Il rolladen sale fino in cima, per la prima volta dal 1994. Per sabato prossimo sa lei dove devi andare.",
+            "testo": "I rolladen salgono fino in cima, per la prima volta dal 1994. Per sabato prossimo sa lei dove devi andare.",
             "rep": 3,
             "dritta": true,
             "legame": 1
@@ -1766,7 +1766,7 @@ export const IMPREVISTI = [
   },
   {
     "id": "codice",
-    "titolo": "Il codice del rolladen",
+    "titolo": "Il codice dei rolladen",
     "scena": "rolladen",
     "momento": "strada",
     "quando": {
@@ -1865,7 +1865,7 @@ export const IMPREVISTI = [
   },
   {
     "id": "rolladensu",
-    "titolo": "Il rolladen è su",
+    "titolo": "I rolladen sono su",
     "scena": "rolladen",
     "momento": "strada",
     "quando": {
@@ -1877,7 +1877,7 @@ export const IMPREVISTI = [
     "storia": "carmela",
     "puntata": 3,
     "tono": "amico",
-    "testo": "Tutto su, fino in cima. Dentro c’è la luce accesa, la tovaglia buona e una tazza in più. In paese non succedeva da trent’anni.",
+    "testo": "Tutti su, fino in cima. Dentro c’è la luce accesa, la tovaglia buona e una tazza in più. In paese non succedeva da trent’anni.",
     "scelte": [
       {
         "testo": "Entra e resta a pranzo",
@@ -1906,7 +1906,7 @@ export const IMPREVISTI = [
         "testo": "«Un’altra volta»",
         "esiti": [
           {
-            "testo": "Il rolladen scende di colpo. Lo sentono fino ad Airolo.",
+            "testo": "I rolladen scendono di colpo. Li sentono fino ad Airolo.",
             "legame": -4,
             "rep": -5,
             "resa": 1.1
@@ -2465,7 +2465,7 @@ export const PERSONAGGI = {
       "finale": "Il Renzo ha messo in vendita la tua cartina dei posti. Su due portali."
     },
     "visita": {
-      "testo": "Ti apre in training. Tre caffè dopo ti indica una valle, abbassando la voce e il rolladen.",
+      "testo": "Ti apre in training. Tre caffè dopo ti indica una valle, abbassando la voce e i rolladen.",
       "dritta": true,
       "rep": 1
     }
@@ -2476,8 +2476,8 @@ export const PERSONAGGI = {
       "effetti": {
         "controllo": 0.7
       },
-      "nota": "Se in giro c’è la guardia, il rolladen lampeggia.",
-      "finale": "La Carmela tiene il rolladen su tutto l’anno. L’ha scritto anche il giornale."
+      "nota": "Se in giro c’è la guardia, i rolladen lampeggiano.",
+      "finale": "La Carmela tiene i rolladen su tutto l’anno. L’ha scritto anche il giornale."
     },
     "nemico": {
       "effetti": {
@@ -2916,7 +2916,7 @@ export const GUAI = [
     "titolo": "La gerla è più leggera",
     "scena": "niente",
     "perdi": 0.6,
-    "testo": "Due minuti dietro a un larice, e più di metà dei porcini non c’è più. In paese si abbassa un rolladen.",
+    "testo": "Due minuti dietro a un larice, e più di metà dei porcini non c’è più. In paese si abbassano i rolladen.",
     "salva": "gilet",
     "salvo": "Due minuti dietro a un larice. Qualcuno ha guardato la gerla, ha visto il gilet e ha pensato: roba del Cantone."
   }
