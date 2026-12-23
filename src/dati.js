@@ -5408,7 +5408,7 @@ export const AIUTI = {
   },
   "taccuino": {
     "titolo": "Segni buoni e cattivi",
-    "testo": "Basta un segno cattivo per rovinare un fungo. Quest’anno i segni cattivi sono {segniCattivi}, e cambiano a ogni stagione. Dal sabato numero {cambioSegni}, col primo freddo, se ne aggiunge uno: i sospetti sono due, e scoperto uno sai anche l’altro. Senza taccuino nello zaino li ripassi solo la domenica sera."
+    "testo": "Molti funghi hanno due segni: guardali tutti e due, perché ne basta uno cattivo per rovinare il fungo. Quest’anno i segni cattivi sono {segniCattivi}, e cambiano a ogni stagione. Dal sabato numero {cambioSegni}, col primo freddo, se ne aggiunge uno: i sospetti sono due, e scoperto uno sai anche l’altro. Senza taccuino nello zaino li ripassi solo la domenica sera."
   },
   "commissione": {
     "titolo": "Come funziona la commissione",
