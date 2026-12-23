@@ -10,10 +10,24 @@ const RADICE = fileURLToPath(new URL('..', import.meta.url)), PORTA = Number(pro
 const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.txt': 'text/plain; charset=utf-8' };
 const MASSIMO = 2_000_000;
 
+// La classifica sul proprio computer, per provarla: stesso codice del server vero, database in un file nascosto.
+let dbClassifica;
+async function classifica(req, corpo, origini) {
+  dbClassifica ??= (await import('./d1-locale.mjs')).d1Locale(resolve(RADICE, '.classifica.sqlite'));
+  const { gestisci } = await import('../server/classifica.js');
+  return gestisci(new Request('http://locale' + req.url, { method: req.method, headers: { origin: req.headers.origin ?? '', 'content-type': req.headers['content-type'] ?? '' }, body: req.method === 'POST' ? corpo : undefined }), { DB: dbClassifica, ORIGINI: origini.map(o => 'http://' + o).join() });
+}
+
 export function creaServer({ salva = scriviDati, porta = PORTA } = {}) {
   const ospiti = () => { const n = server.address()?.port ?? porta; return [`localhost:${n}`, `127.0.0.1:${n}`]; };
   const server = createServer(async (req, res) => {
     const rispondi = (stato, corpo) => res.writeHead(stato, { 'Content-Type': TIPI['.js'].replace('text/javascript', 'application/json'), 'Cache-Control': 'no-store' }).end(JSON.stringify(corpo));
+    const leggi = async () => {
+      const pezzi = [];
+      let peso = 0;
+      for await (const pezzo of req) { if ((peso += pezzo.length) > MASSIMO) return null; pezzi.push(pezzo); }
+      return Buffer.concat(pezzi);
+    };
     try {
       // Un altro sito aperto nel browser non deve poter leggere o scrivere qui
       if (!ospiti().includes(req.headers.host)) return rispondi(403, { errori: ['Indirizzo non ammesso.'] });
@@ -22,15 +36,20 @@ export function creaServer({ salva = scriviDati, porta = PORTA } = {}) {
         if (req.method === 'GET') return rispondi(200, { salva: true });
         if (req.method !== 'POST') return rispondi(405, { errori: ['Metodo non ammesso.'] });
         if (!ospiti().some(o => req.headers.origin === `http://${o}`) || req.headers['content-type'] !== 'application/json') return rispondi(403, { errori: ['Richiesta non ammessa.'] });
-        const pezzi = [];
-        let peso = 0;
-        for await (const pezzo of req) { if ((peso += pezzo.length) > MASSIMO) return rispondi(413, { errori: ['Dati troppo grandi.'] }); pezzi.push(pezzo); }
+        const corpo = await leggi();
+        if (!corpo) return rispondi(413, { errori: ['Dati troppo grandi.'] });
         let dati;
-        try { dati = JSON.parse(Buffer.concat(pezzi)); } catch { return rispondi(400, { errori: ['Dati non leggibili.'] }); }
+        try { dati = JSON.parse(corpo); } catch { return rispondi(400, { errori: ['Dati non leggibili.'] }); }
         const errori = controlla(dati);
         if (errori.length) return rispondi(422, { errori });
         salva(dati);
         return rispondi(200, { salvato: true });
+      }
+      if (pathname.startsWith('/classifica/')) {
+        const corpo = await leggi();
+        if (!corpo) return rispondi(413, { errore: 'Troppa roba.' });
+        const r = await classifica(req, corpo, ospiti());
+        return res.writeHead(r.status, Object.fromEntries(r.headers)).end(await r.text());
       }
       const file = resolve(RADICE, '.' + decodeURIComponent(pathname === '/' ? '/index.html' : pathname));
       // Solo tipi noti, dentro la cartella e fuori dalle cartelle nascoste

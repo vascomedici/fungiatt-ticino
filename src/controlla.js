@@ -1,15 +1,16 @@
 // Controlla che i dati del gioco stiano in piedi. Lo usano l'admin, il server locale e i test.
 import { QUOTE, EFFETTI, EFFETTI_EVENTO, CONDIZIONI, MOMENTI, PARTENZE, SABATI, MESI, TRAGUARDI, adatto, oltreConfine } from './gioco.js';
 import { STRATEGIE } from './simula.js';
+import { pulito } from './parolacce.js';
 import { NOMI_SCENE, NOMI_FORME, SEGNI_DISEGNATI, NOMI_GIOCATORI } from './disegni.js';
 
-export const SEZIONI = ['PARAMETRI', 'GIOCATORI', 'GADGET', 'SPECIE', 'SEGNI', 'IMPREVISTI', 'PERSONAGGI', 'EVENTI', 'FONTI', 'LUOGHI', 'GUAI', 'SORPRESE', 'RITROVI', 'CONTROLLO', 'MOSSE', 'INFRAZIONI', 'COMMISSIONI', 'DOMENICA', 'OCCASIONI', 'INTOSSICAZIONI', 'CAMBIO', 'MEMORIA', 'RADURA', 'QUIZ', 'DOMANDE', 'AIUTI', 'RIVALI', 'VALLI', 'PAESI', 'LUNE', 'TITOLI'];
+export const SEZIONI = ['PARAMETRI', 'GIOCATORI', 'GADGET', 'SPECIE', 'SEGNI', 'IMPREVISTI', 'PERSONAGGI', 'EVENTI', 'FONTI', 'LUOGHI', 'GUAI', 'SORPRESE', 'RITROVI', 'CONTROLLO', 'MOSSE', 'INFRAZIONI', 'COMMISSIONI', 'DOMENICA', 'OCCASIONI', 'INTOSSICAZIONI', 'CAMBIO', 'MEMORIA', 'RADURA', 'QUIZ', 'DOMANDE', 'AIUTI', 'CLASSIFICA', 'RIVALI', 'VALLI', 'PAESI', 'LUNE', 'TITOLI'];
 export { QUOTE };
 
 // Segnaposto ammessi solo in una sezione, oltre ai nomi dei parametri
 const SEGNAPOSTO = { valle: 'FONTI', quanto: 'COMMISSIONI', segno: 'INTOSSICAZIONI' };
 // I «?» che il gioco mostra
-export const SPIEGATI = ['punti', 'ora', 'pioggia', 'gradi', 'posteggio', 'controlli', 'voci', 'zaino', 'taccuino', 'commissione', 'grotto', 'tappa', 'peso', 'domenica', 'radura'];
+export const SPIEGATI = ['punti', 'ora', 'pioggia', 'gradi', 'posteggio', 'controlli', 'voci', 'zaino', 'taccuino', 'commissione', 'grotto', 'tappa', 'peso', 'domenica', 'radura', 'classifica'];
 // Il quiz può capitare andando in valle o tornando a casa
 export const MOMENTI_QUIZ = ['strada', 'ritorno'];
 const ATTIVITA = ['controllo', 'risotto', 'grotto', 'vendi', 'sopralluogo', 'riposo', 'visita'];
@@ -145,6 +146,12 @@ export function controlla(d) {
   if (serve(Array.isArray(d.GUAI) && d.GUAI.length > 0, 'Serve almeno un guaio.')) for (const x of d.GUAI) serve(x.perdi >= 0 && x.perdi <= 1 && NOMI_SCENE.includes(x.scena) && (!x.salva || (x.salva in d.GADGET && pieno(x.salvo))), `${x.titolo}: controlla la perdita, il gadget che salva e il suo testo.`);
   serve(Array.isArray(d.SORPRESE) && d.SORPRESE.length > 0, 'Serve almeno una sorpresa.');
   serve(['niente', 'pochi', 'bene', 'tanti'].every(k => Array.isArray(d.RITROVI[k]) && d.RITROVI[k].length > 0), 'Ogni tipo di ritrovamento deve avere almeno una frase.');
+  // i nomi della classifica pubblica escono da questi elenchi: qualunque combinazione deve potersi leggere ad alta voce
+  for (const k of ['funghi', 'caratteri', 'paesi']) {
+    const l = d.CLASSIFICA[k];
+    if (serve(Array.isArray(l) && l.length >= 2 && l.every(pieno) && new Set(l).size === l.length, `Classifica, ${k}: servono almeno due voci, tutte diverse.`)) for (const x of l) serve(x.length <= 24 && pulito(x), `Classifica: «${x}» non va bene in un nome.`);
+  }
+  serve(['titolo', 'invito', 'privacy'].every(k => pieno(d.CLASSIFICA[k])), 'Classifica: servono titolo, invito e testo sui dati.');
   if (unici(d.RIVALI, 'Rivali')) serve(d.RIVALI.filter(r => r.primo).length <= 1, 'Rivali: solo uno può essere sempre primo.');
   if (Array.isArray(d.RIVALI)) for (const r of d.RIVALI) serve(r.strategia in STRATEGIE, `${r.nome}: modo di giocare sconosciuto.`);
   for (const [id, v] of Object.entries(d.VALLI)) {

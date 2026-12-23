@@ -7409,7 +7409,89 @@ export const AIUTI = {
   "radura": {
     "titolo": "Che cosa si fa qui",
     "testo": "È un rompicapo su una griglia di quattro caselle per quattro. Il Renzo, la Carmela e la Pierina arrivano ognuno a un porcino con un numero preciso di passi. Devi scoprire da dove partono, dove arrivano e dov’è il quarto porcino: quello è tuo. Le istruzioni, con i disegni, arrivano la prima volta. Poi le ritrovi toccando «Regole», in alto."
+  },
+  "classifica": {
+    "titolo": "Come funziona questa classifica",
+    "testo": "Vale solo la sfida del giorno, che è uguale per tutti, e conta la prima partita finita. Il gioco manda le tue scelte e i punti li conta il server, rigiocando la stagione. Il Rezz, naturalmente, resta primo."
   }
+};
+
+export const CLASSIFICA = {
+  "titolo": "E contro gente vera?",
+  "invito": "Oggi tutti giocano la tua stessa stagione. Confrontati con tutti i fungiatt, o apri una tavolata e sfida gli amici.",
+  "privacy": "Se partecipi, al server della classifica arrivano il nome, le tavolate, il personaggio e le scelte della sfida del giorno. Restano il nome, i punti e la data: le scelte servono solo a contare i punti e non si salvano. Niente email, niente password. Il server sta su Cloudflare e i dati sono conservati nell’Unione europea. L’indirizzo di rete serve solo a frenare chi esagera con le richieste: il gioco non lo salva. I punteggi si cancellano dopo 60 giorni, il resto dopo un anno che non giochi, oppure subito se ti cancelli tu.",
+  "funghi": [
+    "Il Porcino",
+    "Il Chiodino",
+    "Il Finferlo",
+    "Il Gallinaccio",
+    "Il Prataiolo",
+    "L’Ovolo",
+    "Il Pinarolo",
+    "Il Sanguinello",
+    "Il Cardoncello",
+    "Il Pioppino",
+    "Lo Steccherino",
+    "Il Boleto",
+    "Il Tartufo",
+    "La Russola",
+    "La Spugnola",
+    "La Morchella",
+    "La Colombina",
+    "La Trombetta",
+    "La Vescia",
+    "La Famigliola"
+  ],
+  "caratteri": [
+    "ribelle",
+    "felice",
+    "instancabile",
+    "gentile",
+    "irascibile",
+    "elegante",
+    "prudente",
+    "inafferrabile",
+    "cordiale",
+    "impaziente",
+    "veloce",
+    "tenace",
+    "sognante",
+    "celebre",
+    "infallibile",
+    "brillante",
+    "silente",
+    "insolente"
+  ],
+  "paesi": [
+    "di Airolo",
+    "di Faido",
+    "di Biasca",
+    "di Olivone",
+    "di Bellinzona",
+    "di Giubiasco",
+    "di Locarno",
+    "di Ascona",
+    "di Cevio",
+    "di Bosco Gurin",
+    "di Sonogno",
+    "di Intragna",
+    "di Lugano",
+    "di Tesserete",
+    "di Sonvico",
+    "di Agno",
+    "di Mendrisio",
+    "di Chiasso",
+    "di Cabbio",
+    "di Meride",
+    "di Mesocco",
+    "di Poschiavo",
+    "di Soglio",
+    "di Domodossola",
+    "di Cannobio",
+    "di Luino",
+    "di Como",
+    "di Varese"
+  ]
 };
 
 export const RIVALI = [

@@ -1,4 +1,4 @@
-import { GIOCATORI, VALLI, PAESI, CONTROLLO, MOSSE, INFRAZIONI, DOMENICA, INTOSSICAZIONI, CAMBIO, COMMISSIONI, GADGET, SPECIE, SEGNI, PERSONAGGI, IMPREVISTI, FONTI, LUOGHI, PARAMETRI, RADURA, QUIZ, MEMORIA } from './dati.js';
+import { GIOCATORI, VALLI, PAESI, CONTROLLO, MOSSE, INFRAZIONI, DOMENICA, INTOSSICAZIONI, CAMBIO, COMMISSIONI, GADGET, SPECIE, SEGNI, PERSONAGGI, IMPREVISTI, FONTI, LUOGHI, PARAMETRI, RADURA, QUIZ, MEMORIA, CLASSIFICA } from './dati.js';
 import * as g from './gioco.js';
 import { rivali, classificaGrotto } from './simula.js';
 import { leggiRecord, registra, salvaRecord, serie, eSfida, ricordaDomande } from './record.js';
@@ -9,10 +9,14 @@ import { aiuto, dettagli, chiudi } from './aiuti.js';
 import { num, orario, riempi } from './formati.js';
 import { io, SESSI, impersona, declina } from './chi.js';
 import { cercaNovita } from './novita.js';
+import { SERVER, ricorda, invia } from './classifica.js';
+import { schermata, riquadro, invitoAperto } from './classifica-vista.js';
 
 const radice = document.getElementById('gioco');
 let p, scelta, avversari, scheda;
 
+// Le scelte della partita, in fila: la classifica le rigioca per contare i punti (rigioca.js)
+const segna = (...mosse) => p.mosse.push(...mosse);
 const segno = x => (x > 0 ? '+' : '−') + num(Math.abs(x));
 const meno = x => x < 0 ? `−${-x}` : x;
 const durata = h => h < 1 ? `${h * 60} min` : `${Math.floor(h)} h${h % 1 ? ` ${h % 1 * 60}` : ''}`;
@@ -56,13 +60,26 @@ function copertina() {
   const oggi = new Date().toLocaleDateString('sv'), r = leggiRecord(), giorni = serie(r.sfide, oggi); // AAAA-MM-GG
   mostra(`<section class="copertina"><div class="paesaggio">${scena('copertina')}<h1 tabindex="-1">Fungiatt <br>Ticino</h1>
     <p class="motto">Quattro sabati, una gerla <br>e nessuna vergogna.</p>
-    <div class="inizio"><button type="button" class="bottone">Sfida del giorno</button><button type="button" class="bottone chiaro">Partita libera</button></div>
+    <div class="inizio"><button type="button" class="bottone">Sfida del giorno</button><button type="button" class="bottone chiaro">Partita libera</button>${SERVER ? '<button type="button" class="bottone chiaro">Classifica</button>' : ''}</div>
     ${r.record === null ? '' : `<p class="primati">Record: ${r.record.toLocaleString('it-CH')} punti.${giorni > 1 ? ` Serie: ${giorni} giorni.` : ''}${oggi in r.sfide ? ` Sfida di oggi: ${r.sfide[oggi].toLocaleString('it-CH')}.` : ''}</p>`}</div>
     <p class="avvertenza">Nella sfida del giorno la stagione è uguale per tutti. ${AVVERTENZA}<span class="versione"></span></p></section>`, { ora: 'alba' });
-  const [sfida, libera] = radice.querySelectorAll('.inizio button');
+  const [sfida, libera, vera] = radice.querySelectorAll('.inizio button');
   cercaNovita(); // se intanto è uscita una versione nuova, qui si può ricaricare senza perdere niente
   sfida.addEventListener('click', () => chiVa(oggi));
   libera.addEventListener('click', () => chiVa(Math.random().toString(36).slice(2)));
+  vera?.addEventListener('click', () => classifica());
+  invia().catch(() => {}); // una sfida finita senza rete parte adesso
+}
+function classifica(invito) {
+  const oggi = new Date().toLocaleDateString('sv');
+  schermata({ mostra, radice, indietro: copertina, sfida: () => chiVa(oggi), oggi, invito });
+}
+// Un invito a una tavolata si apre subito, ma mai a metà partita
+function daInvito() {
+  const invito = invitoAperto();
+  if (!invito || !radice.querySelector('.copertina, .vera-pagina')) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  classifica(invito);
 }
 
 // ---- Chi va a funghi ----
@@ -94,7 +111,7 @@ function chiVa(seme) {
 }
 
 function inizia(seme) {
-  p = g.nuovaPartita(seme, '', io.tipo);
+  p = { ...g.nuovaPartita(seme, '', io.tipo), mosse: [] };
   avversari = rivali(seme);
   scelta = { valle: 'leventina', ora: 'alba', patentino: false };
   scheda = 'valle';
@@ -110,7 +127,7 @@ function incarico() {
     testo: 'In paese si è sparsa la voce che vai a funghi, e tutti hanno bisogno di qualcosa. Puoi accontentarne uno solo.',
     azioni: p.stagione.commissioni.map(id => {
       const c = COMMISSIONI.find(x => x.id === id);
-      return { testo: c.nome, nota: `${richiesta(c)} <b>${premio(c.premio)}.</b>`, vai: () => { g.accetta(p, id); primiSegni(); } };
+      return { testo: c.nome, nota: `${richiesta(c)} <b>${premio(c.premio)}.</b>`, vai: () => { segna(id); g.accetta(p, id); primiSegni(); } };
     }),
   });
 }
@@ -171,6 +188,7 @@ function bottega() {
   radice.querySelector('.banco .bottone').addEventListener('click', sabato);
   radice.querySelectorAll('[data-gadget]').forEach(b => b.addEventListener('click', () => {
     const { gadget: id } = b.dataset, y = scrollY;
+    segna('+' + id);
     if (p.gadget.includes(id)) g.cambiaZaino(p, id); else g.compra(p, id);
     bottega();
     scrollTo(0, y);
@@ -301,6 +319,7 @@ function postoSegreto() {
     spiega: !leggiRecord().regole,
     lette: () => salvaRecord({ ...leggiRecord(), regole: true }),
     fine: () => {
+      segna('segreto', r.aiuti, r.fine === 'rinuncia' ? 1 : 0);
       const { kg, rep } = esci(p, r), n = taccuinoACasa() ? p.uscita.gerla.filter(f => g.nonNoti(p, f)).length : 0;
       return {
         titolo: titoloFine(r),
@@ -314,7 +333,9 @@ function postoSegreto() {
 
 function partenza() {
   scheda = 'valle';
-  g.parti(p, { ...scelta, patentino: VALLI[scelta.valle].paese === 'IT' && scelta.patentino });
+  const estero = VALLI[scelta.valle].paese === 'IT', patentino = estero && scelta.patentino;
+  segna(scelta.valle, scelta.ora, ...(estero ? [patentino ? 1 : 0] : []));
+  g.parti(p, { ...scelta, patentino });
   if (g.quizOra(p, 'strada')) quiz(perStrada); else perStrada();
 }
 // dopoQuiz: il racconto da cui si riparte, se per strada c'è stato il quiz
@@ -339,6 +360,7 @@ function quiz(poi) {
     affiche({ classe: 'quiz', immagine: 'chiede_' + d.chi, titolo: i.passaggi[n], testo: d.testo, extra: d.difficile ? `<ul class="effetti">${chip([true, tosta('Domanda tosta')])}</ul>` : '', azioni: d.risposte.map(x => ({ testo: x, vai: () => risposta(n, x) })) });
   };
   const risposta = (n, x) => {
+    segna(domande[n].risposte.indexOf(x));
     const d = domande[n], e = g.rispondi(p, n, x), dono = QUIZ.dritte[d.chi][momento];
     const dritte = [...Object.entries(e.effetti).map(([k, v]) => g.EFFETTI[k].dice(v)), e.dritta && [true, 'Una valle sicura, segnata sulla cartina']].filter(Boolean).map(chip).join(''), chips = dritte + buonNome(e.rep);
     vinte.push(dritte, ...e.scoperti.map(chipSegno));
@@ -365,10 +387,11 @@ function imprevisto(i, dopo) {
   affiche({
     immagine: i.scena, titolo: i.titolo, testo: i.testo,
     extra: i.puntata > 1 ? `<ul class="effetti"><li>${PERSONAGGI[i.storia].nome} si ricorda di te. Puntata ${i.puntata} di 3</li></ul>` : '',
-    azioni: i.scelte.map(s => ({
+    azioni: i.scelte.map((s, n) => ({
       testo: s.testo, chiusa: !g.disponibile(p, s),
       nota: s.serve && (g.disponibile(p, s) ? `Grazie a: ${GADGET[s.serve].nome}` : `${p.gadget.includes(s.serve) ? 'L’hai lasciato a casa' : 'Ti serve'}: ${GADGET[s.serve].nome}`),
       vai: () => {
+        segna(n);
         const prima = p.uscita.kg, e = g.scegli(p, s);
         dopo({ immagine: i.scena, titolo: s.testo, testo: e.testo, extra: effetti({ ...e, chi: i.storia }) + scoperti([p.uscita.scoperto].filter(Boolean)) + persi(p.uscita, prima - p.uscita.kg) });
       },
@@ -406,7 +429,7 @@ function bosco({ immagine, titolo, testo, extra = '' }, saltaAvviso) {
   // la commissione aperta si vede sul sentiero giusto
   const serve = id => c.esito ? '' : c.tipo === 'specie' && SPECIE[c.quale].dove.includes(id) ? ` <b>Qui cresce: ${SPECIE[c.quale].nome}.</b>` : c.tipo === 'luoghi' && !u.luoghi.includes(id) && !p.diario.some(d => d.luoghi?.includes(id)) ? ' <b>Posto nuovo per il plastico.</b>' : '';
   const presi = () => [...radice.querySelectorAll('.prato button')].flatMap((b, i) => b.getAttribute('aria-pressed') === 'true' ? [i] : []);
-  const poi = vai => () => { g.raccogli(p, presi()); vai(); };
+  const poi = vai => () => { if (quanti) segna(presi().reduce((s, i) => s + 2 ** i, 0)); g.raccogli(p, presi()); vai(); };
   const avviso = u.finito || !u.tappe || saltaAvviso ? null : g.imprevistoOra(p, 'bosco');
   const vie = u.finito || avviso ? [] : g.proposte(p).map(id => {
     const l = LUOGHI[id], r = Math.round(g.rischioTappa(p, id) * 100);
@@ -416,7 +439,7 @@ function bosco({ immagine, titolo, testo, extra = '' }, saltaAvviso) {
     classe: 'tappa', immagine, titolo, testo, cupo: Math.min(1, u.tappe / PARAMETRI.tappeMassime),
     prato: quanti ? `<div class="prato" role="group" aria-label="Funghi trovati">${u.prato.map(carta).join('')}</div>` : '',
     extra: `${quanti ? `<p class="istruzione">${p.turno || u.tappe > 1 ? 'Tocca quelli da non cogliere.' : 'Guardali bene prima di coglierli. Un fungo con un segno cattivo non si raccoglie: toccalo per lasciarlo lì.'}${g.effetto(p, 'appunti') ? '' : ` ${MEMORIA.bosco}`} ${aiuto('taccuino')}</p>${g.effetto(p, 'appunti') ? taccuino() : ''}` : ''}${extra}<div class="peso-gerla"></div>${terreno()}<h3 class="domanda${vie.length ? ' ovvia' : ''}">${avviso ? 'Qualcosa si muove.' : u.finito ? 'Si è fatto tardi: basta così.' : u.tappe ? 'Ancora una tappa?' : 'Da dove cominci?'}</h3>`,
-    azioni: avviso ? [{ testo: 'Ferm{o|a}. Che cos’è?', principale: true, vai: poi(() => imprevisto(avviso, r => bosco(r, true))) }] : [...vie, u.tappe && { testo: 'Torna alla macchina', principale: true, vai: poi(raccolto) }].filter(Boolean),
+    azioni: avviso ? [{ testo: 'Ferm{o|a}. Che cos’è?', principale: true, vai: poi(() => imprevisto(avviso, r => bosco(r, true))) }] : [...vie, u.tappe && { testo: 'Torna alla macchina', principale: true, vai: poi(() => { segna('basta'); raccolto(); }) }].filter(Boolean),
   });
   const pesa = () => { radice.querySelector('.peso-gerla').innerHTML = pannello(presi().reduce((s, i) => s + u.prato[i].kg, 0)); };
   radice.querySelectorAll('.prato button').forEach(b => b.addEventListener('click', () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); pesa(); }));
@@ -424,6 +447,7 @@ function bosco({ immagine, titolo, testo, extra = '' }, saltaAvviso) {
 }
 
 function passo(id) {
+  segna(id);
   const u = p.uscita, giusto = g.affine(p, id), r = g.avanza(p, id), l = LUOGHI[id];
   if (r.guaio && !r.salvo) {
     return affiche({
@@ -479,8 +503,8 @@ function raccolto() {
       ${u.pesato ? '' : '<p>Pesati a occhio. Il controllore, invece, ha la bilancia.</p>'}
       <ul class="perche">${perche(u)}<li>${resta > 0.5 ? `Nel bosco ne restavano ancora circa ${num(resta)} kg. Per dire.` : 'Nel bosco non restava quasi più niente: ti sei fermat{o|a} al momento giusto.'}</li></ul>`,
     azioni: troppi ? [
-      { testo: u.pesato ? `Tieni ${limite} kg e lascia il resto` : `Lascia giù qualcosa, fino a circa ${limite} kg`, nota: u.pesato ? 'Legale, elegante, doloroso.' : 'Sempre a occhio: di solito basta.', vai: () => { g.lasciaEccesso(p); avanti(); } },
-      { testo: 'Porta via tutto', nota: u.pesato ? `Sei ${num(u.kg - limite)} kg sopra il limite. Chi vuoi che controlli?` : `Il limite è ${limite} kg. Magari sei in regola. Magari.`, vai: avanti },
+      { testo: u.pesato ? `Tieni ${limite} kg e lascia il resto` : `Lascia giù qualcosa, fino a circa ${limite} kg`, nota: u.pesato ? 'Legale, elegante, doloroso.' : 'Sempre a occhio: di solito basta.', vai: () => { segna('lascia'); g.lasciaEccesso(p); avanti(); } },
+      { testo: 'Porta via tutto', nota: u.pesato ? `Sei ${num(u.kg - limite)} kg sopra il limite. Chi vuoi che controlli?` : `Il limite è ${limite} kg. Magari sei in regola. Magari.`, vai: () => { segna('tieni'); avanti(); } },
     ] : [{ testo: 'Metti in moto', principale: true, vai: avanti }],
   });
 }
@@ -502,6 +526,7 @@ function controllo() {
     azioni: Object.entries(mosse).map(([nome, m]) => ({
       testo: m.testo, nota: nome === 'dichiara' ? riempi(m.nota) : g.riuscita(p, nome) === 1 ? 'Riesce sempre.' : `Riesce ${percento(g.riuscita(p, nome))}. ${riempi(m.nota)}`,
       vai: () => {
+        segna(nome);
         const r = g.affrontaControllo(p, nome), salvo = r.esito === 'salvo';
         affiche({
           immagine, titolo: salvo ? 'Passata liscia' : 'Verbale',
@@ -529,7 +554,7 @@ function domenica() {
       testo: DOMENICA[id].testo, etichetta: id === o.attivita ? `Oggi ${oggi}` : '',
       // l'occasione del giorno sta dentro la sua attività: da sola non si capiva a cosa servisse
       nota: `${id === o.attivita ? `<span><b>${o.nome}.</b> ${o.testo}</span>` : ''}${riempi(DOMENICA[id].nota)}${Object.entries(DOMENICA[id].domani ?? {}).map(([k, v]) => ` <b>${g.EFFETTI[k].dice(v)[1]}.</b>`).join('')}`,
-      vai: id === 'visita' ? visita : () => dopoDomenica(g.domenica(p, id)),
+      vai: id === 'visita' ? visita : () => { segna(id); dopoDomenica(g.domenica(p, id)); },
     })),
   });
 }
@@ -539,7 +564,7 @@ function visita() {
     immagine: 'visita', titolo: 'Da chi vai?', testo: 'Un cestino di funghi apre quasi tutte le porte.',
     azioni: [...Object.keys(p.storie).map(chi => ({
       testo: PERSONAGGI[chi].nome, nota: p.storie[chi].legame > 0 ? 'Ti vuole bene.' : p.storie[chi].legame < 0 ? 'Ce l’ha con te: meglio rimediare.' : 'Non ha ancora deciso cosa pensare di te.',
-      vai: () => dopoDomenica(g.domenica(p, 'visita', chi)),
+      vai: () => { segna('visita', chi); dopoDomenica(g.domenica(p, 'visita', chi)); },
     })), { testo: 'Ci ripenso', vai: domenica }],
   });
 }
@@ -564,12 +589,15 @@ const simbolo = d => d.salta ? '🤢' : d.sequestro ? '🚔' : d.incidente ? '�
 function finale() {
   const [, nome, motto] = g.titolo(p), totale = g.punti(p), { dopo, nuovo, ripetuta } = registra(leggiRecord(), p.seme, totale, p.giocatore), primato = dopo.primati[p.giocatore];
   salvaRecord(dopo);
+  const vera = SERVER && eSfida(p.seme);
+  if (vera && !ripetuta) ricorda({ giorno: p.seme, tipo: p.giocatore, mosse: p.mosse, punti: totale });
   const giorni = serie(dopo.sfide, p.seme), stato = p.diario.some(d => d.radura); // al posto segreto ci sei stato
   affiche({
     classe: 'chiusura', ora: 'alba', immagine: 'finale', titolo: nome, testo: motto,
     extra: `<p class="peso">${totale.toLocaleString('it-CH')}<small> punti</small></p>
       <ul class="effetti">${[nuovo && chip([true, 'Nuovo record']), !nuovo && primato !== undefined && `<li>Record: ${primato.toLocaleString('it-CH')}</li>`, giorni > 1 && chip([true, `${giorni} giorni di fila`]), ripetuta && `<li>Sfida già giocata: vale il primo risultato, ${dopo.sfide[p.seme].toLocaleString('it-CH')}</li>`].filter(Boolean).join('')}</ul>
       <h3 class="domanda">Classifica del grotto ${aiuto('grotto')}</h3>${grotto(true)}
+      ${vera ? `<h3 class="domanda">${CLASSIFICA.titolo} ${aiuto('classifica')}</h3><p>${CLASSIFICA.invito}</p><div class="vera"></div>` : ''}
       <h3 class="domanda">Cosa resta in paese</h3><ul class="perche">${conosciuti().filter(chi => chi !== 'pierina' || !stato).map(chi => `<li>${PERSONAGGI[chi][g.tono(p, chi)].finale}</li>`).join('')}${stato ? `<li>${RADURA[umore(p)].finale}</li>` : ''}<li>${p.commissione.nome}: ${p.commissione.esito === 'compiuta' ? p.commissione.grazie : 'mancata. Aspettano ancora.'}</li>${p.serata ? `<li>Quiz, ${VALLI[p.serata.valle].nome}: ${SU_TRE[p.serata.giuste].toLowerCase()}.</li>` : ''}</ul>
       <h3 class="domanda">La tua stagione</h3>
       <table class="diario"><tbody>${p.diario.map((d, t) => `<tr><td>${data(t, { day: 'numeric', month: 'long' })}</td><td>${d.salta ? 'In ospedale' : d.radura ? RADURA.nome + { risolto: ', senza aiuti', aiutato: ', con un aiuto', rinuncia: ', con rinuncia' }[d.radura] : VALLI[d.valle].nome + (d.sequestro ? ', con verbale' : d.incidente ? ', con incidente' : '')}</td><td>${num(d.kg)} kg</td></tr>`).join('')}</tbody></table>
@@ -579,6 +607,7 @@ function finale() {
       { testo: 'Gioca un’altra stagione', vai: copertina },
     ],
   });
+  if (vera) riquadro(radice.querySelector('.vera'), p.seme).disegna();
 }
 
 // Secondo dietro a chi è sempre primo è il massimo possibile: tanto vale dirlo
@@ -607,3 +636,5 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 }
 
 copertina();
+daInvito();
+addEventListener('hashchange', daInvito);

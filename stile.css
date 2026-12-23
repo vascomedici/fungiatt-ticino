@@ -528,6 +528,42 @@ button:disabled { cursor: not-allowed; color: var(--tenue); border-color: var(--
   .parti { align-self: end; }
 }
 main { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+/* Classifica condivisa: un riquadro solo, nella schermata finale e nella sua pagina */
+.vera-pagina { max-width: 760px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 32px) 32px; }
+.vera-pagina h2 { font-size: clamp(32px, 6vw, 52px); letter-spacing: -.01em; }
+.vera-pagina header p { margin-top: 6px; font-size: 17px; }
+.vera { margin-top: 14px; }
+.vera-schede { display: flex; border-block: 2px solid var(--inchiostro); background: #efdcb4; overflow-x: auto; scrollbar-width: none; }
+.vera-schede button { flex: 1 0 auto; max-width: 240px; min-height: 46px; padding: 4px 16px 0; border: 0; background: none; font: 700 17px/1 var(--titoli); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vera-schede button + button { border-left: 1px solid #cdb27c; }
+.vera-schede button[aria-pressed=true] { background: var(--inchiostro); color: #fff6e6; }
+.vera-schede :focus-visible { outline-offset: -4px; }
+.vera-corpo { display: grid; gap: 14px; margin-top: 14px; }
+.vera-corpo > *, .vera-corpo form > * { min-width: 0; }
+.vera-corpo form { display: grid; gap: 14px; justify-items: start; }
+.vera-corpo .classifica { margin: 0; }
+.vera-corpo b { overflow-wrap: anywhere; }
+.vera .male { color: #7a1f17; font-weight: 600; }
+.vera-errore:empty { display: none; }
+.vera-invito { display: grid; gap: 12px; justify-items: start; padding: 14px 16px 16px; border-radius: 4px; background: #efdcb4; }
+.classifica .attesa { counter-increment: none; }
+.classifica .attesa::before { content: ''; }
+.classifica .attesa b { color: var(--tenue); }
+.nome-composto { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.nome-composto legend { margin-bottom: 6px; padding: 0; font-weight: 600; }
+.vera select, .vera input { min-height: 46px; max-width: 100%; padding: 8px 10px; border: 2px solid var(--inchiostro); border-radius: 4px; background: #fff6e6; color: inherit; font: inherit; }
+.vera .scritta-tua { display: grid; gap: 6px; width: min(100%, 420px); }
+.vera .scritta-tua span { font-weight: 600; }
+.vera .scritta-tua small { color: var(--tenue); font-size: 14px; }
+.vera .scritta-tua input::placeholder { color: #6f7a6c; opacity: 1; }
+.piatto { min-height: 46px; padding: 8px 16px; border: 2px solid var(--inchiostro); border-radius: 4px; background: none; font-weight: 600; }
+.piatto:hover { background: #f7e3b2; }
+:is(.vera, .vera-pagina) .comandi { display: flex; flex-wrap: wrap; gap: 10px; }
+.vera-dati summary { width: fit-content; padding-block: 10px; font-weight: 600; cursor: pointer; }
+.vera-dati[open] > * + * { margin-top: 10px; }
+.vera-dati p { font-size: 15px; }
+.vera-pagina .piede { margin-top: 24px; padding-top: 18px; border-top: 2px solid var(--inchiostro); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

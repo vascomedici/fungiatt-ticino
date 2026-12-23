@@ -1,0 +1,28 @@
+# Il server della classifica su Cloudflare. Come si pubblica: README, «Classifica condivisa».
+name = "fungiatt-classifica"
+main = "classifica.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+# Niente registro delle richieste: conterrebbe dati di chi gioca. Per cercare un errore c'è «wrangler tail»,
+# che chiede anche il permesso workers_tail:read all'accesso.
+[observability]
+enabled = false
+
+[vars]
+ORIGINI = "https://vascomedici.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fungiatt-classifica"
+database_id = "2d156a6e-870e-4e56-863d-2032bf840c92" # lo dà «wrangler d1 create»; non è un segreto
+
+# Al massimo 60 richieste al minuto dallo stesso indirizzo
+[[ratelimits]]
+name = "LIMITE"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 60
+period = 60
