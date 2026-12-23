@@ -7490,7 +7490,12 @@ export const CLASSIFICA = {
     "di Cannobio",
     "di Luino",
     "di Como",
-    "di Varese"
+    "di Varese",
+    "di Viganello",
+    "di Stabio",
+    "di Usmate Carate",
+    "di Bizzarrone",
+    "del Gaggiolo"
   ]
 };
 
