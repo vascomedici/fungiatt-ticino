@@ -40,8 +40,8 @@ test('rigiocare le scelte dà gli stessi punti, e una scelta cambiata non passa 
 
 test('filtro: ferma le volgarità, non le parole del gioco', () => {
   for (const x of ['cazzo', 'C a z z o', 'CAAAZZZO', 'c4zz0', 'Str0nz0', 'm-e-r-d-a', 'vaffanculo', 'porco dio', 'figa', 'negro', 'Scheiße', 'fuck']) assert.ok(difetto(x), x);
-  for (const x of ['Il Rezz', 'rezz', 'admin', '<b>x</b>', 'a', '0791234567', 'www.sito.ch', '{o|a}', 'x'.repeat(21), '😀😀', '', null, 7]) assert.ok(difetto(x), String(x));
-  for (const x of ['Vasco', 'Ul Cuntadin', 'Cazzuola d’oro', 'Shiitake', 'Sfigato', 'Nazionale', 'Niggli', 'Zoccoli', 'Scopone', 'Merlot', 'Gigi 74', 'Müller']) assert.equal(difetto(x), null, x);
+  for (const x of ['Il Rezz', 'rezz', 'Il cugino', 'La Pierina', 'admin', '<b>x</b>', 'a', '0791234567', 'www.sito.ch', '{o|a}', 'x'.repeat(21), '😀😀', '', null, 7]) assert.ok(difetto(x), String(x));
+  for (const x of ['Vasco', 'Cugino', 'Renzo', 'Pierina', 'Ul Cuntadin', 'Cazzuola d’oro', 'Shiitake', 'Sfigato', 'Nazionale', 'Niggli', 'Zoccoli', 'Scopone', 'Merlot', 'Gigi 74', 'Müller']) assert.equal(difetto(x), null, x);
   const parole = JSON.stringify([DOMANDE, IMPREVISTI, RIVALI]).split(/[^\p{L}’'-]+/u);
   assert.deepEqual(parole.filter(x => !pulito(x)), []);
   // qualunque nome composto va bene

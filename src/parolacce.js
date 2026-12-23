@@ -23,7 +23,8 @@ export const pulito = testo => {
 
 // Uguali anche se cambiano maiuscole, accenti, spazi o trattini
 export const chiaveNome = t => nudo(t).replace(/[^a-z0-9]/g, '');
-const RISERVATI = new Set([...RIVALI.map(r => r.nome), ...RIVALI.map(r => r.nome.replace(/^(Il|La|Lo) /, '')), 'Admin', 'Fungiatt', 'Fungiatt Ticino', 'Tu'].map(chiaveNome));
+// Senza articolo è riservato solo il primo del paese: Renzo, Pierina e Cugino sono nomi che al tavolo può avere chiunque
+const RISERVATI = new Set([...RIVALI.map(r => r.nome), ...RIVALI.filter(r => r.primo).map(r => r.nome.replace(/^(Il|La|Lo) /, '')), 'Admin', 'Fungiatt', 'Fungiatt Ticino', 'Tu'].map(chiaveNome));
 
 // Restituisce che cosa non va, oppure null. Solo lettere, cifre, spazi, apostrofi e trattini: niente indirizzi, email o codice.
 export function difetto(testo, { lungo = 20, riservati = true } = {}) {
