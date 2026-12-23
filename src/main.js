@@ -521,13 +521,14 @@ function domenica() {
   const u = p.uscita, { gerla, kg, pesato } = u, sa = taccuinoACasa(), ignoti = gerla.filter(f => g.nonNoti(p, f)).length, o = g.occasione(p);
   const oggi = [premio(o.premio), o.premio.segni && `${o.premio.segni} segni in più`].filter(Boolean).join(', ');
   affiche({
-    classe: 'domenica', ora: 'giorno', immagine: gerla.length && (ignoti || !sa) ? 'dubbi' : 'grotto', titolo: 'Hai una sola domenica',
-    testo: `${kg && !pesato ? `La bilancia di casa dice ${num(kg)} kg. ` : ''}${!gerla.length ? 'Niente funghi sul tavolo, e nemmeno un alibi.' : !sa ? riempi(MEMORIA.domenica) : ignoti ? `${ignoti === 1 ? 'Un fungo ha un segno' : `${ignoti} funghi hanno segni`} che non conosci. Se non passi dal controllo, li mangi a cena: uno cattivo è mal di pancia, da ${PARAMETRI.cattiviOspedale} in su è ospedale.` : 'I funghi li conosci tutti, almeno di vista. Come la passi?'} ${aiuto('domenica')}`,
+    classe: 'domenica', ora: 'giorno', immagine: gerla.length && (ignoti || !sa) ? 'dubbi' : 'grotto', titolo: 'Cosa fai domenica?',
+    testo: `${kg && !pesato ? `La bilancia di casa dice ${num(kg)} kg. ` : ''}${!gerla.length ? 'Niente funghi sul tavolo, e nemmeno un alibi.' : !sa ? riempi(MEMORIA.domenica) : ignoti ? `${ignoti === 1 ? 'Un fungo ha un segno' : `${ignoti} funghi hanno segni`} che non conosci. Se non passi dal controllo, li mangi a cena: uno cattivo è mal di pancia, da ${PARAMETRI.cattiviOspedale} in su è ospedale.` : 'I funghi li conosci tutti, almeno di vista.'} ${aiuto('domenica')}`,
     extra: `${gerla.length ? `<ul class="tavolo" aria-label="Funghi sul tavolo">${gerla.map(f => `<li title="${SPECIE[f.specie].nome}"><span class="solo-voce">${SPECIE[f.specie].nome}, con ${f.segni.map(x => SEGNI[x].nome).join(' e ')}</span>${fungo(f.specie, f.segni)}</li>`).join('')}</ul>${sa ? taccuino() : ''}` : ''}
-      <div class="evento"><div><h3>${o.nome}</h3><p>${o.testo}</p></div></div>`,
+      <h3 class="domanda">Scegli una cosa sola</h3>`,
     azioni: g.attivitaPossibili(p).map(id => ({
       testo: DOMENICA[id].testo, etichetta: id === o.attivita ? `Oggi ${oggi}` : '',
-      nota: `${riempi(DOMENICA[id].nota)}${Object.entries(DOMENICA[id].domani ?? {}).map(([k, v]) => ` <b>${g.EFFETTI[k].dice(v)[1]}.</b>`).join('')}`,
+      // l'occasione del giorno sta dentro la sua attività: da sola non si capiva a cosa servisse
+      nota: `${id === o.attivita ? `<span><b>${o.nome}.</b> ${o.testo}</span>` : ''}${riempi(DOMENICA[id].nota)}${Object.entries(DOMENICA[id].domani ?? {}).map(([k, v]) => ` <b>${g.EFFETTI[k].dice(v)[1]}.</b>`).join('')}`,
       vai: id === 'visita' ? visita : () => dopoDomenica(g.domenica(p, id)),
     })),
   });

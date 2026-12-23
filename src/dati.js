@@ -5428,7 +5428,7 @@ export const AIUTI = {
   },
   "domenica": {
     "titolo": "Funghi cattivi e domenica",
-    "testo": "Ogni domenica hai al massimo {opzioniDomenica} proposte, e cambiano. Il grotto è sempre aperto, e il controllo pure, se hai funghi. I funghi cattivi vengono sempre fuori. Al controllo te li tolgono e basta. A cena uno è mal di pancia, e da {cattiviOspedale} in su è ospedale: salti il sabato dopo. Col risotto ne basta uno. Quello che fai oggi può cambiare anche sabato prossimo."
+    "testo": "Ogni domenica hai al massimo {opzioniDomenica} proposte, e cambiano. Ne scegli una sola, e quella in giallo oggi rende di più. Il grotto è sempre aperto, e il controllo pure, se hai funghi. I funghi cattivi vengono sempre fuori. Al controllo te li tolgono e basta. A cena uno è mal di pancia, e da {cattiviOspedale} in su è ospedale: salti il sabato dopo. Col risotto ne basta uno. Quello che fai oggi può cambiare anche sabato prossimo."
   },
   "radura": {
     "titolo": "Che cosa si fa qui",

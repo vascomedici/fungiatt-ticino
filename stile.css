@@ -362,6 +362,10 @@ button:disabled { cursor: not-allowed; color: var(--tenue); border-color: var(--
 /* Commissione, personaggi, domenica */
 .domenica .azioni button:not(.bottone) { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 2px 12px; }
 .domenica .azioni button small { grid-column: 1 / -1; }
+.domenica .azioni button:has(.rischio) { background: #f9d868; }
+.domenica .azioni button:has(.rischio):hover { background: #f5cc4a; }
+.domenica .azioni button:has(.rischio) small { color: var(--inchiostro); }
+.domenica .azioni small span { display: block; margin-bottom: 3px; }
 .incarico h3, .appunti h3 { font-size: 24px; margin-bottom: 6px; }
 .avanza { height: 12px; margin: 8px 0 4px; border-radius: 3px; background: #e8d8b5; overflow: hidden; }
 .avanza i { display: block; height: 100%; width: var(--fatto); background: var(--verde); }
@@ -372,7 +376,6 @@ button:disabled { cursor: not-allowed; color: var(--tenue); border-color: var(--
 .legami li + li { margin-top: 8px; }
 .legami > li > .effetti { margin-top: 4px; }
 .legami .effetti li { margin: 0; padding: 3px 8px; font-size: 14px; }
-.affiche .evento { grid-template-columns: 1fr; margin: 16px 0 0; }
 .affiche.domenica .quadro { max-height: 28vh; }
 @media (min-width: 700px) { .domenica:not(.una-colonna) .azioni { grid-template-columns: 1fr 1fr; } }
 .azioni button:not(.bottone) small b { color: var(--inchiostro); font-weight: 600; }
@@ -491,7 +494,6 @@ button:disabled { cursor: not-allowed; color: var(--tenue); border-color: var(--
   .gerla p { margin: 0; }
   .affiche .terreno { margin: 4px 0 10px !important; font-size: 14px !important; }
   .tappa .domanda { font-size: 22px; }
-  .affiche .evento { margin-top: 10px; padding: 9px 12px; }
 
   /* Bottega: lo zaino e l'uscita stanno in basso */
   .bottega { display: flex; flex-direction: column; min-height: calc(100vh - 48px); min-height: calc(100svh - 48px); padding: 16px 16px 0; }
