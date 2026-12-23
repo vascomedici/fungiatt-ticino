@@ -1,19 +1,21 @@
 // Il server della classifica: un Worker di Cloudflare con un database D1. In locale gira dentro strumenti/server.mjs.
 // Il browser manda le scelte, non i punti: qui la stagione si rigioca e i punti si contano di nuovo.
-import { GIOCATORI, RIVALI, CLASSIFICA } from '../src/dati.js';
+import { GIOCATORI, CLASSIFICA } from '../src/dati.js';
 import { punti as contaPunti } from '../src/gioco.js';
-import { gioca, STRATEGIE } from '../src/simula.js';
 import { rileggi } from '../src/rigioca.js';
+import { lunediDi, semeDi } from '../src/settimana.js';
 import { difetto, ordina, chiaveNome, conNumero, senzaNumero, componi, nomeValido } from '../src/parolacce.js';
 
-const PESO = 20_000, MOSSE = 1500, IN_VISTA = 50, POSTI = 40, TAVOLATE = 10, GIORNI_RISULTATI = 60, GIORNI_GIOCATORI = 365;
+const PESO = 20_000, MOSSE = 1500, PARTITE = 1000, IN_VISTA = 50, POSTI = 40, TAVOLATE = 10, GIORNI_RISULTATI = 60, GIORNI_GIOCATORI = 365;
 const ALFABETO = 'abcdefghjkmnpqrstuvwxyz23456789'; // senza lettere che si confondono
 
 class Rifiuto extends Error { constructor(stato, testo) { super(testo); this.stato = stato; } }
 const serve = (ok, stato, testo) => { if (!ok) throw new Rifiuto(stato, testo); };
 const giornoDi = ms => new Date(ms).toISOString().slice(0, 10), GIORNO = 86_400_000;
-// Vale la sfida di oggi, o quella di ieri per chi ha finito tardi o era senza rete. Due ore in più perché qui l'ora è quella di Greenwich.
-const giorniAperti = ora => [giornoDi(ora + 2 * 3_600_000), giornoDi(ora), giornoDi(ora - GIORNO)];
+// Vale la settimana in corso, e il lunedì anche quella appena finita: per chi ha finito tardi o era senza rete. Due ore in più perché qui l'ora è quella di Greenwich.
+const settimaneAperte = ora => [ora + 2 * 3_600_000, ora, ora - GIORNO].map(x => lunediDi(giornoDi(x)));
+// Una pagina rimasta aperta da prima di un aggiornamento manda altri dati. Col 409 il browser tiene la partita e riprova.
+const VECCHIA = 'Il gioco è appena stato aggiornato. Ricarica la pagina.';
 
 const esadecimale = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 async function identita({ chiave }) {
@@ -28,14 +30,14 @@ async function nonPreso(db, nome) {
   while (presi.has(conNumero(nome, n))) n++;
   return conNumero(nome, n);
 }
-// Chi partecipa lascia il nome composto e dice se vuole comparire in pubblico
+// Chi partecipa lascia il nome composto, che è quello pubblico
 async function presenta(db, corpo, ora) {
   const id = await identita(corpo);
   serve(nomeValido(CLASSIFICA, corpo.nome), 400, 'Il nome va scelto dagli elenchi.');
   const scelto = componi(CLASSIFICA, corpo.nome), prima = await db.prepare('SELECT nome FROM giocatori WHERE id = ?').bind(id).first();
   const nome = prima && senzaNumero(prima.nome) === scelto ? prima.nome : await nonPreso(db, scelto);
-  await db.prepare('INSERT INTO giocatori (id, nome, pubblico, visto) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET nome = excluded.nome, pubblico = excluded.pubblico, visto = excluded.visto')
-    .bind(id, nome, corpo.pubblico === true ? 1 : 0, giornoDi(ora)).run();
+  await db.prepare('INSERT INTO giocatori (id, nome, pubblico, visto) VALUES (?, ?, 1, ?) ON CONFLICT (id) DO UPDATE SET nome = excluded.nome, pubblico = 1, visto = excluded.visto')
+    .bind(id, nome, giornoDi(ora)).run();
   return { id, nome, scelto };
 }
 const tavolateDi = async (db, id) => (await db.prepare('SELECT t.codice, t.nome FROM posti p JOIN tavolate t ON t.codice = p.tavolata WHERE p.giocatore = ? AND p.fuori = 0 ORDER BY t.nome').bind(id).all()).results;
@@ -69,7 +71,7 @@ const senzaNessuno = db => [
   db.prepare('DELETE FROM tavolate WHERE NOT EXISTS (SELECT 1 FROM posti WHERE tavolata = tavolate.codice AND fuori = 0)'),
   db.prepare('DELETE FROM posti WHERE NOT EXISTS (SELECT 1 FROM tavolate WHERE codice = posti.tavolata)'),
 ];
-// Una volta al giorno, col primo risultato
+// Una volta al giorno, col primo risultato: lo ricorda la tabella giorni
 const pulizie = (db, ora) => db.batch([
   db.prepare('DELETE FROM risultati WHERE giorno < ?').bind(giornoDi(ora - GIORNI_RISULTATI * GIORNO)),
   db.prepare('DELETE FROM giorni WHERE giorno < ?').bind(giornoDi(ora - GIORNI_RISULTATI * GIORNO)),
@@ -81,23 +83,22 @@ const pulizie = (db, ora) => db.batch([
 ]);
 
 const AZIONI = {
-  // La sfida del giorno appena finita
+  // Una partita appena finita. Resta solo se è la migliore della settimana.
   async risultato(db, corpo, ora) {
-    const { giorno, tipo, mosse, punti } = corpo;
-    serve(giorniAperti(ora).includes(giorno), 410, 'La classifica di quel giorno è chiusa.');
+    const { settimana, numero, tipo, mosse, punti } = corpo;
+    serve(typeof settimana === 'string' && Number.isInteger(numero), 409, VECCHIA);
+    serve(settimaneAperte(ora).includes(settimana), 410, 'La classifica di quella settimana è chiusa.');
+    serve(numero >= 1 && numero <= PARTITE, 400, 'Questa partita non esiste.');
     serve(Array.isArray(mosse) && mosse.length <= MOSSE, 400, 'Mancano le scelte della partita.');
     let conto;
-    try { conto = contaPunti(rileggi(giorno, tipo, mosse)); } catch (e) { if (!(e instanceof RangeError)) throw e; }
+    try { conto = contaPunti(rileggi(semeDi(settimana, numero), tipo, mosse)); } catch (e) { if (!(e instanceof RangeError)) throw e; }
     // o ha barato, o gioca con una versione diversa da quella del server
     serve(conto !== undefined && conto === punti, 409, 'I conti non tornano: forse il gioco è appena stato aggiornato. Ricarica la pagina.');
-    const [chi] = RIVALI, impronta = gioca(giorno, STRATEGIE[chi.strategia], [], '/' + chi.id).storia.join();
-    const nuovo = await db.prepare('INSERT OR IGNORE INTO giorni (giorno, impronta) VALUES (?, ?)').bind(giorno, impronta).run();
-    if (nuovo.meta.changes) await pulizie(db, ora);
-    else serve((await db.prepare('SELECT impronta FROM giorni WHERE giorno = ?').bind(giorno).first())?.impronta === impronta, 410, 'Oggi le regole del gioco sono cambiate a metà giornata: per la classifica se ne riparla domani.');
+    const primo = await db.prepare("INSERT OR IGNORE INTO giorni (giorno, impronta) VALUES (?, '')").bind(giornoDi(ora)).run();
+    if (primo.meta.changes) await pulizie(db, ora);
     const { id } = await presenta(db, corpo, ora);
-    // vale il primo tentativo
-    await db.prepare('INSERT OR IGNORE INTO risultati (giorno, giocatore, tipo, punti, ora) VALUES (?, ?, ?, ?, ?)').bind(giorno, id, tipo, conto, ora).run();
-    return { punti: (await db.prepare('SELECT punti FROM risultati WHERE giorno = ? AND giocatore = ?').bind(giorno, id).first()).punti };
+    await db.prepare('INSERT INTO risultati (giorno, giocatore, tipo, punti, ora) VALUES (?, ?, ?, ?, ?) ON CONFLICT (giorno, giocatore) DO UPDATE SET tipo = excluded.tipo, punti = excluded.punti, ora = excluded.ora WHERE excluded.punti > risultati.punti').bind(settimana, id, tipo, conto, ora).run();
+    return { punti: (await db.prepare('SELECT punti FROM risultati WHERE giorno = ? AND giocatore = ?').bind(settimana, id).first()).punti };
   },
 
   // Un nome a caso che non ha ancora nessuno, da proporre a chi non si è ancora firmato
@@ -112,26 +113,25 @@ const AZIONI = {
 
   // Tutti, oppure un tavolo. Guardare quella di tutti si può anche senza partecipare.
   async classifica(db, corpo) {
-    const { giorno, tavolata: codice } = corpo, id = corpo.chiave ? await identita(corpo) : '';
-    serve(typeof giorno === 'string' && /^\d{4}-\d\d-\d\d$/.test(giorno), 400, 'Manca il giorno.');
-    const mio = await db.prepare('SELECT punti, ora FROM risultati WHERE giorno = ? AND giocatore = ?').bind(giorno, id).first();
+    const { settimana, tavolata: codice } = corpo, id = corpo.chiave ? await identita(corpo) : '';
+    serve(typeof settimana === 'string' && /^\d{4}-\d\d-\d\d$/.test(settimana), 409, VECCHIA);
+    const mio = await db.prepare('SELECT punti, ora FROM risultati WHERE giorno = ? AND giocatore = ?').bind(settimana, id).first();
     const conta = async (sql, ...v) => (await db.prepare(sql).bind(...v).first()).n;
     const esito = { tavolate: id ? await tavolateDi(db, id) : [], voci: [], tuo: mio?.punti ?? null };
     if (codice) {
       const t = await tavolata(db, codice), io = await posto(db, codice, id);
       serve(io && !io.fuori, 403, 'A questo tavolo non sei seduto.');
-      const { results } = await db.prepare('SELECT p.soprannome AS nome, p.giocatore, r.tipo, r.punti FROM posti p LEFT JOIN risultati r ON r.giocatore = p.giocatore AND r.giorno = ? WHERE p.tavolata = ? AND p.fuori = 0 ORDER BY r.punti IS NULL, r.punti DESC, r.ora, p.soprannome').bind(giorno, codice).all();
+      const { results } = await db.prepare('SELECT p.soprannome AS nome, p.giocatore, r.tipo, r.punti FROM posti p LEFT JOIN risultati r ON r.giocatore = p.giocatore AND r.giorno = ? WHERE p.tavolata = ? AND p.fuori = 0 ORDER BY r.punti IS NULL, r.punti DESC, r.ora, p.soprannome').bind(settimana, codice).all();
       Object.assign(esito, { nome: t.nome, capo: t.capo === id, voci: results.map(({ giocatore, ...r }) => ({ ...r, tu: giocatore === id })) });
-      esito.migliore = await conta('SELECT MAX(r.punti) AS n FROM risultati r JOIN giocatori g ON g.id = r.giocatore WHERE r.giorno = ? AND g.pubblico = 1', giorno); // il Rezz ha gli stessi punti in ogni classifica
+      esito.migliore = await conta('SELECT MAX(punti) AS n FROM risultati WHERE giorno = ?', settimana); // il Rezz ha gli stessi punti in ogni classifica
     } else {
-      const { results } = await db.prepare('SELECT g.nome, r.giocatore, r.tipo, r.punti FROM risultati r JOIN giocatori g ON g.id = r.giocatore WHERE r.giorno = ? AND g.pubblico = 1 ORDER BY r.punti DESC, r.ora LIMIT ?').bind(giorno, IN_VISTA + 1).all();
+      const { results } = await db.prepare('SELECT g.nome, r.giocatore, r.tipo, r.punti FROM risultati r JOIN giocatori g ON g.id = r.giocatore WHERE r.giorno = ? ORDER BY r.punti DESC, r.ora LIMIT ?').bind(settimana, IN_VISTA + 1).all();
       esito.altri = results.length > IN_VISTA; // sotto l'ultimo in vista c'è ancora gente
       esito.voci = results.slice(0, IN_VISTA).map(({ giocatore, ...r }) => ({ ...r, tu: giocatore === id }));
-      const io = mio && await db.prepare('SELECT nome, pubblico FROM giocatori WHERE id = ?').bind(id).first();
       // chi è più in basso si vede lo stesso, col suo posto vero
-      if (io?.pubblico && !esito.voci.some(v => v.tu)) esito.sotto = { nome: io.nome, punti: mio.punti, tu: true, posto: 1 + await conta('SELECT COUNT(*) AS n FROM risultati r JOIN giocatori g ON g.id = r.giocatore WHERE r.giorno = ? AND g.pubblico = 1 AND (r.punti > ? OR (r.punti = ? AND r.ora < ?))', giorno, mio.punti, mio.punti, mio.ora) };
-      esito.giocato = await conta('SELECT COUNT(*) AS n FROM risultati WHERE giorno = ?', giorno);
-      if (mio) esito.dietro = await conta('SELECT COUNT(*) AS n FROM risultati WHERE giorno = ? AND punti < ?', giorno, mio.punti);
+      if (mio && !esito.voci.some(v => v.tu)) esito.sotto = { nome: (await db.prepare('SELECT nome FROM giocatori WHERE id = ?').bind(id).first()).nome, punti: mio.punti, tu: true, posto: 1 + await conta('SELECT COUNT(*) AS n FROM risultati WHERE giorno = ? AND (punti > ? OR (punti = ? AND ora < ?))', settimana, mio.punti, mio.punti, mio.ora) };
+      esito.giocato = await conta('SELECT COUNT(*) AS n FROM risultati WHERE giorno = ?', settimana);
+      if (mio) esito.dietro = await conta('SELECT COUNT(*) AS n FROM risultati WHERE giorno = ? AND punti < ?', settimana, mio.punti);
     }
     return esito;
   },

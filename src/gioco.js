@@ -179,7 +179,7 @@ export const TRAGUARDI = {
   rep: { nome: 'Reputazione', unita: 'punti', conta: p => Math.max(0, p.rep) },
 };
 // Due commissioni sono proprie del personaggio, la terza la può ricevere chiunque. Se si può, chiedono tre cose diverse.
-// L'estrazione è la stessa per tutti e va per tipo: nella sfida del giorno cambia la storia, non la difficoltà.
+// L'estrazione è la stessa per tutti e va per tipo: fra un personaggio e l'altro cambia la storia, non la difficoltà.
 export function commissioniPer(seme, giocatore) {
   const caso = creaCaso(`${seme}/commissioni`), prese = [], perTipo = [...COMMISSIONI].sort((a, b) => a.tipo < b.tipo ? -1 : a.tipo > b.tipo ? 1 : 0);
   for (const chi of [giocatore, giocatore, undefined]) {
@@ -624,16 +624,16 @@ export function saltaSabato(p) {
 export const quizOra = (p, momento) => p.quiz === p.turno && !!p.uscita.valle && QUIZ.incontri[p.uscita.valle].momento === momento;
 const mescola = (lista, caso) => lista.map(x => [caso(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
 
-// viste: le domande già capitate nelle partite prima, dalla più vecchia. Si evitano finché ce ne sono altre, poi torna quella che non si vede da più tempo.
-export function apriQuiz(p, viste = []) {
+// Ogni personaggio ha i suoi mazzi di domande, mescolati una volta per settimana. La partita numero n prende l'n-esima carta: uguale per tutti, e quasi mai già vista. Qualcuna può tornare, perché quella della valle passa davanti alle altre.
+export function apriQuiz(p) {
   const { valle } = p.uscita, incontro = QUIZ.incontri[valle], caso = creaCaso(p.seme + '/quiz'), tosta = Math.floor(caso() * incontro.chi.length);
+  const [, serie, numero] = /^(.*)\/(\d+)$/.exec(p.seme) ?? [, p.seme, 1];
   let diQui = false; // una domanda, se si può, è della valle in cui sei
   const domande = incontro.chi.map((chi, n) => {
-    const sue = DOMANDE.filter(d => d.chi === chi && !!d.difficile === (n === tosta)), nuove = sue.filter(d => !viste.includes(d.id));
-    const lista = nuove.length ? nuove : [...sue].sort((a, b) => viste.indexOf(a.id) - viste.indexOf(b.id)).slice(0, 1);
-    const locali = diQui ? [] : lista.filter(d => d.valli?.includes(valle)), fra = locali.length ? locali : lista;
-    diQui ||= locali.length > 0;
-    const d = fra[Math.floor(caso() * fra.length)];
+    const difficile = n === tosta, mazzo = mescola(DOMANDE.filter(d => d.chi === chi && !!d.difficile === difficile), creaCaso(`${serie}/mazzo/${chi}/${difficile}`));
+    const locali = diQui ? [] : mazzo.filter(d => d.valli?.includes(valle)), fila = [...locali, ...mazzo.filter(d => !locali.includes(d))];
+    const d = fila[(numero - 1) % fila.length];
+    diQui ||= locali.includes(d);
     return { ...d, risposte: mescola([d.giusta, ...d.sbagliate], caso) };
   });
   // prende il posto dell'imprevisto che sarebbe capitato adesso, ma le storie vanno avanti lo stesso

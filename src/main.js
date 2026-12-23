@@ -1,7 +1,8 @@
 import { GIOCATORI, VALLI, PAESI, CONTROLLO, MOSSE, INFRAZIONI, DOMENICA, INTOSSICAZIONI, CAMBIO, COMMISSIONI, GADGET, SPECIE, SEGNI, PERSONAGGI, IMPREVISTI, FONTI, LUOGHI, PARAMETRI, RADURA, QUIZ, MEMORIA, CLASSIFICA } from './dati.js';
 import * as g from './gioco.js';
 import { rivali, classificaGrotto } from './simula.js';
-import { leggiRecord, registra, salvaRecord, serie, eSfida, ricordaDomande } from './record.js';
+import { leggiRecord, registra, salvaRecord, comincia } from './record.js';
+import { questaSettimana, semeDi, leggiSeme } from './settimana.js';
 import { scena, cartina, posizione, icona, fungo, primoPiano } from './disegni.js';
 import { aperta, umore, entra as entraInRadura, esci } from './radura.js';
 import { apriRadura, titoloFine } from './radura-vista.js';
@@ -9,7 +10,7 @@ import { aiuto, dettagli, chiudi } from './aiuti.js';
 import { num, orario, riempi } from './formati.js';
 import { io, SESSI, impersona, declina } from './chi.js';
 import { cercaNovita } from './novita.js';
-import { SERVER, ricorda, invia } from './classifica.js';
+import { SERVER, ricorda, invia, partecipa } from './classifica.js';
 import { schermata, riquadro, invitoAperto, ilMioTavolo } from './classifica-vista.js';
 import { conserva, butta, lasciata, scongela } from './ripresa.js';
 
@@ -41,7 +42,7 @@ function riprendi(x) {
   impersona({ tipo: p.giocatore, sesso: x.sesso });
   document.body.dataset.ora = x.ora;
   // se intanto il gioco è cambiato troppo, la partita vecchia non si apre più
-  try { SCHERMI[x.nome](...x.dati); } catch (e) { console.error(e); butta(p.seme); copertina(); }
+  try { SCHERMI[x.nome](...x.dati); } catch (e) { console.error(e); butta(); copertina(); }
 }
 
 // ---- Avanti e indietro ----
@@ -79,27 +80,25 @@ function effetti({ rep, franchi, resa, dritta, kg, legame, chi }) {
 
 const AVVERTENZA = 'È un gioco: multe e probabilità sono inventate e le regole semplificate. I funghi veri falli controllare da un esperto. Confini e laghi: © swisstopo. © Gli autori, tutti i diritti riservati. Si gioca sotto la propria responsabilità: <a href="https://github.com/vascomedici/fungiatt-ticino/blob/main/LICENSE">licenza</a>.';
 
-const oggi = () => new Date().toLocaleDateString('sv'); // AAAA-MM-GG
-const partitaLibera = () => chiVa(Math.random().toString(36).slice(2));
-const sfidaDelGiorno = () => { const x = lasciata('sfida', oggi()); if (x) riprendi(x); else chiVa(oggi()); };
+const continua = () => { const x = lasciata(); if (x) riprendi(x); else chiVa(); };
 const aSabato = x => `sabato ${Math.min(x.p.turno + 1, g.SABATI)} di ${g.SABATI}`;
 function copertina() {
-  const og = oggi(), r = leggiRecord(), giorni = serie(r.sfide, og), sfidaAperta = lasciata('sfida', og), liberaAperta = lasciata('libera');
-  const primati = [r.record !== null && `Record: ${meno(r.record)} punti.`, giorni > 1 && `Serie: ${giorni} giorni.`, og in r.sfide && `Sfida di oggi: ${meno(r.sfide[og])}.`, sfidaAperta && `Sfida a metà: ${aSabato(sfidaAperta)}.`].filter(Boolean).join(' ');
+  const { record, settimana } = leggiRecord(), aMeta = lasciata();
+  const primati = [settimana.migliore !== null && `Questa settimana: ${meno(settimana.migliore)} punti.`, record !== null && `Record di sempre: ${meno(record)}.`].filter(Boolean).join(' ');
   mostra(`<section class="copertina"><div class="paesaggio">${scena('copertina')}<h1 tabindex="-1">Fungiatt <br>Ticino</h1>
     <p class="motto">Quattro sabati, una gerla <br>e nessuna vergogna.</p>
-    <div class="inizio"><button type="button" class="bottone" data-vai="sfida">${sfidaAperta ? 'Riprendi la sfida' : 'Sfida del giorno'}</button>${SERVER ? '<button type="button" class="bottone chiaro" data-vai="amici">Gioca con gli amici</button>' : ''}<button type="button" class="bottone chiaro" data-vai="libera">${liberaAperta ? 'Riprendi la partita' : 'Partita libera'}</button></div>
-    ${SERVER || primati ? `<div class="primati">${SERVER ? '<button type="button" class="rimando" data-vai="classifica">Classifica di oggi</button>' : ''}${primati && `<p>${primati}</p>`}</div>` : ''}</div>
-    <p class="avvertenza">Nella sfida del giorno la stagione è uguale per tutti. ${AVVERTENZA}<span class="versione"></span></p></section>`, { ora: 'alba' });
+    <div class="inizio"><button type="button" class="bottone" data-vai="gioca">${aMeta ? 'Riprendi la partita' : 'Gioca'}</button>${SERVER ? '<button type="button" class="bottone chiaro" data-vai="amici">Gioca con gli amici</button>' : ''}</div>
+    ${SERVER || primati || aMeta ? `<div class="primati">${SERVER ? `<button type="button" class="rimando" data-vai="classifica">${CLASSIFICA.titolo}</button>` : ''}${primati && `<p>${primati}</p>`}${aMeta ? `<p>Partita ${leggiSeme(aMeta.p.seme).lunedi === settimana.lunedi ? '' : 'della settimana scorsa '}a metà, ${aSabato(aMeta)}. <button type="button" class="rimando" data-vai="nuova">Cominciane un’altra</button></p>` : ''}</div>` : ''}</div>
+    <p class="avvertenza">Ogni settimana le partite sono le stesse per tutti, e di ognuno conta la migliore. ${AVVERTENZA}<span class="versione"></span></p></section>`, { ora: 'alba' });
   cercaNovita(); // se intanto è uscita una versione nuova, qui si può ricaricare senza perdere niente
-  const vai = { sfida: sfidaDelGiorno, libera: partitaLibera, amici: () => classifica({ scheda: ilMioTavolo() ?? 'nuova' }), classifica: () => classifica() };
-  radice.querySelectorAll('[data-vai]').forEach(b => b.addEventListener('click', vai[b.dataset.vai]));
-  invia().catch(() => {}); // una sfida finita senza rete parte adesso
+  const vai = { gioca: continua, nuova: chiVa, amici: () => classifica({ scheda: ilMioTavolo() ?? 'nuova' }), classifica: () => classifica() };
+  radice.querySelectorAll('[data-vai]').forEach(b => b.addEventListener('click', () => vai[b.dataset.vai]()));
+  invia().catch(() => {}); // una partita finita senza rete parte adesso
 }
 // dove: { scheda } oppure { invito }
 function classifica(dove) {
   entra();
-  schermata({ mostra, radice, testata: `<header class="testata">${casa()}<span class="marchio">Fungiatt Ticino</span></header>`, indietro: aCopertina, gioca: sfidaDelGiorno, aMeta: !!lasciata('sfida', oggi()), giorno: oggi(), ...dove });
+  schermata({ mostra, radice, testata: `<header class="testata">${casa()}<span class="marchio">Fungiatt Ticino</span></header>`, indietro: aCopertina, gioca: continua, aMeta: !!lasciata(), lunedi: questaSettimana(), ...dove });
 }
 // Un invito a una tavolata si apre subito, ma mai a metà partita
 function daInvito() {
@@ -113,16 +112,14 @@ function daInvito() {
 // Tre manifesti, ognuno con la luce della sua ora di partenza. Il sesso cambia disegni e testi, non i punti.
 const LUCE = { ticinese: 'alba', frontaliere: 'notte', svizzero: 'giorno' };
 const pregi = o => `${o.budget === undefined ? '' : chip([o.budget > PARAMETRI.budget, `${o.budget} franchi in tasca invece di ${PARAMETRI.budget}`])}${Object.entries(o.effetti).map(([k, v]) => chip(g.EFFETTI[k].dice(v))).join('')}`;
-function chiVa(seme) {
-  const r = leggiRecord(), ultimo = r.chi.tipo in GIOCATORI ? r.chi.tipo : null;
-  const aMeta = eSfida(seme) ? null : lasciata('libera');
+function chiVa() {
+  const r = leggiRecord(), ultimo = r.chi.tipo in GIOCATORI ? r.chi.tipo : null, numero = r.settimana.partite + 1, aMeta = lasciata();
   entra();
   impersona(r.chi);
   mostra(`<section class="chi-va"><header>${casa()}<h2 tabindex="-1">Chi va a funghi?</h2>
     <fieldset class="sesso"><legend class="solo-voce">Maschio o femmina</legend>${Object.entries(SESSI).map(([k, nome]) => `<label><input type="radio" name="sesso" value="${k}"${k === io.sesso ? ' checked' : ''}><span>${nome}</span></label>`).join('')}</fieldset></header>
-    ${aMeta ? `<p class="a-meta"><button type="button" class="bottone">Riprendi: ${aSabato(aMeta)}</button> <span>Oppure ricomincia da capo, scegliendo chi va.</span></p>` : ''}
+    <p class="conta">Partita ${numero} della settimana, uguale per tutti.${aMeta ? ` Se parti, quella lasciata a ${aSabato(aMeta)} si perde.` : !SERVER ? '' : partecipa() ? ' In classifica resta la tua migliore.' : ' Finita, entri in classifica con un nome inventato. Conta la tua migliore.'}</p>
     <ul class="manifesti"></ul></section>`, { ora: 'giorno' });
-  radice.querySelector('.a-meta .bottone')?.addEventListener('click', () => riprendi(aMeta));
   const lista = radice.querySelector('.manifesti');
   const disegna = () => {
     lista.innerHTML = declina(Object.entries(GIOCATORI).map(([tipo, o]) => `<li class="manifesto" data-chi="${tipo}"><div class="quadro" data-ora="${LUCE[tipo]}">${scena('manifesto', { chi: { tipo, sesso: io.sesso } })}</div>
@@ -131,8 +128,7 @@ function chiVa(seme) {
       <button type="button" class="bottone">${o.parti}</button></div></li>`).join(''));
     lista.querySelectorAll('.bottone').forEach(b => b.addEventListener('click', () => {
       impersona({ tipo: b.closest('li').dataset.chi });
-      salvaRecord({ ...r, chi: { ...io } });
-      inizia(seme);
+      inizia();
     }));
   };
   disegna();
@@ -141,7 +137,9 @@ function chiVa(seme) {
   if (ultimo) lista.scrollLeft = lista.querySelector(`[data-chi=${ultimo}]`).offsetLeft - lista.offsetLeft - (lista.clientWidth - lista.firstElementChild.offsetWidth) / 2;
 }
 
-function inizia(seme) {
+function inizia() {
+  const r = comincia({ ...leggiRecord(), chi: { ...io } }), seme = semeDi(r.settimana.lunedi, r.settimana.partite);
+  salvaRecord(r);
   p = { ...g.nuovaPartita(seme, '', io.tipo), mosse: [] };
   avversari = rivali(seme);
   scelta = { valle: 'leventina', ora: 'alba', patentino: false };
@@ -389,9 +387,8 @@ const buonNome = rep => rep ? chip([rep > 0, `${segno(rep)} reputazione`]) : '',
 const daDove = d => `<p class="nota">Fonte: <a href="${d.fonte}" target="_blank" rel="noopener">${new URL(d.fonte).hostname.replace(/^www\d*\./, '')}</a></p>`;
 const senzaDomani = () => p.serata.momento === 'ritorno' && p.turno + 1 >= g.SABATI; // l'ultimo sabato non c'è una prossima uscita
 function quiz() {
-  const r = leggiRecord(), { domande } = g.apriQuiz(p, eSfida(p.seme) ? [] : r.viste);
+  g.apriQuiz(p);
   Object.assign(p.serata, { vinte: [], rep: 0 });
-  salvaRecord(ricordaDomande(r, domande.map(d => d.id)));
   invitoQuiz();
 }
 function invitoQuiz() {
@@ -655,27 +652,27 @@ function dopoDomenica(r, notte) {
 
 const simbolo = d => d.salta ? '🤢' : d.sequestro ? '🚔' : d.incidente ? '🤕' : d.kg >= 2 ? '🍄' : d.kg >= 0.8 ? '🟫' : '🍂';
 function finale() {
-  const [, nome, motto] = g.titolo(p), totale = g.punti(p), { dopo, nuovo, ripetuta } = registra(leggiRecord(), p.seme, totale, p.giocatore), primato = dopo.primati[p.giocatore];
+  const [, nome, motto] = g.titolo(p), totale = g.punti(p), { dopo, nuovo } = registra(leggiRecord(), p.seme, totale, p.giocatore), primato = dopo.primati[p.giocatore];
   salvaRecord(dopo);
-  butta(p.seme);
-  const vera = SERVER && eSfida(p.seme);
-  if (vera && !ripetuta) ricorda({ giorno: p.seme, tipo: p.giocatore, mosse: p.mosse, punti: totale });
-  const giorni = serie(dopo.sfide, p.seme), stato = p.diario.some(d => d.radura); // al posto segreto ci sei stato
+  butta();
+  const { lunedi, numero } = leggiSeme(p.seme), { settimana } = dopo, sua = lunedi === settimana.lunedi;
+  if (SERVER) ricorda({ settimana: lunedi, numero, tipo: p.giocatore, mosse: p.mosse, punti: totale });
+  const stato = p.diario.some(d => d.radura); // al posto segreto ci sei stato
   affiche({
     classe: 'chiusura', ora: 'alba', immagine: 'finale', titolo: nome, testo: motto,
     extra: `<p class="peso">${meno(totale)}<small> punti</small></p>
-      <ul class="effetti">${[nuovo && chip([true, 'Nuovo record']), !nuovo && primato !== undefined && `<li>Record: ${meno(primato)}</li>`, giorni > 1 && chip([true, `${giorni} giorni di fila`]), ripetuta && `<li>Sfida già giocata: vale il primo risultato, ${meno(dopo.sfide[p.seme])}</li>`].filter(Boolean).join('')}</ul>
-      ${vera ? `<h3 class="domanda">${CLASSIFICA.titolo} ${aiuto('classifica')}</h3><div class="vera"></div>` : `<h3 class="domanda">Classifica del grotto ${aiuto('grotto')}</h3>${grotto(true)}`}
+      <ul class="effetti">${[!sua ? '<li>Partita della settimana scorsa: in quella nuova non conta</li>' : totale === settimana.migliore ? chip([true, 'La tua migliore della settimana']) : `<li>La tua migliore della settimana resta ${meno(settimana.migliore)}</li>`, nuovo ? chip([true, totale === dopo.record ? 'Nuovo record' : 'Nuovo record con questo personaggio']) : `<li>Record con questo personaggio: ${meno(primato)}</li>`].join('')}</ul>
+      ${SERVER ? `<h3 class="domanda">${CLASSIFICA.titolo} ${aiuto('classifica')}</h3><div class="vera"></div>` : `<h3 class="domanda">Classifica del grotto ${aiuto('grotto')}</h3>${grotto(true)}`}
       <h3 class="domanda">Cosa resta in paese</h3><ul class="perche">${conosciuti().filter(chi => chi !== 'pierina' || !stato).map(chi => `<li>${PERSONAGGI[chi][g.tono(p, chi)].finale}</li>`).join('')}${stato ? `<li>${RADURA[umore(p)].finale}</li>` : ''}<li>${p.commissione.nome}: ${p.commissione.esito === 'compiuta' ? p.commissione.grazie : 'mancata. Aspettano ancora.'}</li>${p.serata ? `<li>Quiz, ${VALLI[p.serata.valle].nome}: ${SU_TRE[p.serata.giuste].toLowerCase()}.</li>` : ''}</ul>
       <h3 class="domanda">La tua stagione</h3>
       <table class="diario"><tbody>${p.diario.map((d, t) => `<tr><td>${data(t, { day: 'numeric', month: 'long' })}</td><td>${d.salta ? 'In ospedale' : d.radura ? RADURA.nome + { risolto: ', senza aiuti', aiutato: ', con un aiuto', rinuncia: ', con rinuncia' }[d.radura] : VALLI[d.valle].nome + (d.sequestro ? ', con verbale' : d.incidente ? ', con incidente' : '')}</td><td>${num(d.kg)} kg</td></tr>`).join('')}</tbody></table>
       <p class="nota">Punti: ${PARAMETRI.puntiKg} al kg, ${PARAMETRI.puntiRep} per punto di reputazione, più i franchi rimasti (o meno i debiti). ${AVVERTENZA}</p>`,
     azioni: [
       { testo: 'Condividi il risultato', principale: true, vai: condividi },
-      { testo: 'Gioca un’altra stagione', vai: partitaLibera },
+      { testo: 'Gioca ancora', vai: chiVa },
     ],
   });
-  if (vera) riquadro(radice.querySelector('.vera'), { giorno: p.seme, scheda: ilMioTavolo(), corta: true }).disegna();
+  if (SERVER) riquadro(radice.querySelector('.vera'), { lunedi: settimana.lunedi, scheda: ilMioTavolo(), corta: true }).disegna();
 }
 
 // Secondo dietro a chi è sempre primo è il massimo possibile: tanto vale dirlo
@@ -685,8 +682,8 @@ function posto() {
 }
 
 async function condividi(e) {
-  const bottone = e.currentTarget, sfida = /^\d{4}-/.test(p.seme) ? ` · sfida del ${p.seme.split('-').reverse().join('.')}` : '';
-  const testo = declina([`Fungiatt Ticino${sfida}`, p.diario.map(simbolo).join(''), `${GIOCATORI[p.giocatore].nome}, ${g.titolo(p)[1]}: ${g.punti(p)} punti, ${num(p.kg)} kg, ${posto()}${p.commissione.esito === 'compiuta' ? ', commissione compiuta' : ''}`, /^(localhost|127\.)/.test(location.hostname) ? '' : location.href].filter(Boolean).join('\n'));
+  const bottone = e.currentTarget;
+  const testo = declina([`Fungiatt Ticino · partita ${leggiSeme(p.seme).numero} della settimana`, p.diario.map(simbolo).join(''), `${GIOCATORI[p.giocatore].nome}, ${g.titolo(p)[1]}: ${g.punti(p)} punti, ${num(p.kg)} kg, ${posto()}${p.commissione.esito === 'compiuta' ? ', commissione compiuta' : ''}`, /^(localhost|127\.)/.test(location.hostname) ? '' : location.href].filter(Boolean).join('\n'));
   try {
     if (navigator.share) await navigator.share({ text: testo });
     else { await navigator.clipboard.writeText(testo); bottone.textContent = 'Copiato: incollalo dove vuoi'; }

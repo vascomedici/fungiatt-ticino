@@ -43,15 +43,14 @@ test('una partita salvata e riaperta a ogni passo finisce come se non si fosse m
   for (let n = 0; n < 200; n++) assert.deepEqual(senzaCaso(stagione(n, p => scongela(JSON.parse(JSON.stringify(congela(p)))))), senzaCaso(stagione(n, p => p)), 'stagione ' + n);
 });
 
-test('a metà restano una sfida e una partita libera, e la sfida solo per il suo giorno', () => {
-  const tipo = Object.keys(GIOCATORI)[0], sfida = g.nuovaPartita('2027-09-18', '', tipo), libera = g.nuovaPartita('abc', '', tipo);
-  conserva(sfida, { nome: 'sabato', dati: [] });
-  conserva(libera, { nome: 'bosco', dati: [{ titolo: 'Fermo' }, undefined] });
-  sfida.franchi = -5; // quello che succede dopo non tocca quello che è salvato
-  assert.equal(lasciata('sfida', '2027-09-18').p.franchi, GIOCATORI[tipo].budget ?? scongela(congela(libera)).franchi);
-  assert.equal(lasciata('sfida', '2027-09-19'), null);
-  assert.deepEqual([lasciata('libera').nome, lasciata('libera').dati[0].titolo], ['bosco', 'Fermo']);
-  butta('abc');
-  assert.equal(lasciata('libera'), null);
-  assert.ok(lasciata('sfida', '2027-09-18'));
+test('a metà resta una partita sola, com’era quando si è usciti', () => {
+  const tipo = Object.keys(GIOCATORI)[0], p = g.nuovaPartita('2027-09-13/1', '', tipo), { franchi } = p;
+  assert.equal(lasciata(), null);
+  conserva(p, { nome: 'bosco', dati: [{ titolo: 'Fermo' }, undefined] });
+  p.franchi = -5; // quello che succede dopo non tocca quello che è salvato
+  assert.deepEqual([lasciata().nome, lasciata().dati[0].titolo, lasciata().p.franchi], ['bosco', 'Fermo', franchi]);
+  conserva(g.nuovaPartita('2027-09-13/2', '', tipo), { nome: 'sabato', dati: [] });
+  assert.equal(lasciata().p.seme, '2027-09-13/2', 'cominciarne un’altra vuol dire lasciar perdere la prima');
+  butta();
+  assert.equal(lasciata(), null);
 });

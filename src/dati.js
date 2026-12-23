@@ -7412,14 +7412,14 @@ export const AIUTI = {
   },
   "classifica": {
     "titolo": "Come funziona questa classifica",
-    "testo": "Vale solo la sfida del giorno, che è uguale per tutti, e conta la prima partita finita. Chi è segnato «del paese» è un personaggio del gioco e va a funghi ogni giorno, gli altri sono gente vera. Chi si firma manda le sue scelte, e i punti li conta il server rigiocando la stagione. Il Rezz, naturalmente, resta primo."
+    "testo": "Ci finisce chi porta a termine una partita. Ogni settimana le partite sono le stesse per tutti, nello stesso ordine: ne giochi quante vuoi e conta solo la migliore. Il lunedì si riparte da zero. Il nome pubblico è composto dal gioco e si può cambiare, al tavolo con gli amici ne usi uno tuo. Chi è segnato «del paese» è un personaggio e gioca solo la prima partita, gli altri sono gente vera. Il Rezz, naturalmente, resta primo."
   }
 };
 
 export const CLASSIFICA = {
-  "titolo": "Classifica di oggi",
-  "invito": "Gli amici farebbero meglio? Stessa stagione, un solo tentativo.",
-  "privacy": "Se partecipi, al server della classifica arrivano il nome, le tavolate, il personaggio e le scelte della sfida del giorno. Restano il nome, i punti e la data: le scelte servono solo a contare i punti e non si salvano. Niente email, niente password. Il server sta su Cloudflare e i dati sono conservati nell’Unione europea. L’indirizzo di rete serve solo a frenare chi esagera con le richieste: il gioco non lo salva. I punteggi si cancellano dopo 60 giorni, il resto dopo un anno che non giochi, oppure subito se ti cancelli tu.",
+  "titolo": "Classifica della settimana",
+  "invito": "Gli amici farebbero meglio? Le partite sono le stesse per tutti.",
+  "privacy": "Quando finisci una partita, al server della classifica arrivano il nome composto dal gioco, il personaggio e le scelte della partita. Se ti siedi a una tavolata, anche quella e il nome che usi lì. Restano i nomi, le tavolate e, per ogni settimana, la partita migliore: personaggio, punti e data. Le scelte servono solo a contare i punti e non si salvano. Niente email, niente password. Il server sta su Cloudflare e i dati sono conservati nell’Unione europea. L’indirizzo di rete serve solo a frenare chi esagera con le richieste: il gioco non lo salva. I punteggi si cancellano dopo 60 giorni, il resto dopo un anno che non giochi, oppure subito se ti cancelli tu. Se poi finisci un’altra partita, rientri con un nome nuovo.",
   "funghi": [
     "Il Porcino",
     "Il Chiodino",

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as dati from '../src/dati.js';
 import * as g from '../src/gioco.js';
 import { gioca, simula, rivali, classificaGrotto, STRATEGIE } from '../src/simula.js';
-import { aggiorna, registra, ricordaDomande, serie, vuoto } from '../src/record.js';
+import { aggiorna, comincia, registra, vuoto } from '../src/record.js';
 import { controlla } from '../src/controlla.js';
 import { declina, impersona, io } from '../src/chi.js';
 import { testoDati } from '../strumenti/scrivi-dati.mjs';
@@ -306,36 +306,31 @@ test('classifica del grotto: i rivali sono gli stessi per lo stesso seme, a pari
   assert.ok(c.every((x, i) => !i || c[i - 1].punti >= x.punti));
 });
 
-test('record: nella sfida del giorno vale il primo tentativo, la serie conta i giorni di fila', () => {
-  let { dopo, nuovo } = registra(vuoto(), '2026-12-30', 1000); assert.ok(nuovo);
-  ({ dopo } = registra(dopo, '2026-12-31', 900)); assert.equal(dopo.record, 1000);
-  const bis = registra(dopo, '2026-12-31', 5000);
-  assert.ok(bis.ripetuta && !bis.nuovo); assert.equal(bis.dopo.record, 1000); assert.equal(bis.dopo.sfide['2026-12-31'], 900);
-  assert.equal(registra(dopo, 'abc', 1200).dopo.record, 1200);
-  ({ dopo } = registra(dopo, '2027-01-01', -50));
-  assert.equal(serie(dopo.sfide, '2027-01-01'), 3);
-  assert.equal(serie(dopo.sfide, '2027-01-02'), 3, 'oggi si può ancora giocare');
-  assert.equal(serie(dopo.sfide, '2027-01-03'), 0);
-  assert.equal(serie(dopo.sfide, 'abc'), 0, 'la partita libera non ha serie');
-  // chi ha giocato con le stagioni da otto sabati: record da capo, giorni di fila salvi, sfida di oggi da rifare
-  const vecchio = { record: 2900, sfide: { '2026-12-30': 2100, '2026-12-31': 2400 } }, nuova = aggiorna(vecchio, '2026-12-31');
-  assert.deepEqual(nuova, { sabati: g.SABATI, record: null, primati: {}, chi: {}, sfide: { '2026-12-30': 2100 }, viste: [], regole: false });
-  const poi = registra(nuova, '2026-12-31', 900); assert.ok(poi.nuovo && !poi.ripetuta); assert.equal(serie(poi.dopo.sfide, '2026-12-31'), 2);
-  assert.deepEqual(aggiorna(poi.dopo, '2026-12-31'), poi.dopo, 'e poi resta com’è'); assert.deepEqual(aggiorna(null, 'x'), vuoto());
-  assert.deepEqual(aggiorna({ sabati: g.SABATI, record: 900, sfide: {} }, 'x'), { ...vuoto(), record: 900 }, 'chi ha giocato prima del quiz');
-  assert.ok(aggiorna({ sabati: 8, regole: true }, 'x').regole, 'le istruzioni del posto segreto non si rileggono');
+test('record: della settimana resta la partita migliore, e il lunedì si riparte', () => {
+  const L = '2026-12-28', M = '2027-01-04';
+  let r = comincia(comincia(vuoto(L))), nuovo;
+  assert.deepEqual(r.settimana, { lunedi: L, partite: 2, migliore: null }, 'una partita lasciata perdere non si ripete');
+  ({ dopo: r, nuovo } = registra(r, L + '/1', -50)); assert.ok(nuovo); assert.equal(r.settimana.migliore, -50);
+  ({ dopo: r } = registra(r, L + '/2', 1000)); ({ dopo: r, nuovo } = registra(r, L + '/3', 900)); assert.ok(!nuovo);
+  assert.deepEqual([r.record, r.settimana.migliore], [1000, 1000]);
+  assert.deepEqual(aggiorna(r, L), r, 'nella stessa settimana resta com’è');
+  const dopo = aggiorna(r, M); assert.deepEqual([dopo.record, dopo.settimana], [1000, { lunedi: M, partite: 0, migliore: null }]);
+  // finita di lunedì una partita della settimana prima: vale per il record, non per la settimana nuova
+  const tardi = registra(dopo, L + '/4', 1500).dopo; assert.deepEqual([tardi.record, tardi.settimana.migliore], [1500, null]);
+  // con un altro numero di sabati i punti ripartono, la numerazione no: le stagioni già viste non tornano
+  assert.deepEqual(aggiorna({ ...r, sabati: 8, regole: true }, L), { ...vuoto(L), settimana: { lunedi: L, partite: 2, migliore: null }, regole: true });
+  // chi viene dalla sfida del giorno tiene record e personaggio
+  assert.deepEqual(aggiorna({ sabati: g.SABATI, record: 995, primati: { ticinese: 995 }, chi: { tipo: 'ticinese' }, sfide: { '2026-12-23': 995 }, viste: ['a'] }, L), { ...vuoto(L), record: 995, primati: { ticinese: 995 }, chi: { tipo: 'ticinese' } });
+  assert.deepEqual(aggiorna(null, L), vuoto(L));
 });
 
 test('record: ognuno ha il suo, in copertina va il migliore', () => {
-  let r = { ...vuoto(), chi: { tipo: 'svizzero', sesso: 'f' } }, nuovo;
+  let r = { ...vuoto('2026-12-28'), chi: { tipo: 'svizzero', sesso: 'f' } }, nuovo;
   ({ dopo: r } = registra(r, 'a', 1500, 'ticinese'));
   ({ dopo: r, nuovo } = registra(r, 'b', 1100, 'svizzero')); assert.ok(nuovo, 'il primo dello svizzero');
   assert.deepEqual([r.record, r.primati], [1500, { ticinese: 1500, svizzero: 1100 }]);
   ({ dopo: r, nuovo } = registra(r, 'c', 1000, 'svizzero')); assert.ok(!nuovo); assert.equal(r.primati.svizzero, 1100);
-  // la sfida è una sola al giorno: rifarla con un altro personaggio non conta
-  ({ dopo: r } = registra(r, '2026-12-31', 900, 'ticinese')); const bis = registra(r, '2026-12-31', 9000, 'frontaliere');
-  assert.ok(bis.ripetuta && !bis.nuovo); assert.deepEqual([bis.dopo.record, bis.dopo.primati.frontaliere], [1500, undefined]);
-  assert.deepEqual(aggiorna({ ...r, sabati: 8 }, 'x').chi, { tipo: 'svizzero', sesso: 'f' }, 'la scelta resta anche se il record riparte');
+  assert.deepEqual(aggiorna({ ...r, sabati: 8 }, '2026-12-28').chi, { tipo: 'svizzero', sesso: 'f' }, 'la scelta resta anche se il record riparte');
 });
 
 test('testi: ogni variante trova il suo personaggio, e non resta nessuna graffa', () => {
@@ -380,7 +375,7 @@ test('commissioni: due del personaggio e una del paese, con gli stessi premi per
   for (let i = 0; i < 60; i++) {
     const offerte = quali.map(chi => di('o' + i, chi));
     offerte.forEach((o, n) => { assert.deepEqual(o.map(c => c.chi), [quali[n], quali[n], undefined]); assert.equal(new Set(o.map(c => c.id)).size, 3); });
-    // nella sfida del giorno la fortuna è uguale per tutti
+    // la stessa partita è uguale per tutti
     offerte.slice(1).forEach(o => assert.deepEqual(o.map(premio), offerte[0].map(premio)));
   }
   const proprie = chi => COMMISSIONI.filter(c => c.chi === chi).map(premio).map(x => JSON.stringify(x)).sort();
@@ -445,19 +440,12 @@ test('quiz: in ogni valle tre personaggi, una domanda di lì, una tosta, e le ri
   }
   assert.equal(posti.size, 3); assert.equal(toste.size, 3, 'la domanda tosta non è sempre allo stesso posto');
 });
-test('quiz: le domande già viste non tornano finché ce ne sono altre', () => {
-  let r = vuoto();
-  for (let i = 0; i < 60; i++) {
-    const { domande } = g.apriQuiz(alQuiz('muggio', 'n' + i), r.viste), ids = domande.map(d => d.id);
-    for (const d of domande) {
-      const pari = DOMANDE.filter(x => x.chi === d.chi && !!x.difficile === !!d.difficile).map(x => x.id), nuove = pari.filter(id => !r.viste.includes(id));
-      // finite quelle nuove, torna quella che non si vede da più tempo
-      assert.ok(nuove.length ? nuove.includes(d.id) : d.id === r.viste.find(id => pari.includes(id)));
-    }
-    r = ricordaDomande(r, ids);
-  }
-  assert.ok(r.viste.length <= DOMANDE.length / 2);
-  assert.equal(g.apriQuiz(alQuiz('muggio'), DOMANDE.map(d => d.id)).domande.length, 3, 'viste tutte, si ricomincia');
+test('quiz: nelle partite della settimana le domande non tornano quasi mai, e la settimana dopo si rimescola', () => {
+  const domande = (settimana, n) => g.apriQuiz(alQuiz('muggio', `${settimana}/${n}`)).domande.map(d => d.id);
+  let doppie = 0;
+  for (let s = 0; s < 50; s++) { const viste = Array.from({ length: 10 }, (_, n) => domande('s' + s, n + 1)).flat(); doppie += viste.length - new Set(viste).size; }
+  assert.ok(doppie / 1500 < 0.1, `${doppie} domande ripetute su 1500, andando sempre nella stessa valle`);
+  assert.notDeepEqual([1, 2, 3].map(n => domande('2027-09-20', n)), [1, 2, 3].map(n => domande('2027-09-13', n)));
 });
 test('quiz: le storie non perdono la puntata, gli altri imprevisti lasciano il posto', () => {
   const p = alQuiz('leventina'), storia = IMPREVISTI.find(i => i.storia && i.momento === 'strada'), altro = IMPREVISTI.find(i => !i.storia && i.momento === 'strada'), bosco = IMPREVISTI.find(i => i.momento === 'bosco');
