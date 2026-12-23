@@ -55,7 +55,6 @@ svg { display: block; }
 
 /* Un rimando che si tocca bene ma non pesa come un pulsante */
 .rimando { min-height: 44px; padding: 6px 4px; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-.copertina .rimando { flex-basis: 100%; margin-block: -6px -12px; padding-inline: 0; text-align: left; color: var(--ink); }
 
 /* Testata */
 /* La casetta è piccola, ma attorno c'è spazio per il dito */
@@ -265,20 +264,23 @@ button:disabled { cursor: not-allowed; color: var(--tenue); border-color: var(--
 .solo-veri input { width: 22px; height: 22px; margin: 0; accent-color: var(--verde); }
 .classifica em { margin-left: 4px; padding: 1px 7px; border: 1px solid var(--riga); border-radius: 4px; color: var(--tenue); font: 500 13px/1.4 var(--testo, inherit); white-space: nowrap; }
 .classifica .tu { background: #f9d868; border-radius: 4px; border-color: transparent; }
-.primati { width: fit-content; margin: 0 24px 14px var(--bordo); padding: 3px 0; border-radius: 4px; background: var(--sky); font-weight: 600; color: var(--ink); }
+/* Classifica e record hanno sotto il colore del cielo: si leggono anche quando finiscono sui monti */
+.primati { width: fit-content; margin: -14px 24px 8px var(--bordo); padding: 3px 0; border-radius: 4px; background: var(--sky); font-weight: 600; color: var(--ink); }
+.primati .rimando { display: block; margin-block: -3px -5px; padding-inline: 0; color: inherit; }
 /* Schermo largo: il testo sta di fianco al fungiatt, non sopra */
 @media (orientation: landscape) {
   .copertina { --largo: clamp(360px, min(135svh, (100% - var(--bordo) - 380px) / .565), 100%); --titolo: clamp(44px, min(11vw, 16svh), 132px); }
   .paesaggio { padding-bottom: 12px; }
   /* il fungiatt comincia dove finiscono i pulsanti, larghi circa 370px, e il porcino non esce a destra */
   .copertina .scena { left: max(57%, min(var(--bordo) + 380px + var(--largo) * .28, 100% - var(--largo) * .285)); }
-  .primati { max-width: 340px; padding-inline: 10px; }
+  .primati { max-width: 340px; margin-top: 0; padding-inline: 10px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .copertina br { display: none; }
   .copertina h1 { padding-top: 12px; }
   .copertina .inizio { padding-block: 10px; }
-  .primati { max-width: 372px; margin-bottom: 8px; font-size: 13px; }
+  .primati { max-width: 372px; margin-block: -2px 3px; padding-block: 0 2px; font-size: 13px; }
+  .primati .rimando { margin-block: -3px -8px; }
   .avvertenza { padding-bottom: 12px; } /* non meno: il link sporge per farsi toccare bene */
 }
 /* Telefono basso: i due pulsanti stanno su una riga */

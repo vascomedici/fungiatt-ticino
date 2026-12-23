@@ -88,8 +88,8 @@ function copertina() {
   const primati = [r.record !== null && `Record: ${meno(r.record)} punti.`, giorni > 1 && `Serie: ${giorni} giorni.`, og in r.sfide && `Sfida di oggi: ${meno(r.sfide[og])}.`, sfidaAperta && `Sfida a metà: ${aSabato(sfidaAperta)}.`].filter(Boolean).join(' ');
   mostra(`<section class="copertina"><div class="paesaggio">${scena('copertina')}<h1 tabindex="-1">Fungiatt <br>Ticino</h1>
     <p class="motto">Quattro sabati, una gerla <br>e nessuna vergogna.</p>
-    <div class="inizio"><button type="button" class="bottone" data-vai="sfida">${sfidaAperta ? 'Riprendi la sfida' : 'Sfida del giorno'}</button>${SERVER ? '<button type="button" class="bottone chiaro" data-vai="amici">Gioca con gli amici</button>' : ''}<button type="button" class="bottone chiaro" data-vai="libera">${liberaAperta ? 'Riprendi la partita' : 'Partita libera'}</button>${SERVER ? '<button type="button" class="rimando" data-vai="classifica">Classifica di oggi</button>' : ''}</div>
-    ${primati && `<p class="primati">${primati}</p>`}</div>
+    <div class="inizio"><button type="button" class="bottone" data-vai="sfida">${sfidaAperta ? 'Riprendi la sfida' : 'Sfida del giorno'}</button>${SERVER ? '<button type="button" class="bottone chiaro" data-vai="amici">Gioca con gli amici</button>' : ''}<button type="button" class="bottone chiaro" data-vai="libera">${liberaAperta ? 'Riprendi la partita' : 'Partita libera'}</button></div>
+    ${SERVER || primati ? `<div class="primati">${SERVER ? '<button type="button" class="rimando" data-vai="classifica">Classifica di oggi</button>' : ''}${primati && `<p>${primati}</p>`}</div>` : ''}</div>
     <p class="avvertenza">Nella sfida del giorno la stagione è uguale per tutti. ${AVVERTENZA}<span class="versione"></span></p></section>`, { ora: 'alba' });
   cercaNovita(); // se intanto è uscita una versione nuova, qui si può ricaricare senza perdere niente
   const vai = { sfida: sfidaDelGiorno, libera: partitaLibera, amici: () => classifica({ scheda: ilMioTavolo() ?? 'nuova' }), classifica: () => classifica() };
