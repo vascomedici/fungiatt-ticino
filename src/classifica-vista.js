@@ -24,7 +24,7 @@ export const ilMioTavolo = () => (carta.tavolate.find(t => t.codice === carta.ta
 // Nella pagina intera ci sono anche titola, che scrive il titolo, gioca, che porta alla partita, aMeta, se ce n'è una cominciata, e indietro.
 export function riquadro(qui, { lunedi, scheda = 'tutti', corta = false, titola = () => {}, gioca, aMeta, indietro }) {
   // il paese gioca solo la prima partita: così chi insiste lo supera
-  const paese = inFila(rivali(semeDi(lunedi, 1)).map(r => ({ nome: r.nome, battuta: r.battuta, primo: r.primo, paese: true, punti: r.storia.at(-1) })), []);
+  const paese = rivali(semeDi(lunedi, 1)).map(r => ({ nome: r.nome, battuta: r.battuta, giocate: r.giocate, paese: true, punti: r.storia.at(-1) }));
   let giro = 0, tutta = false, invitato = ''; // invitato: com'è partito l'ultimo invito, per dire che cosa viene dopo
   const corpo = html => { qui.querySelector('.vera-corpo').innerHTML = html; };
   const errore = e => { const n = qui.querySelector('.vera-errore') ?? qui.querySelector('.vera-corpo'); n.textContent = e.message; };
@@ -109,9 +109,9 @@ export function riquadro(qui, { lunedi, scheda = 'tutti', corta = false, titola 
     const punti = tuoi(c), voci = c?.voci ?? [], finta = punti !== null && !voci.some(v => v.tu) && !c?.sotto, altri = c ? c.giocato - (c.tuo !== null) : 0;
     const filtro = voci.length + finta >= ABBASTANZA, delPaese = filtro && carta.soloVeri ? [] : paese;
     // sotto l'ultimo in vista c'è gente che non si vede: lì il posto del paese non si può sapere
-    const fondo = c?.altri ? voci.at(-1).punti : -Infinity, visibili = delPaese.filter(r => r.primo || r.punti >= fondo), io = finta && { nome: carta.proposto ? mioNome() : 'Tu', punti, tu: true, finta: !!c };
+    const fondo = c?.altri ? voci.at(-1).punti : -Infinity, visibili = delPaese.filter(r => r.punti >= fondo), io = finta && { nome: carta.proposto ? mioNome() : 'Tu', punti, tu: true, finta: !!c };
     const fila = conPosto(inFila(visibili, [...voci, ...(finta && punti >= fondo ? [io] : [])]));
-    if (c?.sotto) fila.push({ ...c.sotto, posto: c.sotto.posto + delPaese.filter(r => r.primo || r.punti > c.sotto.punti).length });
+    if (c?.sotto) fila.push({ ...c.sotto, posto: c.sotto.posto + delPaese.filter(r => r.punti > c.sotto.punti).length });
     if (finta && punti < fondo) fila.push({ ...io, posto: null });
     const chi = !c ? '' : altri > 0 ? `${altri === 1 ? 'Ha giocato una persona' : `Hanno giocato in ${altri}`}, oltre ${punti === null ? 'al paese' : 'a te e al paese'}.` : punti === null ? 'Per ora ha giocato solo il paese. Ecco chi c’è da battere.' : 'Per ora, oltre a te, ha giocato solo il paese.';
     const amici = carta.tavolate.length ? '' : `<div class="vera-amici">${gioca && punti === null ? '' : `<p>${CLASSIFICA.invito}</p>`}<button type="button" class="piatto" data-amici>${gioca ? 'Gioca con gli amici' : 'Sfida gli amici'}</button></div>`;
@@ -141,6 +141,7 @@ export function riquadro(qui, { lunedi, scheda = 'tutti', corta = false, titola 
     await vai('tutti');
   });
 
+  // Del paese, al tavolo si siede solo chi gioca più volte: il Rezz, da battere tutti insieme
   function tavolo(c, avviso) {
     titola(c.nome);
     const mio = senzaNumero(c.voci.find(v => v.tu)?.nome ?? ''), solo = c.voci.length === 1, giocato = c.voci.some(v => v.punti !== null), gia = c.tuo !== null;
@@ -151,7 +152,7 @@ export function riquadro(qui, { lunedi, scheda = 'tutti', corta = false, titola 
       : solo ? `<p>Il tavolo è pronto, mancano gli amici. Manda il link: si siedono da lì.${gioca && !gia ? ' Intanto puoi già giocare.' : ''}</p>` : giocato ? '' : '<p>Questa settimana non è ancora andato nessuno del tavolo. Chi comincia?</p>';
     const comandi = solo && !invitato ? `${invita(true)} ${giocaOra(gia, false)}` : `${giocaOra(gia)} ${invita()}`;
     corpo(`${avviso}${detto}${quando()}
-      ${solo || invitato ? `<p class="comandi">${comandi}</p>` : ''}${elenco(conPosto(inFila(giocato ? paese.filter(r => r.primo).map(r => ({ ...r, punti: Math.max(r.punti, (c.migliore ?? -Infinity) + 1) })) : [], c.voci)))}
+      ${solo || invitato ? `<p class="comandi">${comandi}</p>` : ''}${elenco(conPosto(inFila(giocato ? paese.filter(r => r.giocate > 1) : [], c.voci)))}
       ${solo || invitato ? '' : `<p class="comandi">${comandi}</p>`}${sbaglio}
       <details class="vera-dati"><summary>Opzioni del tavolo</summary><form>${soprannome(mio.length > 20 ? '' : mio)}<button class="piatto">Cambia nome</button></form>
         ${c.capo && !solo ? `<p>Il tavolo l’hai aperto tu, o te l’hanno lasciato: se serve, puoi far alzare qualcuno. Chi si alza così non può risedersi.</p><p class="comandi">${c.voci.filter(v => !v.tu).map(v => `<button type="button" class="piatto" data-via="${esc(v.nome)}">Fai alzare ${esc(v.nome)}</button>`).join('')}</p>` : ''}

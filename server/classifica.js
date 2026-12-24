@@ -123,7 +123,6 @@ const AZIONI = {
       serve(io && !io.fuori, 403, 'A questo tavolo non sei seduto.');
       const { results } = await db.prepare('SELECT p.soprannome AS nome, p.giocatore, r.tipo, r.punti FROM posti p LEFT JOIN risultati r ON r.giocatore = p.giocatore AND r.giorno = ? WHERE p.tavolata = ? AND p.fuori = 0 ORDER BY r.punti IS NULL, r.punti DESC, r.ora, p.soprannome').bind(settimana, codice).all();
       Object.assign(esito, { nome: t.nome, capo: t.capo === id, voci: results.map(({ giocatore, ...r }) => ({ ...r, tu: giocatore === id })) });
-      esito.migliore = await conta('SELECT MAX(punti) AS n FROM risultati WHERE giorno = ?', settimana); // il Rezz ha gli stessi punti in ogni classifica
     } else {
       const { results } = await db.prepare('SELECT g.nome, r.giocatore, r.tipo, r.punti FROM risultati r JOIN giocatori g ON g.id = r.giocatore WHERE r.giorno = ? ORDER BY r.punti DESC, r.ora LIMIT ?').bind(settimana, IN_VISTA + 1).all();
       esito.altri = results.length > IN_VISTA; // sotto l'ultimo in vista c'è ancora gente

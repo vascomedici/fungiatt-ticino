@@ -675,11 +675,7 @@ function finale() {
   if (SERVER) riquadro(radice.querySelector('.vera'), { lunedi: settimana.lunedi, scheda: ilMioTavolo(), corta: true }).disegna();
 }
 
-// Secondo dietro a chi è sempre primo è il massimo possibile: tanto vale dirlo
-function posto() {
-  const c = classificaGrotto(avversari, g.SABATI, g.punti(p)), n = c.findIndex(r => r.id === 'tu') + 1;
-  return `${n}° al grotto${n === 2 && c[0].primo ? `, dietro solo a ${c[0].nome.replace(/^Il /, 'il ').replace(/^La /, 'la ')}` : ''}`;
-}
+const posto = () => `${classificaGrotto(avversari, g.SABATI, g.punti(p)).findIndex(r => r.id === 'tu') + 1}° al grotto`;
 
 async function condividi(e) {
   const bottone = e.currentTarget;

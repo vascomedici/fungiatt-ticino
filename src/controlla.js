@@ -152,8 +152,10 @@ export function controlla(d) {
     if (serve(Array.isArray(l) && l.length >= 2 && l.every(pieno) && new Set(l).size === l.length, `Classifica, ${k}: servono almeno due voci, tutte diverse.`)) for (const x of l) serve(x.length <= 24 && pulito(x), `Classifica: «${x}» non va bene in un nome.`);
   }
   serve(['titolo', 'invito', 'privacy'].every(k => pieno(d.CLASSIFICA[k])), 'Classifica: servono titolo, invito e testo sui dati.');
-  if (unici(d.RIVALI, 'Rivali')) serve(d.RIVALI.filter(r => r.primo).length <= 1, 'Rivali: solo uno può essere sempre primo.');
-  if (Array.isArray(d.RIVALI)) for (const r of d.RIVALI) serve(r.strategia in STRATEGIE, `${r.nome}: modo di giocare sconosciuto.`);
+  if (unici(d.RIVALI, 'Rivali')) for (const r of d.RIVALI) {
+    serve(r.strategia in STRATEGIE, `${r.nome}: modo di giocare sconosciuto.`);
+    serve(r.giocate === undefined || (Number.isInteger(r.giocate) && r.giocate >= 1 && r.giocate <= 50), `${r.nome}: le stagioni giocate vanno da 1 a 50.`);
+  }
   for (const [id, v] of Object.entries(d.VALLI)) {
     if (!serve(v.paese in d.PAESI && v.folla >= 0 && v.folla <= 1 && v.habitat > 0, `${v.nome ?? id}: valori non validi.`)) continue;
     for (const c of Object.values(d.GIOCATORI).flatMap(o => o.partenze ?? [])) for (const [ora, h] of Object.entries(PARTENZE)) for (const mese of MESI) serve(d.IMPREVISTI.some(i => !i.storia && adatto(i, { valle: id, paese: v.paese, arrivo: h + c.viaggio?.[id], mese, confine: oltreConfine(c, v.paese) })), `Nessun imprevisto possibile in ${v.nome}, da ${c.citta}, partenza ${ora}, mese ${mese}.`);

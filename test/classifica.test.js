@@ -153,11 +153,11 @@ test('browser: chi finisce entra in classifica da sé, e una partita rifiutata n
   } finally { for (const [k, d] of Object.entries(veri)) if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; }
 });
 
-test('una fila sola: il Rezz davanti, il paese in mezzo alla gente vera, chi deve ancora andare in fondo', () => {
-  const paese = [{ nome: 'Rezz', primo: true, punti: 100 }, { nome: 'Renzo', punti: 500 }, { nome: 'Parroco', punti: 200 }], di = veri => inFila(paese, veri).map(v => [v.nome, v.punti]);
-  assert.deepEqual(di([]), [['Rezz', 501], ['Renzo', 500], ['Parroco', 200]]);
-  assert.deepEqual(di([{ nome: 'A', punti: 900 }, { nome: 'B', punti: 500 }, { nome: 'C', punti: 500 }, { nome: 'D', punti: null }]), [['Rezz', 901], ['A', 900], ['B', 500], ['C', 500], ['Renzo', 500], ['Parroco', 200], ['D', null]]);
-  assert.deepEqual(inFila(paese.slice(0, 1), [{ nome: 'D', punti: null }]).map(v => v.nome), ['Rezz', 'D']);
+test('una fila sola: il paese in mezzo alla gente vera, anche il Rezz, e chi deve ancora andare in fondo', () => {
+  const paese = [{ nome: 'Renzo', punti: 500 }, { nome: 'Rezz', giocate: 10, punti: 800 }, { nome: 'Parroco', punti: 200 }], di = veri => inFila(paese, veri).map(v => [v.nome, v.punti]);
+  assert.deepEqual(di([]), [['Rezz', 800], ['Renzo', 500], ['Parroco', 200]]);
+  assert.deepEqual(di([{ nome: 'A', punti: 900 }, { nome: 'B', punti: 500 }, { nome: 'C', punti: 500 }, { nome: 'D', punti: null }]), [['A', 900], ['Rezz', 800], ['B', 500], ['C', 500], ['Renzo', 500], ['Parroco', 200], ['D', null]]);
+  assert.deepEqual(inFila(paese.slice(1, 2), [{ nome: 'D', punti: null }]).map(v => v.nome), ['Rezz', 'D']);
 });
 
 test('tavolate: si entra con il link, col proprio soprannome o con quello del gioco', async () => {
@@ -178,10 +178,8 @@ test('tavolate: si entra con il link, col proprio soprannome o con quello del gi
   assert.equal((await chiedi('siediti', chi(2, { codice }))).stato, 200);
   assert.equal((await chiedi('siediti', chi(3, { codice, nome: nome(2) }))).stato, 200, 'due nomi uguali del gioco');
   assert.equal((await chiedi('classifica', { chiave: chiave(9), settimana: LUNEDI, tavolata: codice })).stato, 403, 'chi non è seduto non vede');
-  assert.equal((await chiedi('classifica', { chiave: chiave(1), settimana: LUNEDI, tavolata: codice })).migliore, null, 'non ha ancora giocato nessuno');
   await manda(2, x);
   const vista = await chiedi('classifica', { chiave: chiave(1), settimana: LUNEDI, tavolata: codice }), delGioco = componi(CLASSIFICA, nome(2));
-  assert.equal(vista.migliore, x.punti);
   assert.deepEqual(vista.voci.map(v => [v.nome, v.punti, v.tu]), [[delGioco, x.punti, false], [delGioco + '_1', null, false], ['Vasco', null, true]]);
   assert.deepEqual([vista.capo, vista.nome, vista.tavolate], [true, 'I Cusin', [{ codice, nome: 'I Cusin' }]]);
   assert.deepEqual((await chiedi('classifica', { settimana: LUNEDI })).voci.map(v => v.nome), [delGioco], 'in quella di tutti ci va anche chi sta a un tavolo');

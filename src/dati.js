@@ -7392,7 +7392,7 @@ export const AIUTI = {
   },
   "grotto": {
     "titolo": "Chi sono questi",
-    "testo": "Giocano la tua stessa stagione, ma con la loro fortuna. I punti sono quelli dell’ultima domenica. Il Rezz è sempre primo e non è un errore."
+    "testo": "Giocano la tua stessa stagione, ma con la loro fortuna. I punti sono quelli dell’ultima domenica. Il Rezz ci va più volte e racconta solo la migliore: è forte, ma si può battere."
   },
   "tappa": {
     "titolo": "Fermarsi o andare avanti",
@@ -7412,7 +7412,7 @@ export const AIUTI = {
   },
   "classifica": {
     "titolo": "Come funziona questa classifica",
-    "testo": "Ci finisce chi porta a termine una partita. Ogni settimana le partite sono le stesse per tutti, nello stesso ordine: ne giochi quante vuoi e conta solo la migliore. Il lunedì si riparte da zero. Il nome pubblico è composto dal gioco e si può cambiare, al tavolo con gli amici ne usi uno tuo. Chi è segnato «del paese» è un personaggio e gioca solo la prima partita, gli altri sono gente vera. Il Rezz, naturalmente, resta primo."
+    "testo": "Ci finisce chi porta a termine una partita. Ogni settimana le partite sono le stesse per tutti, nello stesso ordine: ne giochi quante vuoi e conta solo la migliore. Il lunedì si riparte da zero. Il nome pubblico è composto dal gioco e si può cambiare, al tavolo con gli amici ne usi uno tuo. Chi è segnato «del paese» è un personaggio e gioca solo la prima partita, gli altri sono gente vera. Il Rezz la gioca più volte e racconta solo la migliore: è forte, ma si può battere."
   }
 };
 
@@ -7504,7 +7504,7 @@ export const RIVALI = [
     "id": "rezz",
     "nome": "Il Rezz",
     "strategia": "onesto",
-    "primo": true,
+    "giocate": 10,
     "battuta": "«Io non cerco i funghi. Sono loro che cercano me»."
   },
   {

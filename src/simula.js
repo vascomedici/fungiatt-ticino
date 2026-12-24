@@ -157,15 +157,12 @@ export function gioca(seme, s, gadget = [], chi = '', giocatore = null) {
   return p;
 }
 
-// I personaggi del paese giocano la stessa stagione del giocatore
-export const rivali = seme => RIVALI.map(r => ({ ...r, storia: gioca(seme, STRATEGIE[r.strategia], [], '/' + r.id).storia }));
-// Classifica dopo un certo numero di sabati, dal primo all'ultimo. Chi è segnato come «primo» lo è sempre, almeno di un punto.
+// I personaggi del paese giocano la stessa stagione del giocatore. giocate: quante volte la rifanno, sempre con un'altra fortuna, per tenere la migliore. Così il Rezz è forte ma si può battere.
+export const rivali = seme => RIVALI.map(r => ({ ...r, storia: massimo(Array.from({ length: r.giocate ?? 1 }, (_, n) => gioca(seme, STRATEGIE[r.strategia], [], `/${r.id}${n ? '/' + n : ''}`).storia), s => s.at(-1)) }));
+// Classifica dopo un certo numero di sabati, dal primo all'ultimo
 export const classificaGrotto = (avversari, sabati, tuoi) => inFila(avversari.map(r => ({ ...r, punti: r.storia[sabati - 1] })), [{ id: 'tu', nome: 'Tu', punti: tuoi }]);
 // Paese e gente vera in una fila sola. A pari punti la gente vera sta davanti, nell'ordine in cui arriva. Chi non ha ancora giocato (punti null) va in fondo, senza posto.
-export function inFila(paese, veri) {
-  const mortali = [...veri.filter(v => v.punti !== null), ...paese.filter(r => !r.primo)].sort((a, b) => b.punti - a.punti), davanti = mortali[0]?.punti ?? -Infinity;
-  return [...paese.filter(r => r.primo).map(r => ({ ...r, punti: Math.max(r.punti, davanti + 1) })), ...mortali, ...veri.filter(v => v.punti === null)];
-}
+export const inFila = (paese, veri) => [...[...veri.filter(v => v.punti !== null), ...paese].sort((a, b) => b.punti - a.punti), ...veri.filter(v => v.punti === null)];
 
 // Senza un personaggio preciso si gioca a turno con tutti
 export function simula(chi, quante, gadget = [], giocatore = null) {

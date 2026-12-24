@@ -298,11 +298,11 @@ test('classifica del grotto: i rivali sono gli stessi per lo stesso seme, a pari
   assert.deepEqual(r.map(x => x.storia), rivali('2027-09-04').map(x => x.storia));
   assert.ok(r.every(x => x.storia.length === g.SABATI && x.storia.every(Number.isFinite)));
   assert.equal(new Set(r.map(x => x.storia.join())).size, r.length, 'ognuno ha la sua fortuna');
-  const altro = r.find(x => !x.primo), c = classificaGrotto(r, 3, altro.storia[2]);
+  const altro = r.find(x => x.id === 'pierina'), c = classificaGrotto(r, 3, altro.storia[2]);
   assert.equal(c.length, r.length + 1);
   assert.ok(c.findIndex(x => x.id === 'tu') < c.findIndex(x => x.id === altro.id));
-  for (const tuoi of [-500, 0, 99999]) for (let t = 1; t <= g.SABATI; t++) assert.equal(classificaGrotto(r, t, tuoi)[0].id, 'rezz', 'il Rezz è sempre primo');
-  assert.equal(classificaGrotto(r, g.SABATI, 99999)[1].id, 'tu');
+  assert.equal(classificaGrotto(r, g.SABATI, 99999)[0].id, 'tu', 'si può battere anche il Rezz');
+  assert.equal(classificaGrotto(r, g.SABATI, -99999).at(-1).id, 'tu');
   assert.ok(c.every((x, i) => !i || c[i - 1].punti >= x.punti));
 });
 
@@ -550,7 +550,7 @@ test('i dati pubblicati sono validi e il controllo trova gli errori', () => {
   assert.ok(rotto(d => { d.PARAMETRI.tappeMassime = 20; }), 'più tappe che sentieri');
   assert.ok(rotto(d => { d.GUAI[0].perdi = 1.5; }));
   assert.ok(rotto(d => { d.RIVALI[0].strategia = 'baro'; }));
-  assert.ok(rotto(d => { d.RIVALI.forEach(r => { r.primo = true; }); }), 'due sempre primi');
+  for (const n of [0, 2.5, 51, null]) assert.ok(rotto(d => { d.RIVALI[0].giocate = n; }), `${n} stagioni giocate`);
   assert.ok(rotto(d => { d.SPECIE.luis.dove = []; }));
   assert.ok(rotto(d => { d.SPECIE.luis.colore = 'rosso'; }));
   assert.ok(rotto(d => { for (const s of Object.values(d.SPECIE)) s.dove = ['nord']; }), 'posti senza funghi');
